@@ -1,0 +1,80 @@
+"""FastAPI application factory and lifespan lifecycle hooks."""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from redis.asyncio import Redis
+
+from aegis.api.v1.router import v1_router
+from aegis.core.config import Settings, get_settings
+from aegis.core.errors import register_exception_handlers
+from aegis.core.logging import configure_logging
+from aegis.core.middleware import RequestIdMiddleware
+from aegis.core.state import AppState, DependencyProbe
+from aegis.db.engine import build_async_engine, check_postgres_ready
+
+logger = logging.getLogger("aegis.app")
+
+
+async def _check_redis(redis_client: Redis) -> None:
+    await redis_client.ping()
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    postgres_probe: DependencyProbe | None = None,
+    redis_probe: DependencyProbe | None = None,
+) -> FastAPI:
+    """Build and configure the FastAPI application instance via factory pattern."""
+    resolved_settings = settings or get_settings()
+    configure_logging(
+        level=resolved_settings.log_level,
+        service_name=resolved_settings.service_name,
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        db_engine = build_async_engine(resolved_settings)
+        redis_client: Redis = Redis.from_url(
+            resolved_settings.redis_url,
+            decode_responses=True,
+        )
+
+        async def _default_pg_probe() -> None:
+            await check_postgres_ready(db_engine)
+
+        async def _default_redis_probe() -> None:
+            await _check_redis(redis_client)
+
+        app.state.aegis = AppState(
+            settings=resolved_settings,
+            db_engine=db_engine,
+            redis=redis_client,
+            postgres_probe=postgres_probe or _default_pg_probe,
+            redis_probe=redis_probe or _default_redis_probe,
+        )
+        logger.info("api_startup_complete")
+        try:
+            yield
+        finally:
+            logger.info("api_shutdown_started")
+            await redis_client.aclose()
+            await db_engine.dispose()
+            logger.info("api_shutdown_complete")
+
+    app = FastAPI(
+        title="AEGIS AI Gateway",
+        version=resolved_settings.service_version,
+        openapi_url="/v1/openapi.json",
+        docs_url="/v1/docs",
+        redoc_url=None,
+        max_body_size=resolved_settings.max_body_size_bytes,
+        lifespan=lifespan,
+    )
+    register_exception_handlers(app)
+    app.add_middleware(RequestIdMiddleware)
+    app.include_router(v1_router)
+    return app

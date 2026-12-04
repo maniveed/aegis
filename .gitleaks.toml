@@ -1,0 +1,13 @@
+title = "AEGIS Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore local virtual environment and tool caches when scanning working directory"
+paths = [
+    '''^\.venv/''',
+    '''^\.mypy_cache/''',
+    '''^\.ruff_cache/''',
+    '''^\.pytest_cache/''',
+]

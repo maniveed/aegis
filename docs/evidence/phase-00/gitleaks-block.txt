@@ -1,0 +1,16 @@
+﻿=== GITLEAKS STAGED FAKE SECRET CHECK (exit=1) ===
+Finding:     GITHUB_TOKEN=[1;3;mREDACTED[0m
+Secret:      [1;3;mREDACTED[0m
+RuleID:      github-pat
+Entropy:     5.121928
+File:        .tmp_fake_secret_test.env
+Line:        1
+Fingerprint: .tmp_fake_secret_test.env:github-pat:1
+
+[90m3:08PM[0m [32mINF[0m [1m0 commits scanned.[0m
+[90m3:08PM[0m [32mINF[0m [1mscanned ~54 bytes (54 bytes) in 263ms[0m
+[90m3:08PM[0m [33mWRN[0m [1mleaks found: 1[0m
+
+=== GITLEAKS CLEAN WORKSPACE CHECK (exit=0) ===
+[90m3:08PM[0m [32mINF[0m [1mscanned ~239232 bytes (239.23 KB) in 58.6ms[0m
+[90m3:08PM[0m [32mINF[0m [1mno leaks found[0m

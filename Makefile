@@ -1,0 +1,37 @@
+COMPOSE := docker compose -f ops/compose/compose.yaml
+
+.PHONY: up down logs lint format typecheck test test-unit test-int migrate demo
+
+up:
+	$(COMPOSE) --profile core up -d --build
+
+down:
+	$(COMPOSE) --profile core down -v
+
+logs:
+	$(COMPOSE) --profile core logs -f
+
+migrate:
+	uv run alembic upgrade head
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+
+format:
+	uv run ruff format .
+	uv run ruff check --fix .
+
+typecheck:
+	uv run mypy apps tests
+
+test-unit:
+	uv run pytest tests/unit
+
+test-int:
+	uv run pytest tests/integration
+
+test: lint typecheck test-unit
+
+demo: up
+	curl -sf http://localhost:8000/v1/readyz

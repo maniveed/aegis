@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, type-check, unit tests, and secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies from lockfile
+        run: uv sync --frozen
+
+      - name: Run ruff lint and format checks
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Run mypy strict type checks
+        run: uv run mypy apps tests
+
+      - name: Run unit tests
+        run: uv run pytest -v tests/unit
+
+      - name: Scan git history and workspace with gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --redact --verbose
+          /tmp/gitleaks dir . --no-banner --redact --verbose
+
+  containers:
+    name: Testcontainers and Docker Compose smoke
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies from lockfile
+        run: uv sync --frozen
+
+      - name: Run Testcontainers integration tests
+        run: uv run pytest -v tests/integration
+
+      - name: Boot core Compose stack and verify /v1/readyz
+        run: |
+          make up
+          for i in $(seq 1 30); do
+            if curl -sf -H "X-Request-ID: ci-readyz-1" http://localhost:8000/v1/readyz; then
+              echo ""
+              break
+            fi
+            sleep 2
+          done
+          curl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'
+          curl -sf -H "X-Request-ID: ci-healthz-1" http://localhost:8000/v1/healthz | grep '"status":"ok"'
+          status_code=$(curl -s -o /tmp/404.json -w "%{http_code}" -H "X-Request-ID: ci-404-1" http://localhost:8000/v1/missing)
+          test "$status_code" = "404"
+          grep '"code":"not_found"' /tmp/404.json
+          docker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'
+
+      - name: Tear down Compose stack
+        if: always()
+        run: |
+          docker compose -f ops/compose/compose.yaml --profile core logs --tail=50 || true
+          make down

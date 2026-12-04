@@ -1,0 +1,19 @@
+﻿uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+33 files already formatted
+uv run mypy apps tests
+Success: no issues found in 30 source files
+uv run pytest tests/unit
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0
+rootdir: D:\prof projects\multi tenant ai
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-0.26.0
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 7 items
+
+tests\unit\test_config.py ..                                             [ 28%]
+tests\unit\test_health_and_errors.py .....                               [100%]
+
+============================== 7 passed in 1.33s ==============================
