@@ -1,0 +1,88 @@
+﻿=== MAIN PUSH RUN (47323697203) ===
+
+✓ main CI · 47323697203
+Triggered via push about 21 minutes ago
+
+JOBS
+✓ Lint, type-check, unit tests, and secret scan in 25s (ID 145009323804)
+✓ Testcontainers and Docker Compose smoke in 59s (ID 145009568501)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Lint, type-check, unit tests, and secret scan: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Testcontainers and Docker Compose smoke: .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/maniveed/aegis/actions/runs/47323697203
+
+=== EMPTY PR GREEN RUN (47326506598) ===
+
+✓ ci-pr-check CI maniveed/aegis#1 · 47326506598
+Triggered via pull_request about 3 minutes ago
+
+JOBS
+✓ Lint, type-check, unit tests, and secret scan in 25s (ID 145018916405)
+✓ Testcontainers and Docker Compose smoke in 59s (ID 145019152573)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Lint, type-check, unit tests, and secret scan: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Testcontainers and Docker Compose smoke: .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/maniveed/aegis/actions/runs/47326506598
+
+=== DELIBERATE FAIL PR RED RUN (47326820068) ===
+
+X ci-pr-check CI maniveed/aegis#1 · 47326820068
+Triggered via pull_request about 1 minute ago
+
+JOBS
+X Lint, type-check, unit tests, and secret scan in 21s (ID 145019985161)
+  ✓ Set up job
+  ✓ Checkout repository
+  ✓ Install uv
+  ✓ Set up Python 3.12
+  ✓ Sync dependencies from lockfile
+  ✓ Run ruff lint and format checks
+  ✓ Run mypy strict type checks
+  X Run unit tests
+  - Scan git history and workspace with gitleaks
+  - Post Install uv
+  ✓ Post Checkout repository
+  ✓ Complete job
+- Testcontainers and Docker Compose smoke (ID 145020192536)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Lint, type-check, unit tests, and secret scan: .github#2
+
+X Process completed with exit code 1.
+Lint, type-check, unit tests, and secret scan: .github#39
+
+
+To see what failed, try: gh run view 47326820068 --log-failed
+View this run on GitHub: https://github.com/maniveed/aegis/actions/runs/47326820068
+
+=== PR #1 TESTCONTAINERS & COMPOSE /v1/readyz OUTPUT ===
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-04T11:35:54.4586923Z tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [100%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-04T11:35:54.4615279Z ======================== 1 passed, 3 warnings in 16.29s ========================
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:35:54.7815539Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:35:54.7816878Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-healthz-1" http://localhost:8000/v1/healthz | grep '"status":"ok"'^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:35:54.7820672Z ^[[36;1mgrep '"code":"not_found"' /tmp/404.json^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:36:23.9020072Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:36:23.9125964Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:36:23.9219657Z {"status":"ok"}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:36:23.9320772Z {"type":"urn:aegis:error:not_found","title":"Not Found","status":404,"detail":"Not Found","instance":"/v1/missing","code":"not_found","request_id":"ci-404-1"}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-04T11:36:24.0203388Z api-1  | {"timestamp":"2026-12-04T11:36:23.910960+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":2.39}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-04T11:36:24.1396866Z migrate-1  | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-04T11:36:24.1415405Z api-1      | {"timestamp":"2026-12-04T11:36:23.899212+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-1","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":15.47}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-04T11:36:24.1418181Z api-1      | {"timestamp":"2026-12-04T11:36:23.910960+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":2.39}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-04T11:36:24.1421161Z api-1      | {"timestamp":"2026-12-04T11:36:23.920474+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-healthz-1","method":"GET","path":"/v1/healthz","status_code":200,"duration_ms":0.53}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-04T11:36:24.1423839Z api-1      | {"timestamp":"2026-12-04T11:36:23.929140+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-404-1","method":"GET","path":"/v1/missing","status_code":404,"duration_ms":0.56}

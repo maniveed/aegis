@@ -1,34 +1,30 @@
 # Phase 00 Evidence — Foundations & Skeleton
 
-## Verified Locally
+## Verified Locally & on GitHub Actions (`ubuntu-latest`)
 
-1. **Lint, Strict Types, and Unit Suite (`make test`)**:
-   - Command: `make test` (`uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy apps tests`, `uv run pytest tests/unit`)
-   - Result: Passed (`All checks passed!`, `33 files already formatted`, `Success: no issues found in 30 source files`, `7 passed`).
-   - Output artifact: [make-test.txt](./make-test.txt)
+1. **`make up && curl localhost:8000/v1/readyz` & Testcontainers (`ubuntu-latest` CI)**:
+   - Verified in GitHub Actions runs [`47323697203`](https://github.com/maniveed/aegis/actions/runs/47323697203) (`main`) and [`47326506598`](https://github.com/maniveed/aegis/actions/runs/47326506598) (`PR #1`).
+   - `uv run pytest -v tests/integration` passed (`1 passed`: real `pgvector/pgvector:pg16` + `redis:7-alpine` containers, Alembic `0001_baseline` applied, `/v1/readyz` returned `200`).
+   - `make up` booted `postgres`, `redis`, `migrate`, `api`, and `worker`; `curl http://localhost:8000/v1/readyz` returned `{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}`.
+   - Captured log summary: [ci-runs.txt](./ci-runs.txt)
 
-2. **Structured JSON Logs & RFC 9457 `problem+json` Responses**:
-   - Command: live `uvicorn aegis.main:create_app --factory` probed on `/v1/healthz`, `/v1/does-not-exist`, and `/v1/readyz` (degraded without Postgres/Redis).
-   - Result: JSON stdout logs contain `request_id` on every HTTP log and dependency check warning; `404` and `503` return `application/problem+json` with stable `ErrorCode` values and zero leaked secrets/tracebacks.
-   - Output artifact: [live-api-smoke.txt](./live-api-smoke.txt)
+2. **PR CI Green on Empty PR & Red on Deliberate Failure (`maniveed/aegis#1`)**:
+   - Empty commit on `ci-pr-check` (`60261cd`) passed all CI jobs green: run [`47326506598`](https://github.com/maniveed/aegis/actions/runs/47326506598).
+   - Deliberate failing test (`522991a`) turned CI red at `Run unit tests` (`exit code 1`): run [`47326820068`](https://github.com/maniveed/aegis/actions/runs/47326820068).
+   - Temporary test PR `#1` and branch `ci-pr-check` were closed and deleted cleanly afterward.
+   - Local equivalent (`make test`): [make-test.txt](./make-test.txt)
 
-3. **Secret Scanning (`gitleaks` + `pre-commit`)**:
+3. **Structured JSON Logs (`request_id`) & RFC 9457 `problem+json` Responses**:
+   - Verified locally against live `uvicorn` ([live-api-smoke.txt](./live-api-smoke.txt)) and in the Compose `api-1` container logs ([ci-runs.txt](./ci-runs.txt)): every request emits single-line JSON logs containing `request_id`, and `404` / `503` responses serialize as `application/problem+json` with stable `ErrorCode` values.
+
+4. **Secret Scanning (`gitleaks` + `pre-commit`)**:
    - Installed `.git/hooks/pre-commit` via `pre-commit install`.
-   - Verified `gitleaks git --pre-commit --staged` exits `1` when a temporary synthetic `ghp_...` secret is staged, and `gitleaks dir .` exits `0` (`no leaks found`) on the repository.
+   - Verified `gitleaks git --pre-commit --staged` exits `1` when staging a temporary synthetic `ghp_...` token, and `gitleaks dir .` / CI `gitleaks git` exit `0` (`no leaks found`).
    - Output artifact: [gitleaks-block.txt](./gitleaks-block.txt)
 
-4. **ADR-0001**:
+5. **ADR-0001**:
    - Recorded technology stack decisions in [0001-tech-stack.md](../../adr/0001-tech-stack.md).
 
-## Pending User Environment / Remote Steps (Not Claimed Complete)
+## Environment Note
 
-1. **`make up && curl localhost:8000/v1/readyz` (200 healthy) and `tests/integration/test_readyz_containers.py`**:
-   - Blocked locally because WSL2 and Docker Desktop are not yet installed on this Windows host (`IsAdmin: False`).
-   - Once Docker Desktop is installed and running, execute:
-     - `make up`
-     - `curl http://localhost:8000/v1/readyz`
-     - `uv run pytest tests/integration`
-
-2. **GitHub Actions CI v0 on an Empty PR (`.github/workflows/ci.yml`)**:
-   - Workflow file is committed/ready and matches local `make test`, but has not run on GitHub Actions yet because no remote repository is configured.
-   - Local equivalent verified: `make test` passes cleanly, and adding a temporary failing unit test turned `pytest tests/unit` red (`exit 1`) before cleanup.
+- Local Windows Docker Desktop installation remains deferred because WSL2 (`VirtualMachinePlatform`) requires a Windows reboot (`Docker Desktop Installer.exe` exited `8` prior to reboot). All Docker Compose and Testcontainers checks were executed on real Linux Docker runners in GitHub Actions `ubuntu-latest` instead.
