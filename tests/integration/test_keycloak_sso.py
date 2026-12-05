@@ -290,7 +290,10 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
                 "/v1/me",
                 headers={"Authorization": f"Bearer {orbit_service_jwt}"},
             )
-            assert me_service.status_code == 200
+            svc_claims = jwt.decode(orbit_service_jwt, options={"verify_signature": False})
+            assert me_service.status_code == 200, (
+                f"{me_service.text} | tid={svc_claims.get('tid')} roles={svc_claims.get('roles')}"
+            )
             assert me_service.json()["tenant_slug"] == "orbit"
             assert me_service.json()["role"] == Role.SERVICE.value
 

@@ -178,32 +178,6 @@
       "serviceAccountsEnabled": true,
       "defaultClientScopes": [
         "aegis-claims"
-      ],
-      "protocolMappers": [
-        {
-          "name": "service-orbit-tid",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-hardcoded-claim-mapper",
-          "config": {
-            "claim.name": "tid",
-            "claim.value": "orbit",
-            "jsonType.label": "String",
-            "access.token.claim": "true",
-            "id.token.claim": "false"
-          }
-        },
-        {
-          "name": "service-orbit-roles",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-hardcoded-claim-mapper",
-          "config": {
-            "claim.name": "roles",
-            "claim.value": "[\"service\"]",
-            "jsonType.label": "JSON",
-            "access.token.claim": "true",
-            "id.token.claim": "false"
-          }
-        }
       ]
     },
     {
@@ -217,36 +191,24 @@
       "serviceAccountsEnabled": true,
       "defaultClientScopes": [
         "aegis-claims"
-      ],
-      "protocolMappers": [
-        {
-          "name": "service-vertex-tid",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-hardcoded-claim-mapper",
-          "config": {
-            "claim.name": "tid",
-            "claim.value": "vertex",
-            "jsonType.label": "String",
-            "access.token.claim": "true",
-            "id.token.claim": "false"
-          }
-        },
-        {
-          "name": "service-vertex-roles",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-hardcoded-claim-mapper",
-          "config": {
-            "claim.name": "roles",
-            "claim.value": "[\"service\"]",
-            "jsonType.label": "JSON",
-            "access.token.claim": "true",
-            "id.token.claim": "false"
-          }
-        }
       ]
     }
   ],
   "users": [
+    {
+      "username": "service-account-aegis-service-orbit",
+      "enabled": true,
+      "serviceAccountClientId": "aegis-service-orbit",
+      "attributes": { "tid": ["orbit"] },
+      "realmRoles": ["service"]
+    },
+    {
+      "username": "service-account-aegis-service-vertex",
+      "enabled": true,
+      "serviceAccountClientId": "aegis-service-vertex",
+      "attributes": { "tid": ["vertex"] },
+      "realmRoles": ["service"]
+    },
     {
       "username": "orbit-member",
       "enabled": true,
