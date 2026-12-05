@@ -53,13 +53,17 @@ async def _pkce_login(
             params={
                 "client_id": "aegis-web",
                 "response_type": "code",
-                "scope": "openid profile email",
+                "scope": "openid",
                 "redirect_uri": redirect_uri,
                 "code_challenge": code_challenge,
                 "code_challenge_method": "S256",
             },
         )
-        assert auth_page.status_code == 200, auth_page.text
+        assert auth_page.status_code == 200, (
+            auth_page.status_code,
+            auth_page.headers.get("location"),
+            auth_page.text,
+        )
 
         action_match = re.search(r'action="([^"]+)"', auth_page.text)
         assert action_match is not None, "Expected login form action URL from Keycloak"
