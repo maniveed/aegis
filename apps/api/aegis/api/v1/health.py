@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.rbac import public_route
 from aegis.core.state import AppState, DependencyProbe
 
 logger = logging.getLogger("aegis.health")
@@ -28,12 +29,14 @@ class ReadyResponse(BaseModel):
 
 
 @router.get("/healthz", operation_id="healthz", response_model=HealthResponse)
+@public_route
 async def healthz() -> HealthResponse:
     """Return HTTP 200 when the API event loop is alive and accepting requests."""
     return HealthResponse(status="ok")
 
 
 @router.get("/readyz", operation_id="readyz", response_model=ReadyResponse)
+@public_route
 async def readyz(request: Request) -> ReadyResponse:
     """Verify PostgreSQL and Redis availability before admitting traffic."""
     state: AppState = request.app.state.aegis

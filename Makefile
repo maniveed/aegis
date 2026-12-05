@@ -1,12 +1,15 @@
 COMPOSE := docker compose -f ops/compose/compose.yaml
 
-.PHONY: up down logs lint format typecheck test test-unit test-int migrate demo
+.PHONY: up up-full down logs lint format typecheck test test-unit test-int migrate demo
 
 up:
 	$(COMPOSE) --profile core up -d --build
 
+up-full:
+	$(COMPOSE) --profile full up -d --build
+
 down:
-	$(COMPOSE) --profile core down -v
+	$(COMPOSE) --profile full down -v
 
 logs:
 	$(COMPOSE) --profile core logs -f

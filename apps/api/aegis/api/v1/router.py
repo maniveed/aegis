@@ -1,8 +1,18 @@
-"""Versioned /v1 API router composition."""
+"""Versioned /v1 API router composition with global RBAC enforcement."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from aegis.api.v1.api_keys import router as api_keys_router
 from aegis.api.v1.health import router as health_router
+from aegis.api.v1.me import router as me_router
+from aegis.api.v1.platform_tenants import router as platform_tenants_router
+from aegis.core.auth import enforce_route_policy
 
-v1_router = APIRouter(prefix="/v1")
+v1_router = APIRouter(
+    prefix="/v1",
+    dependencies=[Depends(enforce_route_policy)],
+)
 v1_router.include_router(health_router)
+v1_router.include_router(me_router)
+v1_router.include_router(api_keys_router)
+v1_router.include_router(platform_tenants_router)

@@ -83,6 +83,9 @@ jobs:
           status_code=$(curl -s -o /tmp/404.json -w "%{http_code}" -H "X-Request-ID: ci-404-1" http://localhost:8000/v1/missing)
           test "$status_code" = "404"
           grep '"code":"not_found"' /tmp/404.json
+          me_status=$(curl -s -o /tmp/me401.json -w "%{http_code}" -H "X-Request-ID: ci-me-401" http://localhost:8000/v1/me)
+          test "$me_status" = "401"
+          grep '"code":"unauthorized"' /tmp/me401.json
           docker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'
 
       - name: Tear down Compose stack

@@ -1,0 +1,329 @@
+"""OIDC JWT and HMAC API-key authentication, JIT provisioning, and RBAC enforcement."""
+
+import hmac
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+import jwt
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import or_, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from aegis.core.api_keys import extract_api_key_prefix, verify_api_key_digest
+from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.rbac import (
+    Permission,
+    Role,
+    get_auth_policy,
+    permissions_for_role,
+)
+from aegis.core.state import AppState
+from aegis.db.models import ApiKey, Tenant, User
+
+_BEARER_SCHEME = HTTPBearer(auto_error=False)
+_VALID_ROLES: frozenset[str] = frozenset(role.value for role in Role)
+_DUMMY_DIGEST = "0" * 64
+
+
+@dataclass(frozen=True, slots=True)
+class Principal:
+    """Verified caller identity, tenant boundary, role, and effective permissions."""
+
+    subject: str
+    user_id: UUID | None
+    tenant_id: UUID
+    tenant_slug: str
+    role: Role
+    auth_method: Literal["oidc", "api_key"]
+    scopes: frozenset[str] | None
+    effective_permissions: frozenset[Permission]
+    api_key_id: UUID | None = None
+
+
+def _unauthorized() -> AegisError:
+    return AegisError(
+        status_code=401,
+        code=ErrorCode.UNAUTHORIZED,
+        title="Authentication failed",
+        detail="Authentication credentials could not be verified.",
+    )
+
+
+def _forbidden(detail: str = "Access denied.") -> AegisError:
+    return AegisError(
+        status_code=403,
+        code=ErrorCode.FORBIDDEN,
+        title="Forbidden",
+        detail=detail,
+    )
+
+
+def _extract_role_from_claims(claims: dict[str, Any]) -> Role:
+    raw_roles = claims.get("roles")
+    if isinstance(raw_roles, str):
+        candidates = [raw_roles]
+    elif isinstance(raw_roles, list):
+        candidates = [item for item in raw_roles if isinstance(item, str)]
+    else:
+        candidates = []
+
+    matched = [Role(item) for item in candidates if item in _VALID_ROLES]
+    unique_roles = set(matched)
+    if len(unique_roles) != 1:
+        raise _forbidden()
+    return next(iter(unique_roles))
+
+
+def _extract_optional_uuid(raw_tid: str) -> UUID | None:
+    try:
+        return UUID(raw_tid)
+    except ValueError:
+        return None
+
+
+async def _find_active_tenant(session: AsyncSession, tid: str) -> Tenant:
+    parsed_uuid = _extract_optional_uuid(tid)
+    if parsed_uuid is not None:
+        stmt = select(Tenant).where(or_(Tenant.slug == tid, Tenant.id == parsed_uuid))
+    else:
+        stmt = select(Tenant).where(Tenant.slug == tid)
+
+    tenant = (await session.execute(stmt)).scalar_one_or_none()
+    if tenant is None:
+        raise _unauthorized()
+    if tenant.status != "active":
+        raise _forbidden()
+    return tenant
+
+
+async def _jit_provision_or_load_user(
+    *,
+    session: AsyncSession,
+    tenant_id: UUID,
+    subject: str,
+    email: str | None,
+    display_name: str | None,
+    claim_role: Role,
+) -> User:
+    stmt = select(User).where(User.tenant_id == tenant_id, User.idp_subject == subject)
+    existing = (await session.execute(stmt)).scalar_one_or_none()
+    if existing is None:
+        insert_stmt = (
+            pg_insert(User)
+            .values(
+                tenant_id=tenant_id,
+                idp_subject=subject,
+                email=email,
+                display_name=display_name,
+                role=claim_role.value,
+                status="active",
+            )
+            .on_conflict_do_nothing(index_elements=["tenant_id", "idp_subject"])
+        )
+        await session.execute(insert_stmt)
+        await session.commit()
+        existing = (await session.execute(stmt)).scalar_one_or_none()
+        if existing is None:
+            raise _unauthorized()
+
+    if existing.status != "active":
+        raise _forbidden()
+    return existing
+
+
+async def _authenticate_jwt(
+    *,
+    token: str,
+    state: AppState,
+) -> Principal:
+    settings = state.settings
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError as exc:
+        raise _unauthorized() from exc
+
+    alg = header.get("alg")
+    kid = header.get("kid")
+    if (
+        not isinstance(alg, str)
+        or alg not in settings.oidc_allowed_algorithms
+        or not isinstance(kid, str)
+        or not kid.strip()
+    ):
+        raise _unauthorized()
+
+    signing_key = await state.jwk_cache.get_signing_key(kid)
+    try:
+        claims = jwt.decode(
+            token,
+            key=signing_key.key,
+            algorithms=list(settings.oidc_allowed_algorithms),
+            issuer=settings.oidc_issuer,
+            audience=settings.oidc_audience,
+            leeway=settings.jwt_clock_skew_seconds,
+            options={
+                "require": ["exp", "iss", "aud", "sub"],
+                "verify_signature": True,
+                "verify_exp": True,
+                "verify_nbf": True,
+                "verify_iss": True,
+                "verify_aud": True,
+            },
+        )
+    except jwt.PyJWTError as exc:
+        raise _unauthorized() from exc
+
+    subject = claims.get("sub")
+    tid = claims.get("tid")
+    if not isinstance(subject, str) or not subject.strip():
+        raise _unauthorized()
+    if not isinstance(tid, str) or not tid.strip():
+        raise _unauthorized()
+
+    claim_role = _extract_role_from_claims(claims)
+    raw_email = claims.get("email")
+    email = raw_email if isinstance(raw_email, str) else None
+    raw_name = claims.get("name") or claims.get("preferred_username")
+    display_name = raw_name if isinstance(raw_name, str) else None
+
+    async with state.session_factory() as session:
+        tenant = await _find_active_tenant(session, tid.strip())
+        user = await _jit_provision_or_load_user(
+            session=session,
+            tenant_id=tenant.id,
+            subject=subject,
+            email=email,
+            display_name=display_name,
+            claim_role=claim_role,
+        )
+
+    if user.role not in _VALID_ROLES:
+        raise _forbidden()
+    db_role = Role(user.role)
+    return Principal(
+        subject=subject,
+        user_id=user.id,
+        tenant_id=tenant.id,
+        tenant_slug=tenant.slug,
+        role=db_role,
+        auth_method="oidc",
+        scopes=None,
+        effective_permissions=permissions_for_role(db_role),
+    )
+
+
+async def _authenticate_api_key(
+    *,
+    raw_key: str,
+    state: AppState,
+) -> Principal:
+    pepper = state.settings.api_key_pepper.get_secret_value()
+    prefix = extract_api_key_prefix(raw_key)
+    if prefix is None:
+        # Run a dummy constant-time comparison to avoid prefix-shape timing differences.
+        hmac.compare_digest(_DUMMY_DIGEST, _DUMMY_DIGEST)
+        raise _unauthorized()
+
+    async with state.session_factory() as session:
+        stmt = (
+            select(ApiKey, Tenant)
+            .join(Tenant, Tenant.id == ApiKey.tenant_id)
+            .where(ApiKey.prefix == prefix)
+        )
+        row = (await session.execute(stmt)).first()
+        if row is None:
+            verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
+            raise _unauthorized()
+
+        api_key, tenant = row
+        if not verify_api_key_digest(raw_key, api_key.secret_hash, pepper):
+            raise _unauthorized()
+
+        now = datetime.now(UTC)
+        if api_key.revoked_at is not None:
+            raise _unauthorized()
+        if api_key.expires_at is not None and api_key.expires_at <= now:
+            raise _unauthorized()
+        if tenant.status != "active":
+            raise _forbidden()
+
+        if api_key.created_by_user_id is not None:
+            creator = (
+                await session.execute(select(User).where(User.id == api_key.created_by_user_id))
+            ).scalar_one_or_none()
+            if creator is not None and creator.status != "active":
+                raise _forbidden()
+
+    if api_key.role not in _VALID_ROLES:
+        raise _forbidden()
+    key_role = Role(api_key.role)
+    allowed_scopes = frozenset(api_key.scopes)
+    effective = frozenset(
+        perm for perm in permissions_for_role(key_role) if perm.value in allowed_scopes
+    )
+    return Principal(
+        subject=f"api_key:{api_key.prefix}",
+        user_id=api_key.created_by_user_id,
+        tenant_id=tenant.id,
+        tenant_slug=tenant.slug,
+        role=key_role,
+        auth_method="api_key",
+        scopes=allowed_scopes,
+        effective_permissions=effective,
+        api_key_id=api_key.id,
+    )
+
+
+async def authenticate_request(
+    *,
+    request: Request,
+    bearer: HTTPAuthorizationCredentials | None,
+) -> Principal:
+    """Authenticate caller from Bearer OIDC JWT or API key, resolving verified Principal."""
+    state: AppState = request.app.state.aegis
+    if bearer is not None and bearer.credentials.strip():
+        token = bearer.credentials.strip()
+        if extract_api_key_prefix(token) is not None or token.startswith("ae_live_"):
+            return await _authenticate_api_key(raw_key=token, state=state)
+        return await _authenticate_jwt(token=token, state=state)
+
+    api_key_header = request.headers.get("x-api-key")
+    if api_key_header and api_key_header.strip():
+        return await _authenticate_api_key(raw_key=api_key_header.strip(), state=state)
+
+    raise _unauthorized()
+
+
+async def enforce_route_policy(
+    request: Request,
+    bearer: Annotated[HTTPAuthorizationCredentials | None, Depends(_BEARER_SCHEME)],
+) -> None:
+    """Enforce route-level RBAC policy declared on every /v1 endpoint, failing closed."""
+    route = request.scope.get("route")
+    endpoint = getattr(route, "endpoint", None)
+    policy = get_auth_policy(endpoint)
+    if policy is None:
+        raise _forbidden("Endpoint lacks an explicit authorization declaration.")
+
+    if policy.mode == "public":
+        return
+
+    principal = await authenticate_request(request=request, bearer=bearer)
+    request.state.principal = principal
+
+    if policy.mode == "permission" and (
+        policy.permission is None or policy.permission not in principal.effective_permissions
+    ):
+        raise _forbidden("Insufficient permissions.")
+
+
+def get_current_principal(request: Request) -> Principal:
+    """Return the authenticated Principal verified by enforce_route_policy."""
+    principal = getattr(request.state, "principal", None)
+    if not isinstance(principal, Principal):
+        raise _unauthorized()
+    return principal

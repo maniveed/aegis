@@ -10,10 +10,11 @@ from redis.asyncio import Redis
 from aegis.api.v1.router import v1_router
 from aegis.core.config import Settings, get_settings
 from aegis.core.errors import register_exception_handlers
+from aegis.core.jwks import JwkCache
 from aegis.core.logging import configure_logging
 from aegis.core.middleware import RequestIdMiddleware
 from aegis.core.state import AppState, DependencyProbe
-from aegis.db.engine import build_async_engine, check_postgres_ready
+from aegis.db.engine import build_async_engine, build_session_factory, check_postgres_ready
 
 logger = logging.getLogger("aegis.app")
 
@@ -27,6 +28,7 @@ def create_app(
     *,
     postgres_probe: DependencyProbe | None = None,
     redis_probe: DependencyProbe | None = None,
+    jwk_cache: JwkCache | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance via factory pattern."""
     resolved_settings = settings or get_settings()
@@ -38,9 +40,16 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db_engine = build_async_engine(resolved_settings)
+        session_factory = build_session_factory(db_engine)
         redis_client: Redis = Redis.from_url(
             resolved_settings.redis_url,
             decode_responses=True,
+        )
+        resolved_jwk_cache = jwk_cache or JwkCache(
+            jwks_url=resolved_settings.oidc_jwks_url,
+            cache_ttl_seconds=resolved_settings.jwks_cache_ttl_seconds,
+            force_refresh_cooldown_seconds=resolved_settings.jwks_force_refresh_cooldown_seconds,
+            http_timeout_seconds=resolved_settings.oidc_http_timeout_seconds,
         )
 
         async def _default_pg_probe() -> None:
@@ -52,7 +61,9 @@ def create_app(
         app.state.aegis = AppState(
             settings=resolved_settings,
             db_engine=db_engine,
+            session_factory=session_factory,
             redis=redis_client,
+            jwk_cache=resolved_jwk_cache,
             postgres_probe=postgres_probe or _default_pg_probe,
             redis_probe=redis_probe or _default_redis_probe,
         )

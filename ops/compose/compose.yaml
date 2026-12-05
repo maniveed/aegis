@@ -1,6 +1,29 @@
 name: aegis
 
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ["idp", "full"]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KEYCLOAK_ADMIN: ${AEGIS_KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${AEGIS_KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/aegis/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
   postgres:
     image: pgvector/pgvector:pg16
     profiles: ["core", "full"]
@@ -55,6 +78,10 @@ services:
       AEGIS_LOG_LEVEL: INFO
       AEGIS_DATABASE_URL: postgresql+asyncpg://${AEGIS_PG_USER:-aegis}:${AEGIS_PG_PASSWORD:-aegis}@postgres:5432/${AEGIS_PG_DB:-aegis}
       AEGIS_REDIS_URL: redis://redis:6379/0
+      AEGIS_OIDC_ISSUER: ${AEGIS_OIDC_ISSUER:-http://localhost:8080/realms/aegis}
+      AEGIS_OIDC_JWKS_URL: ${AEGIS_OIDC_JWKS_URL:-http://keycloak:8080/realms/aegis/protocol/openid-connect/certs}
+      AEGIS_OIDC_AUDIENCE: ${AEGIS_OIDC_AUDIENCE:-aegis-api}
+      AEGIS_API_KEY_PEPPER: ${AEGIS_API_KEY_PEPPER:-aegis-local-dev-pepper-not-for-prod}
     ports:
       - "8000:8000"
     depends_on:
