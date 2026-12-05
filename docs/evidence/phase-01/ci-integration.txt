@@ -1,0 +1,51 @@
+﻿=== PHASE 01 CI RUN (47534234528) ===
+
+✓ main CI · 47534234528
+Triggered via push about 1 hour ago
+
+JOBS
+✓ Lint, type-check, unit tests, and secret scan in 24s (ID 145717981296)
+✓ Testcontainers and Docker Compose smoke in 2m1s (ID 145718110234)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Lint, type-check, unit tests, and secret scan: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Testcontainers and Docker Compose smoke: .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/maniveed/aegis/actions/runs/47534234528
+
+=== INTEGRATION & COMPOSE KEY OUTPUT ===
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:06:50.2191569Z collecting ... collected 2 items
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:07:56.3707504Z tests/integration/test_keycloak_sso.py::test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning PASSED [ 50%]
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6325009Z tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [100%]
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6328097Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6329197Z     @wait_container_is_ready()
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6330928Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6332621Z     @wait_container_is_ready()
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6334871Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6336590Z     @wait_container_is_ready(redis.exceptions.ConnectionError)
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.6337718Z =================== 2 passed, 3 warnings in 72.12s (0:01:12) ===================
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.8281429Z ^[[36;1m  if curl -sf -H "X-Request-ID: ci-readyz-1" http://localhost:8000/v1/readyz; then^[[0m
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.8282824Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'^[[0m
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.8285763Z ^[[36;1mgrep '"code":"unauthorized"' /tmp/me401.json^[[0m
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:00.8286187Z ^[[36;1mdocker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'^[[0m
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:09.4822166Z #14 1.497 Installing collected packages: uv
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.4321438Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.4397730Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.4631875Z {"type":"urn:aegis:error:unauthorized","title":"Authentication failed","status":401,"detail":"Authentication credentials could not be verified.","instance":"/v1/me","code":"unauthorized","request_id":"ci-me-401"}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.5667318Z api-1  | {"timestamp":"2026-12-05T15:08:36.438905+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":1.44}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6619202Z api-1       | {"timestamp":"2026-12-05T15:08:36.430965+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-1","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":12.06}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6620260Z api-1       | {"timestamp":"2026-12-05T15:08:36.438905+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":1.44}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6621927Z api-1       | {"timestamp":"2026-12-05T15:08:36.445227+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-healthz-1","method":"GET","path":"/v1/healthz","status_code":200,"duration_ms":0.39}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6622946Z api-1       | {"timestamp":"2026-12-05T15:08:36.453895+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-404-1","method":"GET","path":"/v1/missing","status_code":404,"duration_ms":3.08}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6623930Z api-1       | {"timestamp":"2026-12-05T15:08:36.461083+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-me-401","method":"GET","path":"/v1/me","status_code":401,"duration_ms":0.55}
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6625275Z redis-1     | 1:M 05 Dec 2026 15:08:27.468 * Ready to accept connections tcp
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6626583Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6627343Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6634809Z postgres-1  | 2026-12-05 15:08:28.586 UTC [48] LOG:  database system is ready to accept connections
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6645086Z postgres-1  | PostgreSQL init process complete; ready for start up.
+Testcontainers and Docker Compose smoke	UNKNOWN STEP	2026-12-05T15:08:36.6650174Z postgres-1  | 2026-12-05 15:08:28.994 UTC [1] LOG:  database system is ready to accept connections
