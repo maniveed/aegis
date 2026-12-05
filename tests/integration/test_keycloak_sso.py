@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import httpx
+import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -70,24 +71,21 @@ async def _pkce_login(
         assert action_match is not None, "Expected login form action URL from Keycloak"
         action_url = html.unescape(action_match.group(1))
 
-        # Python's http.cookiejar skips Secure cookies over http://localhost; forward them
-        # explicitly for the local test container (matching browser localhost behavior).
-        session_cookies: dict[str, str] = {}
+        # Python's http.cookiejar skips Secure cookies over http://localhost; set them
+        # on the client jar directly for the local test container.
         for raw_cookie in auth_page.headers.get_list("set-cookie"):
             parsed_cookie = SimpleCookie()
             parsed_cookie.load(raw_cookie)
             for name, morsel in parsed_cookie.items():
                 if morsel.value:
-                    session_cookies[name] = morsel.value
+                    client.cookies.set(name, morsel.value)
 
         login_resp = await client.post(
             action_url,
             data={"username": username, "password": password},
-            cookies=session_cookies,
         )
         assert login_resp.status_code == 302, (
-            f"Login failed for {username}: status={login_resp.status_code} "
-            f"cookies={list(session_cookies)} body={login_resp.text}"
+            f"Login failed for {username}: status={login_resp.status_code} body={login_resp.text}"
         )
         location = login_resp.headers["location"]
         query = parse_qs(urlparse(location).query)
@@ -202,6 +200,11 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
                 username="platform-admin",
                 password="aegis-dev-pass",
             )
+            unverified_hdr = jwt.get_unverified_header(platform_admin_jwt)
+            unverified_claims = jwt.decode(
+                platform_admin_jwt,
+                options={"verify_signature": False},
+            )
             for slug, name in (
                 ("orbit", "Orbit Health"),
                 ("vertex", "Vertex Bank"),
@@ -212,7 +215,14 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
                     headers={"Authorization": f"Bearer {platform_admin_jwt}"},
                     json={"slug": slug, "name": name, "plan": "enterprise"},
                 )
-                assert created.status_code == 201, created.text
+                assert created.status_code == 201, (
+                    f"{created.text} | hdr={unverified_hdr} | "
+                    f"iss={unverified_claims.get('iss')} "
+                    f"aud={unverified_claims.get('aud')} "
+                    f"tid={unverified_claims.get('tid')} "
+                    f"roles={unverified_claims.get('roles')} "
+                    f"keys={sorted(unverified_claims.keys())}"
+                )
                 assert created.json()["slug"] == slug
 
             dup = await api.post(
