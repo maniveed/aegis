@@ -7,6 +7,7 @@ import html
 import re
 import secrets
 from datetime import UTC, datetime, timedelta
+from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -69,11 +70,25 @@ async def _pkce_login(
         assert action_match is not None, "Expected login form action URL from Keycloak"
         action_url = html.unescape(action_match.group(1))
 
+        # Python's http.cookiejar skips Secure cookies over http://localhost; forward them
+        # explicitly for the local test container (matching browser localhost behavior).
+        session_cookies: dict[str, str] = {}
+        for raw_cookie in auth_page.headers.get_list("set-cookie"):
+            parsed_cookie = SimpleCookie()
+            parsed_cookie.load(raw_cookie)
+            for name, morsel in parsed_cookie.items():
+                if morsel.value:
+                    session_cookies[name] = morsel.value
+
         login_resp = await client.post(
             action_url,
             data={"username": username, "password": password},
+            cookies=session_cookies,
         )
-        assert login_resp.status_code == 302, f"Login failed for {username}: {login_resp.text}"
+        assert login_resp.status_code == 302, (
+            f"Login failed for {username}: status={login_resp.status_code} "
+            f"cookies={list(session_cookies)} body={login_resp.text}"
+        )
         location = login_resp.headers["location"]
         query = parse_qs(urlparse(location).query)
         code = query["code"][0]
