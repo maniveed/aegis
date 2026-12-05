@@ -29,12 +29,16 @@ class JwkCache:
         self._http_timeout_seconds = http_timeout_seconds
         self._external_client = http_client
         self._keys: dict[str, jwt.PyJWK] = {}
-        self._fetched_at: float = 0.0
-        self._last_forced_refresh_at: float = 0.0
+        self._fetched_at: float | None = None
+        self._last_forced_refresh_at: float | None = None
         self._lock = asyncio.Lock()
 
     def _is_expired(self, now: float) -> bool:
-        return not self._keys or (now - self._fetched_at) >= self._cache_ttl_seconds
+        return (
+            not self._keys
+            or self._fetched_at is None
+            or (now - self._fetched_at) >= self._cache_ttl_seconds
+        )
 
     async def _fetch_jwks(self) -> dict[str, jwt.PyJWK]:
         if self._external_client is not None:
@@ -64,8 +68,9 @@ class JwkCache:
                 return self._keys[kid]
 
             can_force_refresh = (
-                now - self._last_forced_refresh_at
-            ) >= self._force_refresh_cooldown_seconds
+                self._last_forced_refresh_at is None
+                or (now - self._last_forced_refresh_at) >= self._force_refresh_cooldown_seconds
+            )
             if self._is_expired(now) or can_force_refresh:
                 try:
                     refreshed = await self._fetch_jwks()
