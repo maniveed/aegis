@@ -225,6 +225,7 @@ class DocumentRepository:
             status="ready",
         )
         session.add(doc)
+        await session.flush()
 
         chunk_texts = (
             list(chunks)
