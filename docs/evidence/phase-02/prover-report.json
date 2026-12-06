@@ -1,0 +1,99 @@
+{
+  "generated_at_utc": "2026-12-06T16:21:24.093677+00:00",
+  "postgres_version": "16.16 (Debian 16.16-1.pgdg12+1)",
+  "app_db_user": "aegis_app",
+  "checks": [
+    {
+      "vector_id": "MUTATION_DROP_RLS",
+      "layer": "CI Guard",
+      "title": "Mutation test: temporarily drop RLS and confirm Prover fails",
+      "passed": true,
+      "detail": "caught_by_lint=True, caught_by_query=True, restored_verified=True",
+      "duration_ms": 37.206281999999646
+    },
+    {
+      "vector_id": "HYPOTHESIS_STATEFUL",
+      "layer": "L2 / L3 / L6",
+      "title": "Hypothesis stateful multi-tenant property machine",
+      "passed": true,
+      "detail": "Verified 15 randomized traces x 8 steps against strict per-tenant oracle.",
+      "duration_ms": 533.8244950000046
+    },
+    {
+      "vector_id": "SCHEMA_LINT",
+      "layer": "Catalog",
+      "title": "Every app.* table enforces FORCE RLS & zero BYPASSRLS roles exist",
+      "passed": true,
+      "detail": "Verified 6 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*",
+      "duration_ms": 4.685674999990397
+    },
+    {
+      "vector_id": "V1_RAW_SQL_NO_TENANT",
+      "layer": "L1 / L2",
+      "title": "Raw aegis_app queries without app.tenant_id return 0 rows",
+      "passed": true,
+      "detail": "0 rows returned across ['users', 'api_keys', 'tenant_keys', 'documents', 'chunks', 'conversations'] without tenant context; direct platform.tenants SELECT denied.",
+      "duration_ms": 4.865070999983345
+    },
+    {
+      "vector_id": "V2_POOL_POISONING",
+      "layer": "L2",
+      "title": "Transaction-local set_config prevents pooled connection poisoning",
+      "passed": true,
+      "detail": "Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.",
+      "duration_ms": 5.679671999985203
+    },
+    {
+      "vector_id": "V3_CROSS_TENANT_DML_SPOOF",
+      "layer": "L2 / L3",
+      "title": "RLS WITH CHECK blocks cross-tenant INSERT and UPDATE reassignment",
+      "passed": true,
+      "detail": "Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.",
+      "duration_ms": 4.807614000014837
+    },
+    {
+      "vector_id": "V4_COMPOSITE_FK_HIJACK",
+      "layer": "L4",
+      "title": "Composite (tenant_id, parent_id) FKs prevent cross-tenant linking",
+      "passed": true,
+      "detail": "Composite FKs rejected cross-tenant Chunk->Document and Conversation->User links independently of RLS.",
+      "duration_ms": 4.910706000003984
+    },
+    {
+      "vector_id": "V5_API_IDOR_UNIFORM_404",
+      "layer": "L3 / L5",
+      "title": "Cross-tenant GET/DELETE returns identical 404 and hides colliding titles",
+      "passed": true,
+      "detail": "Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.",
+      "duration_ms": 129.07815400001255
+    },
+    {
+      "vector_id": "V6_SPOOF_HEADER_BODY_IGNORED",
+      "layer": "L1 / Rule Zero",
+      "title": "Spoofed tenant headers, query params, and JSON body fields are ignored",
+      "passed": true,
+      "detail": "Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.",
+      "duration_ms": 40.068635000011454
+    },
+    {
+      "vector_id": "V7_CIPHERTEXT_COPY_AAD_FAIL",
+      "layer": "L6",
+      "title": "Copying encrypted column bytes between tenants fails GCM authentication",
+      "passed": true,
+      "detail": "AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.",
+      "duration_ms": 32.74764099998606
+    },
+    {
+      "vector_id": "V8_ROTATION_AND_CRYPTO_SHRED",
+      "layer": "L6",
+      "title": "Key rotation & crypto-shredding destroys tenant data without affecting peers",
+      "passed": true,
+      "detail": "Rotated Orbit DEK v1->v2, crypto-shredded Orbit keys (v1 & v2 unreadable), Vertex unaffected.",
+      "duration_ms": 78.44612899998538
+    }
+  ],
+  "hypothesis_examples": 15,
+  "hypothesis_steps_per_example": 8,
+  "mutation_detected_leak": true,
+  "all_passed": true
+}
