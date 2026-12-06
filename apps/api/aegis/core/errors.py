@@ -31,6 +31,7 @@ class ErrorCode(StrEnum):
     RATE_LIMITED = "rate_limited"
     BUDGET_EXCEEDED = "budget_exceeded"
     GUARDRAIL_BLOCKED = "guardrail_blocked"
+    KEY_SHREDDED = "key_shredded"
 
 
 class ProblemDetail(BaseModel):

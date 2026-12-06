@@ -9,8 +9,12 @@ from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 _DEFAULT_DEV_PEPPER = "aegis-local-dev-pepper-not-for-prod"
+_DEFAULT_APP_DB_PASSWORD = "aegis-app-local"  # noqa: S105 - dev/CI default rejected in hosted envs
+_DEFAULT_PLATFORM_DB_PASSWORD = "aegis-platform-local"  # noqa: S105 - dev/CI default rejected in hosted envs
+_DEFAULT_LOCAL_KEK_SECRET = "aegis-local-dev-kek-not-for-prod"  # noqa: S105 - dev/CI default rejected in hosted envs
 
 
 class Settings(BaseSettings):
@@ -34,6 +38,11 @@ class Settings(BaseSettings):
     max_body_size_bytes: int = Field(default=1_048_576, ge=1024)
 
     database_url: str = "postgresql+asyncpg://aegis:aegis@localhost:5432/aegis"
+    runtime_database_url: str | None = None
+    platform_database_url: str | None = None
+    app_db_password: SecretStr = Field(default=SecretStr(_DEFAULT_APP_DB_PASSWORD))
+    platform_db_password: SecretStr = Field(default=SecretStr(_DEFAULT_PLATFORM_DB_PASSWORD))
+    verify_db_role_on_startup: bool = True
     db_pool_size: int = Field(default=10, ge=1, le=100)
     db_max_overflow: int = Field(default=10, ge=0, le=100)
 
@@ -51,14 +60,60 @@ class Settings(BaseSettings):
 
     api_key_pepper: SecretStr = Field(default=SecretStr(_DEFAULT_DEV_PEPPER))
 
+    key_provider_backend: Literal["local", "aws_kms"] = "local"
+    local_kek_secret: SecretStr = Field(default=SecretStr(_DEFAULT_LOCAL_KEK_SECRET))
+    aws_kms_key_id: str | None = None
+    aws_region: str = "ap-south-1"
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
-        if (
-            self.env in {"dev", "demo", "prod"}
-            and self.api_key_pepper.get_secret_value() == _DEFAULT_DEV_PEPPER
-        ):
-            raise ValueError("AEGIS_API_KEY_PEPPER must be overridden outside local/ci.")
+        if self.env in {"dev", "demo", "prod"}:
+            if self.api_key_pepper.get_secret_value() == _DEFAULT_DEV_PEPPER:
+                raise ValueError("AEGIS_API_KEY_PEPPER must be overridden outside local/ci.")
+            if (
+                self.runtime_database_url is None
+                and self.app_db_password.get_secret_value() == _DEFAULT_APP_DB_PASSWORD
+            ):
+                raise ValueError("AEGIS_APP_DB_PASSWORD must be overridden outside local/ci.")
+            if (
+                self.platform_database_url is None
+                and self.platform_db_password.get_secret_value() == _DEFAULT_PLATFORM_DB_PASSWORD
+            ):
+                raise ValueError("AEGIS_PLATFORM_DB_PASSWORD must be overridden outside local/ci.")
+            if (
+                self.key_provider_backend == "local"
+                and self.local_kek_secret.get_secret_value() == _DEFAULT_LOCAL_KEK_SECRET
+            ):
+                raise ValueError("AEGIS_LOCAL_KEK_SECRET must be overridden outside local/ci.")
+            if self.key_provider_backend == "aws_kms" and not (
+                self.aws_kms_key_id and self.aws_kms_key_id.strip()
+            ):
+                raise ValueError("AEGIS_AWS_KMS_KEY_ID is required when backend is aws_kms.")
+            if not self.verify_db_role_on_startup:
+                raise ValueError(
+                    "AEGIS_VERIFY_DB_ROLE_ON_STARTUP cannot be false outside local/ci."
+                )
         return self
+
+    def effective_runtime_database_url(self) -> str:
+        """Return the unprivileged aegis_app database URL used for runtime DML."""
+        if self.runtime_database_url is not None:
+            return self.runtime_database_url
+        parsed = make_url(self.database_url)
+        return parsed.set(
+            username="aegis_app",
+            password=self.app_db_password.get_secret_value(),
+        ).render_as_string(hide_password=False)
+
+    def effective_platform_database_url(self) -> str:
+        """Return the unprivileged aegis_platform database URL used for platform routes."""
+        if self.platform_database_url is not None:
+            return self.platform_database_url
+        parsed = make_url(self.database_url)
+        return parsed.set(
+            username="aegis_platform",
+            password=self.platform_db_password.get_secret_value(),
+        ).render_as_string(hide_password=False)
 
 
 @lru_cache(maxsize=1)

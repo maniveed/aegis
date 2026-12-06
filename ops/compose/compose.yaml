@@ -61,6 +61,8 @@ services:
     profiles: ["core", "full"]
     environment:
       AEGIS_DATABASE_URL: postgresql+asyncpg://${AEGIS_PG_USER:-aegis}:${AEGIS_PG_PASSWORD:-aegis}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_APP_DB_PASSWORD: ${AEGIS_APP_DB_PASSWORD:-aegis-app-local}
+      AEGIS_PLATFORM_DB_PASSWORD: ${AEGIS_PLATFORM_DB_PASSWORD:-aegis-platform-local}
       AEGIS_REDIS_URL: redis://redis:6379/0
     command: ["alembic", "upgrade", "head"]
     depends_on:
@@ -77,6 +79,11 @@ services:
       AEGIS_ENV: local
       AEGIS_LOG_LEVEL: INFO
       AEGIS_DATABASE_URL: postgresql+asyncpg://${AEGIS_PG_USER:-aegis}:${AEGIS_PG_PASSWORD:-aegis}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_RUNTIME_DATABASE_URL: postgresql+asyncpg://aegis_app:${AEGIS_APP_DB_PASSWORD:-aegis-app-local}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_PLATFORM_DATABASE_URL: postgresql+asyncpg://aegis_platform:${AEGIS_PLATFORM_DB_PASSWORD:-aegis-platform-local}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_APP_DB_PASSWORD: ${AEGIS_APP_DB_PASSWORD:-aegis-app-local}
+      AEGIS_PLATFORM_DB_PASSWORD: ${AEGIS_PLATFORM_DB_PASSWORD:-aegis-platform-local}
+      AEGIS_LOCAL_KEK_SECRET: ${AEGIS_LOCAL_KEK_SECRET:-aegis-local-dev-kek-not-for-prod}
       AEGIS_REDIS_URL: redis://redis:6379/0
       AEGIS_OIDC_ISSUER: ${AEGIS_OIDC_ISSUER:-http://localhost:8080/realms/aegis}
       AEGIS_OIDC_JWKS_URL: ${AEGIS_OIDC_JWKS_URL:-http://keycloak:8080/realms/aegis/protocol/openid-connect/certs}
@@ -104,6 +111,9 @@ services:
       AEGIS_ENV: local
       AEGIS_LOG_LEVEL: INFO
       AEGIS_DATABASE_URL: postgresql+asyncpg://${AEGIS_PG_USER:-aegis}:${AEGIS_PG_PASSWORD:-aegis}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_RUNTIME_DATABASE_URL: postgresql+asyncpg://aegis_app:${AEGIS_APP_DB_PASSWORD:-aegis-app-local}@postgres:5432/${AEGIS_PG_DB:-aegis}
+      AEGIS_APP_DB_PASSWORD: ${AEGIS_APP_DB_PASSWORD:-aegis-app-local}
+      AEGIS_LOCAL_KEK_SECRET: ${AEGIS_LOCAL_KEK_SECRET:-aegis-local-dev-kek-not-for-prod}
       AEGIS_REDIS_URL: redis://redis:6379/0
     command: ["python", "-m", "worker.main"]
     depends_on:

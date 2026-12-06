@@ -6,7 +6,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.api_keys import generate_api_key
@@ -14,8 +13,8 @@ from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.rbac import Permission, Role, permissions_for_role, requires
 from aegis.core.state import AppState
-from aegis.db.engine import get_db_session
-from aegis.db.models import ApiKey
+from aegis.core.tenancy import get_tenant_session
+from aegis.db.repositories import ApiKeyRepository
 
 router = APIRouter(prefix="/api-keys", tags=["api-keys"])
 
@@ -59,7 +58,7 @@ async def create_api_key(
     payload: CreateApiKeyRequest,
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
-    session: Annotated[AsyncSession, Depends(get_db_session)],
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> CreateApiKeyResponse:
     """Create a new scoped API key inside the caller's verified tenant."""
     state: AppState = request.app.state.aegis
@@ -98,8 +97,8 @@ async def create_api_key(
         else None
     )
 
-    record = ApiKey(
-        tenant_id=principal.tenant_id,
+    record = await ApiKeyRepository.create_key(
+        session,
         created_by_user_id=principal.user_id,
         name=payload.name.strip(),
         prefix=prefix,
@@ -108,9 +107,6 @@ async def create_api_key(
         scopes=sorted({scope.value for scope in payload.scopes}),
         expires_at=expires_at,
     )
-    session.add(record)
-    await session.commit()
-    await session.refresh(record)
 
     return CreateApiKeyResponse(
         id=record.id,
@@ -128,16 +124,10 @@ async def create_api_key(
 @router.get("", operation_id="listApiKeys", response_model=list[ApiKeySummary])
 @requires(Permission.APIKEY_MANAGE)
 async def list_api_keys(
-    principal: Annotated[Principal, Depends(get_current_principal)],
-    session: Annotated[AsyncSession, Depends(get_db_session)],
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> list[ApiKeySummary]:
     """List non-secret API key metadata belonging strictly to the caller's tenant."""
-    stmt = (
-        select(ApiKey)
-        .where(ApiKey.tenant_id == principal.tenant_id)
-        .order_by(ApiKey.created_at.desc())
-    )
-    rows = (await session.execute(stmt)).scalars().all()
+    rows = await ApiKeyRepository.list_keys(session)
     return [
         ApiKeySummary(
             id=row.id,
@@ -161,24 +151,15 @@ async def list_api_keys(
 @requires(Permission.APIKEY_MANAGE)
 async def revoke_api_key(
     key_id: UUID,
-    principal: Annotated[Principal, Depends(get_current_principal)],
-    session: Annotated[AsyncSession, Depends(get_db_session)],
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> Response:
     """Revoke an API key inside the caller's tenant; foreign/missing IDs return 404."""
-    stmt = select(ApiKey).where(
-        ApiKey.id == key_id,
-        ApiKey.tenant_id == principal.tenant_id,
-    )
-    record = (await session.execute(stmt)).scalar_one_or_none()
-    if record is None:
+    revoked = await ApiKeyRepository.revoke_key(session, key_id)
+    if not revoked:
         raise AegisError(
             status_code=404,
             code=ErrorCode.NOT_FOUND,
             title="Resource not found",
             detail="API key not found.",
         )
-
-    if record.revoked_at is None:
-        record.revoked_at = datetime.now(UTC)
-        await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

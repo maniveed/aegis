@@ -1,4 +1,4 @@
-"""Application runtime state and dependency probe contracts."""
+"""Typed application state container attached to FastAPI app.state.aegis."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -7,6 +7,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from aegis.core.config import Settings
+from aegis.core.crypto import KeyProvider
 from aegis.core.jwks import JwkCache
 
 DependencyProbe = Callable[[], Awaitable[None]]
@@ -19,6 +20,9 @@ class AppState:
     settings: Settings
     db_engine: AsyncEngine
     session_factory: async_sessionmaker[AsyncSession]
+    platform_engine: AsyncEngine
+    platform_session_factory: async_sessionmaker[AsyncSession]
+    key_provider: KeyProvider
     redis: Redis
     jwk_cache: JwkCache
     postgres_probe: DependencyProbe

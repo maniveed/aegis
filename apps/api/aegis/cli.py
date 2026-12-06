@@ -4,7 +4,7 @@ import argparse
 import asyncio
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.api_keys import generate_api_key
@@ -12,6 +12,7 @@ from aegis.core.config import Settings, get_settings
 from aegis.core.rbac import Role, permissions_for_role
 from aegis.db.engine import build_async_engine, build_session_factory
 from aegis.db.models import ApiKey, Tenant, User
+from aegis.db.rls import TENANT_SETTING_KEY
 
 
 async def bootstrap_platform_admin(
@@ -37,6 +38,11 @@ async def bootstrap_platform_admin(
         )
         session.add(platform_tenant)
         await session.flush()
+
+    await session.execute(
+        text(f"SELECT set_config('{TENANT_SETTING_KEY}', :tid, true)"),
+        {"tid": str(platform_tenant.id)},
+    )
 
     admin_user = (
         await session.execute(

@@ -26,13 +26,16 @@ format:
 	uv run ruff check --fix .
 
 typecheck:
-	uv run mypy apps tests
+	uv run mypy apps tests tools
 
 test-unit:
 	uv run pytest tests/unit
 
 test-int:
 	uv run pytest tests/integration
+
+prover:
+	uv run python -m tools.prover.run
 
 test: lint typecheck test-unit
 

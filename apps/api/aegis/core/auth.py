@@ -9,7 +9,7 @@ from uuid import UUID
 import jwt
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import or_, select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,7 +22,8 @@ from aegis.core.rbac import (
     permissions_for_role,
 )
 from aegis.core.state import AppState
-from aegis.db.models import ApiKey, Tenant, User
+from aegis.db.models import ApiKey, User
+from aegis.db.rls import TENANT_SETTING_KEY
 
 _BEARER_SCHEME = HTTPBearer(auto_error=False)
 _VALID_ROLES: frozenset[str] = frozenset(role.value for role in Role)
@@ -78,26 +79,28 @@ def _extract_role_from_claims(claims: dict[str, Any]) -> Role:
     return next(iter(unique_roles))
 
 
-def _extract_optional_uuid(raw_tid: str) -> UUID | None:
-    try:
-        return UUID(raw_tid)
-    except ValueError:
-        return None
+async def _bind_session_tenant(session: AsyncSession, tenant_id: UUID) -> None:
+    await session.execute(
+        text(f"SELECT set_config('{TENANT_SETTING_KEY}', :tid, true)"),
+        {"tid": str(tenant_id)},
+    )
 
 
-async def _find_active_tenant(session: AsyncSession, tid: str) -> Tenant:
-    parsed_uuid = _extract_optional_uuid(tid)
-    if parsed_uuid is not None:
-        stmt = select(Tenant).where(or_(Tenant.slug == tid, Tenant.id == parsed_uuid))
-    else:
-        stmt = select(Tenant).where(Tenant.slug == tid)
-
-    tenant = (await session.execute(stmt)).scalar_one_or_none()
-    if tenant is None:
+async def _find_active_tenant_row(session: AsyncSession, tid: str) -> tuple[UUID, str]:
+    row = (
+        await session.execute(
+            text("SELECT tenant_id, slug, status FROM platform.fn_lookup_tenant(:tid)"),
+            {"tid": tid},
+        )
+    ).first()
+    if row is None:
         raise _unauthorized()
-    if tenant.status != "active":
+    tenant_id = row.tenant_id if isinstance(row.tenant_id, UUID) else UUID(str(row.tenant_id))
+    tenant_slug = str(row.slug)
+    tenant_status = str(row.status)
+    if tenant_status != "active":
         raise _forbidden()
-    return tenant
+    return tenant_id, tenant_slug
 
 
 async def _jit_provision_or_load_user(
@@ -125,7 +128,7 @@ async def _jit_provision_or_load_user(
             .on_conflict_do_nothing(index_elements=["tenant_id", "idp_subject"])
         )
         await session.execute(insert_stmt)
-        await session.commit()
+        await session.flush()
         existing = (await session.execute(stmt)).scalar_one_or_none()
         if existing is None:
             raise _unauthorized()
@@ -190,11 +193,12 @@ async def _authenticate_jwt(
     raw_name = claims.get("name") or claims.get("preferred_username")
     display_name = raw_name if isinstance(raw_name, str) else None
 
-    async with state.session_factory() as session:
-        tenant = await _find_active_tenant(session, tid.strip())
+    async with state.session_factory() as session, session.begin():
+        tenant_id, tenant_slug = await _find_active_tenant_row(session, tid.strip())
+        await _bind_session_tenant(session, tenant_id)
         user = await _jit_provision_or_load_user(
             session=session,
-            tenant_id=tenant.id,
+            tenant_id=tenant_id,
             subject=subject,
             email=email,
             display_name=display_name,
@@ -207,8 +211,8 @@ async def _authenticate_jwt(
     return Principal(
         subject=subject,
         user_id=user.id,
-        tenant_id=tenant.id,
-        tenant_slug=tenant.slug,
+        tenant_id=tenant_id,
+        tenant_slug=tenant_slug,
         role=db_role,
         auth_method="oidc",
         scopes=None,
@@ -228,18 +232,35 @@ async def _authenticate_api_key(
         hmac.compare_digest(_DUMMY_DIGEST, _DUMMY_DIGEST)
         raise _unauthorized()
 
-    async with state.session_factory() as session:
-        stmt = (
-            select(ApiKey, Tenant)
-            .join(Tenant, Tenant.id == ApiKey.tenant_id)
-            .where(ApiKey.prefix == prefix)
-        )
-        row = (await session.execute(stmt)).first()
-        if row is None:
+    async with state.session_factory() as session, session.begin():
+        dir_row = (
+            await session.execute(
+                text(
+                    "SELECT tenant_id, slug, status FROM platform.fn_lookup_api_key_tenant(:prefix)"
+                ),
+                {"prefix": prefix},
+            )
+        ).first()
+        if dir_row is None:
             verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
             raise _unauthorized()
 
-        api_key, tenant = row
+        tenant_id = (
+            dir_row.tenant_id
+            if isinstance(dir_row.tenant_id, UUID)
+            else UUID(str(dir_row.tenant_id))
+        )
+        tenant_slug = str(dir_row.slug)
+        tenant_status = str(dir_row.status)
+
+        await _bind_session_tenant(session, tenant_id)
+        api_key = (
+            await session.execute(select(ApiKey).where(ApiKey.prefix == prefix))
+        ).scalar_one_or_none()
+        if api_key is None:
+            verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
+            raise _unauthorized()
+
         if not verify_api_key_digest(raw_key, api_key.secret_hash, pepper):
             raise _unauthorized()
 
@@ -248,7 +269,7 @@ async def _authenticate_api_key(
             raise _unauthorized()
         if api_key.expires_at is not None and api_key.expires_at <= now:
             raise _unauthorized()
-        if tenant.status != "active":
+        if tenant_status != "active":
             raise _forbidden()
 
         if api_key.created_by_user_id is not None:
@@ -268,8 +289,8 @@ async def _authenticate_api_key(
     return Principal(
         subject=f"api_key:{api_key.prefix}",
         user_id=api_key.created_by_user_id,
-        tenant_id=tenant.id,
-        tenant_slug=tenant.slug,
+        tenant_id=tenant_id,
+        tenant_slug=tenant_slug,
         role=key_role,
         auth_method="api_key",
         scopes=allowed_scopes,

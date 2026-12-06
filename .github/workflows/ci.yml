@@ -33,7 +33,7 @@ jobs:
           uv run ruff format --check .
 
       - name: Run mypy strict type checks
-        run: uv run mypy apps tests
+        run: uv run mypy apps tests tools
 
       - name: Run unit tests
         run: uv run pytest -v tests/unit
@@ -67,6 +67,20 @@ jobs:
 
       - name: Run Testcontainers integration tests
         run: uv run pytest -v tests/integration
+
+      - name: Run Tenant Isolation Prover and generate report artifact
+        run: |
+          uv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json
+
+      - name: Upload Prover evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-02-prover-report
+          path: |
+            /tmp/prover-report.html
+            /tmp/prover-report.json
+          if-no-files-found: ignore
 
       - name: Boot core Compose stack and verify /v1/readyz
         run: |

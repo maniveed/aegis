@@ -1,0 +1,131 @@
+"""Tenant-scoped conversation thread endpoints (/v1/conversations)."""
+
+from datetime import datetime
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, status
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from aegis.core.auth import Principal, get_current_principal
+from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.rbac import Permission, requires
+from aegis.core.tenancy import get_tenant_session
+from aegis.db.repositories import ConversationRepository
+
+router = APIRouter(prefix="/conversations", tags=["conversations"])
+
+
+class CreateConversationRequest(BaseModel):
+    """Payload to start a conversation thread bound to caller's TenantContext."""
+
+    title: str = Field(min_length=1, max_length=255)
+    model_alias: str = Field(default="fast", min_length=1, max_length=128)
+
+
+class ConversationResponse(BaseModel):
+    """Conversation summary returned to the owning tenant."""
+
+    id: UUID
+    user_id: UUID
+    title: str
+    model_alias: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+def _conversation_not_found() -> AegisError:
+    return AegisError(
+        status_code=404,
+        code=ErrorCode.NOT_FOUND,
+        title="Resource not found",
+        detail="Conversation not found.",
+    )
+
+
+@router.post(
+    "",
+    operation_id="createConversation",
+    response_model=ConversationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@requires(Permission.CHAT_USE)
+async def create_conversation(
+    payload: CreateConversationRequest,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> ConversationResponse:
+    """Create a conversation thread strictly within the verified tenant boundary."""
+    if principal.user_id is None:
+        raise AegisError(
+            status_code=403,
+            code=ErrorCode.FORBIDDEN,
+            title="Forbidden",
+            detail="Conversation creation requires a user-bound identity.",
+        )
+
+    conv = await ConversationRepository.create_conversation(
+        session,
+        user_id=principal.user_id,
+        title=payload.title,
+        model_alias=payload.model_alias,
+    )
+    return ConversationResponse(
+        id=conv.id,
+        user_id=conv.user_id,
+        title=conv.title,
+        model_alias=conv.model_alias,
+        status=conv.status,
+        created_at=conv.created_at,
+        updated_at=conv.updated_at,
+    )
+
+
+@router.get("", operation_id="listConversations", response_model=list[ConversationResponse])
+@requires(Permission.CHAT_USE)
+async def list_conversations(
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[ConversationResponse]:
+    """List conversations belonging solely to the caller's TenantContext."""
+    rows = await ConversationRepository.list_conversations(session, limit=limit, offset=offset)
+    return [
+        ConversationResponse(
+            id=row.id,
+            user_id=row.user_id,
+            title=row.title,
+            model_alias=row.model_alias,
+            status=row.status,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+        for row in rows
+    ]
+
+
+@router.get(
+    "/{conversation_id}",
+    operation_id="getConversation",
+    response_model=ConversationResponse,
+)
+@requires(Permission.CHAT_USE)
+async def get_conversation(
+    conversation_id: UUID,
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> ConversationResponse:
+    """Fetch a conversation; missing and foreign-tenant IDs return an identical 404."""
+    row = await ConversationRepository.get_conversation(session, conversation_id)
+    if row is None:
+        raise _conversation_not_found()
+    return ConversationResponse(
+        id=row.id,
+        user_id=row.user_id,
+        title=row.title,
+        model_alias=row.model_alias,
+        status=row.status,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )

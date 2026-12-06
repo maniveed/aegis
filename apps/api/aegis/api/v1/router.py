@@ -3,6 +3,8 @@
 from fastapi import APIRouter, Depends
 
 from aegis.api.v1.api_keys import router as api_keys_router
+from aegis.api.v1.conversations import router as conversations_router
+from aegis.api.v1.documents import router as documents_router
 from aegis.api.v1.health import router as health_router
 from aegis.api.v1.me import router as me_router
 from aegis.api.v1.platform_tenants import router as platform_tenants_router
@@ -15,4 +17,6 @@ v1_router = APIRouter(
 v1_router.include_router(health_router)
 v1_router.include_router(me_router)
 v1_router.include_router(api_keys_router)
+v1_router.include_router(documents_router)
+v1_router.include_router(conversations_router)
 v1_router.include_router(platform_tenants_router)

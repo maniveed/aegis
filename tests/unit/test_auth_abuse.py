@@ -120,6 +120,7 @@ async def test_jwt_abuse_cases_return_401_or_403_with_no_detail_leakage() -> Non
         oidc_issuer="http://idp.test/realms/aegis",
         oidc_jwks_url=jwks_url,
         oidc_audience="aegis-api",
+        verify_db_role_on_startup=False,
     )
     app = create_app(settings, jwk_cache=jwk_cache)
 

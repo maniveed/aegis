@@ -9,12 +9,19 @@ from redis.asyncio import Redis
 
 from aegis.api.v1.router import v1_router
 from aegis.core.config import Settings, get_settings
+from aegis.core.crypto import KeyProvider, build_key_provider
 from aegis.core.errors import register_exception_handlers
 from aegis.core.jwks import JwkCache
 from aegis.core.logging import configure_logging
 from aegis.core.middleware import RequestIdMiddleware
 from aegis.core.state import AppState, DependencyProbe
-from aegis.db.engine import build_async_engine, build_session_factory, check_postgres_ready
+from aegis.db.engine import (
+    assert_non_privileged_role,
+    build_platform_engine,
+    build_runtime_engine,
+    build_session_factory,
+    check_postgres_ready,
+)
 
 logger = logging.getLogger("aegis.app")
 
@@ -29,6 +36,7 @@ def create_app(
     postgres_probe: DependencyProbe | None = None,
     redis_probe: DependencyProbe | None = None,
     jwk_cache: JwkCache | None = None,
+    key_provider: KeyProvider | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance via factory pattern."""
     resolved_settings = settings or get_settings()
@@ -39,8 +47,16 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        db_engine = build_async_engine(resolved_settings)
+        db_engine = build_runtime_engine(resolved_settings)
+        platform_engine = build_platform_engine(resolved_settings)
         session_factory = build_session_factory(db_engine)
+        platform_session_factory = build_session_factory(platform_engine)
+        resolved_key_provider = key_provider or build_key_provider(resolved_settings)
+
+        if resolved_settings.verify_db_role_on_startup and postgres_probe is None:
+            await assert_non_privileged_role(db_engine)
+            await assert_non_privileged_role(platform_engine)
+
         redis_client: Redis = Redis.from_url(
             resolved_settings.redis_url,
             decode_responses=True,
@@ -62,6 +78,9 @@ def create_app(
             settings=resolved_settings,
             db_engine=db_engine,
             session_factory=session_factory,
+            platform_engine=platform_engine,
+            platform_session_factory=platform_session_factory,
+            key_provider=resolved_key_provider,
             redis=redis_client,
             jwk_cache=resolved_jwk_cache,
             postgres_probe=postgres_probe or _default_pg_probe,
@@ -73,6 +92,7 @@ def create_app(
         finally:
             logger.info("api_shutdown_started")
             await redis_client.aclose()
+            await platform_engine.dispose()
             await db_engine.dispose()
             logger.info("api_shutdown_complete")
 

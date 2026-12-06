@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from uuid import UUID
 
 import httpx
 import jwt
@@ -26,6 +27,7 @@ from aegis.cli import bootstrap_platform_admin
 from aegis.core.config import Settings
 from aegis.core.errors import ErrorCode
 from aegis.core.rbac import Role
+from aegis.core.tenancy import tenant_session_scope
 from aegis.db.engine import build_async_engine, build_session_factory
 from aegis.db.models import ApiKey, User
 from aegis.main import create_app
@@ -205,6 +207,7 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
                 platform_admin_jwt,
                 options={"verify_signature": False},
             )
+            created_tenant_ids: dict[str, UUID] = {}
             for slug, name in (
                 ("orbit", "Orbit Health"),
                 ("vertex", "Vertex Bank"),
@@ -224,6 +227,7 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
                     f"keys={sorted(unverified_claims.keys())}"
                 )
                 assert created.json()["slug"] == slug
+                created_tenant_ids[slug] = UUID(created.json()["id"])
 
             dup = await api.post(
                 "/v1/platform/tenants",
@@ -398,13 +402,13 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
             exp_plaintext = expired_create.json()["plaintext_key"]
 
             session_factory = app.state.aegis.session_factory
-            async with session_factory() as db:
+            orbit_tenant_id = created_tenant_ids["orbit"]
+            async with tenant_session_scope(session_factory, tenant_id=orbit_tenant_id) as db:
                 await db.execute(
                     update(ApiKey)
                     .where(ApiKey.id == exp_key_id)
                     .values(expires_at=datetime.now(UTC) - timedelta(minutes=5))
                 )
-                await db.commit()
 
             expired_key_resp = await api.get(
                 "/v1/me",
@@ -414,13 +418,12 @@ async def test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning() -> 
 
             # 4. Suspended user with valid unexpired JWT is rejected with 403 (abuse test #8).
             member_subject = me_member.json()["subject"]
-            async with session_factory() as db:
+            async with tenant_session_scope(session_factory, tenant_id=orbit_tenant_id) as db:
                 await db.execute(
                     update(User)
                     .where(User.idp_subject == member_subject)
                     .values(status="suspended")
                 )
-                await db.commit()
 
                 stored_user = (
                     await db.execute(select(User).where(User.idp_subject == member_subject))
