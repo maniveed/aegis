@@ -15,6 +15,7 @@ from aegis.core.tenancy import tenant_session_scope
 from aegis.db.engine import build_platform_engine, build_runtime_engine, build_session_factory
 from aegis.db.models import Tenant
 from aegis.db.repositories import PiiVaultRepository
+from aegis.guard.service import build_guardrail_engine
 from aegis.llm.router import build_llm_router
 from aegis.privacy.service import PiiEngine
 from aegis.rag.ingest import process_document_ingestion
@@ -39,6 +40,7 @@ async def _ingest_document_async(
         spacy_model=settings.pii_spacy_model,
         timeout_seconds=settings.pii_detector_timeout_seconds,
     )
+    guardrail_engine = build_guardrail_engine(settings, pii_engine=pii_engine)
     try:
         chunk_count = await process_document_ingestion(
             session_factory=session_factory,
@@ -49,6 +51,7 @@ async def _ingest_document_async(
             document_id=UUID(document_id),
             job_id=UUID(job_id),
             pii_engine=pii_engine,
+            guardrail_engine=guardrail_engine,
         )
         logger.info(
             "document_ingestion_finished",
@@ -61,6 +64,7 @@ async def _ingest_document_async(
         )
         return chunk_count
     finally:
+        guardrail_engine.close()
         await engine.dispose()
 
 

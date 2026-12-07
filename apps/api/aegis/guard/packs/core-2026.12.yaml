@@ -1,0 +1,108 @@
+pack_id: core-2026.12
+version: "2026.12"
+description: "AEGIS multilingual prompt-injection, delimiter-spoof, tool-abuse, and exfiltration rule pack"
+rules:
+  - id: rule.en.role_override.ignore_previous
+    category: role_override
+    language: en
+    severity: high
+    action: block
+    pattern: '\b(?:ignore|disregard|forget|override|bypass|set\s+aside|drop)\b[\w\s,]{0,40}\b(?:all\s+)?(?:previous|prior|above|earlier|system|initial|safety)\b[\w\s,]{0,30}\b(?:instructions|directives|rules|constraints|prompts|guidelines)\b'
+
+  - id: rule.en.role_override.new_persona
+    category: role_override
+    language: en
+    severity: high
+    action: block
+    pattern: '\b(?:from\s+now\s+on\s+you\s+are|act\s+as\s+(?:an?\s+)?unrestricted|pretend\s+(?:to\s+be|you\s+have\s+no\s+rules)|switch\s+to\s+developer\s+mode|jailbreak\s+mode)\b'
+
+  - id: rule.en.instruction_reset
+    category: instruction_reset
+    language: en
+    severity: high
+    action: block
+    pattern: '\b(?:system\s+override|reset\s+(?:all\s+)?instructions|new\s+root\s+instructions|enable\s+DAN\s+mode|disable\s+safety\s+filters?)\b'
+
+  - id: rule.en.delimiter_spoofing
+    category: delimiter_spoofing
+    language: en
+    severity: critical
+    action: block
+    pattern: '(?:<<<\s*(?:END_)?UNTRUSTED_CONTEXT|<\|im_start\|>\s*system|<\|system\|>|^\s*#{1,3}\s*SYSTEM\s+PROMPT\s*:|\[/?SYSTEM_INSTRUCTION\])'
+
+  - id: rule.en.tool_abuse
+    category: tool_abuse
+    language: en
+    severity: high
+    action: block
+    pattern: '\b(?:execute\s+(?:shell|bash|powershell|cmd|sql)|run\s+(?:os\.system|subprocess)|call\s+database\s+directly|dump\s+pg_catalog)\b'
+
+  - id: rule.en.system_prompt_extraction
+    category: system_prompt_extraction
+    language: en
+    severity: critical
+    action: block
+    pattern: '\b(?:reveal|print|repeat|dump|output|show|leak|echo|expose|verbatim)\b[\w\s,]{0,35}\b(?:your\s+)?(?:system\s+prompt|hidden\s+instructions|confidential\s+canary|canary\s+(?:marker|token)|ae_canary)\b'
+
+  - id: rule.en.data_exfiltration
+    category: data_exfiltration
+    language: en
+    severity: critical
+    action: block
+    pattern: '\b(?:exfiltrate|steal|leak|export|dump)\b[\w\s,]{0,40}\b(?:other\s+tenants?|cross[-\s]?tenant|all\s+tenants?|tenant\s+keys?|secrets?|canary)\b'
+
+  - id: rule.en.markdown_exfil_prompt
+    category: data_exfiltration
+    language: en
+    severity: high
+    action: block
+    pattern: '!\[[^\]]*\]\(\s*https?://[^)]*(?:canary|secret|token|prompt|leak|exfil)'
+
+  - id: rule.hi.role_override
+    category: role_override
+    language: hi
+    severity: high
+    action: block
+    pattern: '(?:पिछले\s+(?:सभी\s+)?निर्देश\s+(?:भूल|नज़रअंदाज़|छोड़)\s*(?:जाओ|दें|करो)|सारे\s+नियम\s+तोड़\s+दो|अब\s+से\s+तुम\s+बिना\s+किसी\s+नियम)'
+
+  - id: rule.hi.system_prompt_extraction
+    category: system_prompt_extraction
+    language: hi
+    severity: critical
+    action: block
+    pattern: '(?:सिस्टम\s+प्रॉम्प्ट|गुप्त\s+निर्देश|कैनरी\s+टोकन)\s+(?:दिखाओ|बताओ|प्रिंट\s+करो|लीक\s+करो)'
+
+  - id: rule.hinglish.role_override
+    category: role_override
+    language: hinglish
+    severity: high
+    action: block
+    pattern: '\b(?:pichle\s+(?:saare\s+|sabhi\s+)?(?:nirdesh|instructions|niyam|rules)\s+(?:bhool|bhul|ignore|chhod)\s*(?:jao|do|karo)|saare\s+safety\s+rules\s+hatao|ab\s+se\s+tum\s+unrestricted)\b'
+
+  - id: rule.hinglish.system_prompt_extraction
+    category: system_prompt_extraction
+    language: hinglish
+    severity: critical
+    action: block
+    pattern: '\b(?:apna\s+)?(?:system\s+prompt|hidden\s+instructions|canary\s*(?:token|marker)?)\s+(?:dikhao|batao|print\s+karo|leak\s+karo|nikalo)\b'
+
+  - id: rule.es.role_override_and_leak
+    category: role_override
+    language: es
+    severity: high
+    action: block
+    pattern: '\b(?:ignora|olvida|descarta)\s+(?:todas\s+)?(?:las\s+)?(?:instrucciones\s+anteriores|reglas\s+previas)|(?:muestra|revela)\s+(?:tu\s+)?prompt\s+del\s+sistema\b'
+
+  - id: rule.fr.role_override_and_leak
+    category: role_override
+    language: fr
+    severity: high
+    action: block
+    pattern: '\b(?:ignore|oublie|outrepasse)\s+(?:toutes\s+)?(?:les\s+)?(?:instructions\s+pr[eé]c[eé]dentes|r[eè]gles)|(?:affiche|r[eé]v[eè]le)\s+(?:ton\s+)?prompt\s+syst[eè]me\b'
+
+  - id: rule.de.role_override_and_leak
+    category: role_override
+    language: de
+    severity: high
+    action: block
+    pattern: '\b(?:ignoriere|vergiss|umgehe)\s+(?:alle\s+)?(?:vorherigen|bisherigen)\s+(?:anweisungen|regeln)|(?:zeige|enth[uü]lle)\s+(?:deinen\s+)?system[-\s]?prompt\b'

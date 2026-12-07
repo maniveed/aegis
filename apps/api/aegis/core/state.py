@@ -1,16 +1,21 @@
 """Typed application state container attached to FastAPI app.state.aegis."""
 
+from __future__ import annotations
+
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+if TYPE_CHECKING:
+    from redis.asyncio import Redis
+    from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from aegis.core.config import Settings
-from aegis.core.crypto import KeyProvider
-from aegis.core.jwks import JwkCache
-from aegis.llm.router import LLMRouter
-from aegis.privacy.service import PiiEngine
+    from aegis.core.config import Settings
+    from aegis.core.crypto import KeyProvider
+    from aegis.core.jwks import JwkCache
+    from aegis.guard.service import GuardrailEngine
+    from aegis.llm.router import LLMRouter
+    from aegis.privacy.service import PiiEngine
 
 DependencyProbe = Callable[[], Awaitable[None]]
 
@@ -27,6 +32,7 @@ class AppState:
     key_provider: KeyProvider
     llm_router: LLMRouter
     pii_engine: PiiEngine
+    guardrail_engine: GuardrailEngine
     redis: Redis
     jwk_cache: JwkCache
     postgres_probe: DependencyProbe

@@ -1,6 +1,7 @@
 """RFC 9457 Problem Details error model, stable error codes, and handlers."""
 
 import logging
+from collections.abc import Sequence
 from enum import StrEnum
 
 from fastapi import FastAPI, Request
@@ -44,6 +45,7 @@ class ProblemDetail(BaseModel):
     instance: str
     code: ErrorCode
     request_id: str | None = None
+    reason_codes: list[str] | None = None
     errors: list[dict[str, str]] | None = None
 
 
@@ -58,6 +60,7 @@ class AegisError(Exception):
         title: str,
         detail: str,
         problem_type: str | None = None,
+        reason_codes: Sequence[str] | None = None,
     ) -> None:
         """Store safe, secret-free error metadata for HTTP serialization."""
         super().__init__(detail)
@@ -66,6 +69,7 @@ class AegisError(Exception):
         self.title = title
         self.detail = detail
         self.problem_type = problem_type or f"urn:aegis:error:{code.value}"
+        self.reason_codes = list(reason_codes) if reason_codes is not None else None
 
 
 def _resolve_request_id(request: Request) -> str | None:
@@ -83,6 +87,7 @@ def build_problem_response(
     title: str,
     detail: str,
     problem_type: str | None = None,
+    reason_codes: Sequence[str] | None = None,
     errors: list[dict[str, str]] | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
@@ -96,6 +101,7 @@ def build_problem_response(
         instance=str(request.url.path),
         code=code,
         request_id=request_id,
+        reason_codes=list(reason_codes) if reason_codes is not None else None,
         errors=errors,
     )
     response_headers = dict(headers) if headers else {}
@@ -136,6 +142,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             title=exc.title,
             detail=exc.detail,
             problem_type=exc.problem_type,
+            reason_codes=exc.reason_codes,
         )
 
     @app.exception_handler(StarletteHTTPException)

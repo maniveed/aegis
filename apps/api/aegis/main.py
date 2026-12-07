@@ -23,6 +23,7 @@ from aegis.db.engine import (
     build_session_factory,
     check_postgres_ready,
 )
+from aegis.guard.service import GuardrailEngine, build_guardrail_engine
 from aegis.llm.router import LLMRouter, build_llm_router
 from aegis.privacy.service import PiiEngine
 
@@ -44,6 +45,7 @@ def create_app(
     key_provider: KeyProvider | None = None,
     llm_router: LLMRouter | None = None,
     pii_engine: PiiEngine | None = None,
+    guardrail_engine: GuardrailEngine | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance via factory pattern."""
     resolved_settings = settings or get_settings()
@@ -63,6 +65,10 @@ def create_app(
         resolved_pii_engine = pii_engine or PiiEngine(
             spacy_model=resolved_settings.pii_spacy_model,
             timeout_seconds=resolved_settings.pii_detector_timeout_seconds,
+        )
+        resolved_guardrail_engine = guardrail_engine or build_guardrail_engine(
+            resolved_settings,
+            pii_engine=resolved_pii_engine,
         )
 
         if resolved_settings.verify_db_role_on_startup and postgres_probe is None:
@@ -95,6 +101,7 @@ def create_app(
             key_provider=resolved_key_provider,
             llm_router=resolved_router,
             pii_engine=resolved_pii_engine,
+            guardrail_engine=resolved_guardrail_engine,
             redis=redis_client,
             jwk_cache=resolved_jwk_cache,
             postgres_probe=postgres_probe or _default_pg_probe,
@@ -105,6 +112,8 @@ def create_app(
             yield
         finally:
             logger.info("api_shutdown_started")
+            if guardrail_engine is None:
+                resolved_guardrail_engine.close()
             await redis_client.aclose()
             await platform_engine.dispose()
             await db_engine.dispose()

@@ -1,10 +1,21 @@
 """12-stage request pipeline stages (stages 1-4, 7-9, 11-12 live; 5, 6, 10 stubs)."""
 
+from collections.abc import Sequence
 from typing import Literal
 
 from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.rbac import Permission
-from aegis.db.repositories import AuditLogRepository, CanaryRepository, MessageRepository
+from aegis.core.tenancy import tenant_session_scope
+from aegis.db.repositories import (
+    AuditLogRepository,
+    CanaryRepository,
+    ConversationRepository,
+    GuardrailEventRepository,
+    MessageRepository,
+)
+from aegis.guard.contracts import GuardrailError, GuardSeverity
+from aegis.guard.output_guard import extract_canary_candidate_hashes
+from aegis.guard.policy_service import parse_policy_yaml
 from aegis.llm.types import AllProvidersUnavailableError, LLMRequest
 from aegis.pipeline.contracts import PipelineContext
 from aegis.privacy.service import PiiDetectorError
@@ -102,17 +113,143 @@ def create_rate_budget_stub() -> _PassStubStage:
     return _PassStubStage(stage_num=5, name="rate_budget_gate")
 
 
-def create_input_guard_stub() -> _PassStubStage:
-    """Create Stage 6 pass-through stub (implemented in Phase 05)."""
-    return _PassStubStage(stage_num=6, name="input_guard")
-
-
 def _actor_label(ctx: PipelineContext) -> str:
     if ctx.principal.user_id is not None:
         return f"user:{ctx.principal.user_id}"
     if ctx.principal.api_key_id is not None:
         return f"api_key:{ctx.principal.api_key_id}"
     return f"subject:{ctx.principal.subject}"
+
+
+async def _persist_guardrail_block(
+    ctx: PipelineContext,
+    *,
+    layer: str,
+    severity: GuardSeverity,
+    reason_codes: Sequence[str],
+    classifier_score: float | None,
+    masked_excerpt: str | None,
+    policy_version: int,
+) -> None:
+    """Commit blocked guardrail event + audit entry independently of rolled-back request tx."""
+    async with tenant_session_scope(
+        ctx.state.session_factory,
+        tenant_id=ctx.tenant_context.tenant_id,
+        principal=ctx.principal,
+    ) as ev_session:
+        existing_conv = await ConversationRepository.get_conversation(
+            ev_session,
+            ctx.conversation.id,
+        )
+        conv_id = existing_conv.id if existing_conv is not None else None
+        await GuardrailEventRepository.record_event(
+            ev_session,
+            layer=layer,
+            action="block",
+            severity=severity,
+            reason_codes=reason_codes,
+            masked_excerpt=masked_excerpt,
+            policy_version=policy_version,
+            request_id=ctx.request_id,
+            conversation_id=conv_id,
+            classifier_score=classifier_score,
+        )
+        await AuditLogRepository.append_event(
+            ev_session,
+            actor=_actor_label(ctx),
+            action="guardrail.blocked",
+            resource=f"conversation:{ctx.conversation.id}",
+            trace_id=ctx.request_id,
+            metadata={
+                "layer": layer,
+                "severity": severity,
+                "reason_codes": list(reason_codes),
+                "policy_version": policy_version,
+            },
+        )
+
+
+class InputGuardStage:
+    """Stage 6: evaluate L0 normalizer, L1 YAML rules, and L2 ONNX classifier against input."""
+
+    stage_num = 6
+    name = "input_guard"
+
+    async def execute(self, ctx: PipelineContext) -> Literal["ok", "pass_stub", "blocked"]:
+        """Load tenant signed policy, score user input across L0-L2, and block injections."""
+        guardrail_engine = ctx.state.guardrail_engine
+        try:
+            policy = await guardrail_engine.policy_service.get_active_policy(ctx.session)
+        except GuardrailError as exc:
+            await _persist_guardrail_block(
+                ctx,
+                layer="POLICY",
+                severity="critical",
+                reason_codes=("policy.signature_invalid",),
+                classifier_score=None,
+                masked_excerpt="policy_verification_failed",
+                policy_version=1,
+            )
+            raise AegisError(
+                status_code=503,
+                code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+                title="Guardrail policy unavailable",
+                detail="Request refused because active guardrail policy could not be verified.",
+                reason_codes=("policy.signature_invalid",),
+            ) from exc
+
+        ctx.guardrail_policy = policy
+        try:
+            verdict = await guardrail_engine.evaluate_input(
+                ctx.query,
+                policy=policy,
+                layer_override=ctx.guardrail_layers,
+                tenant_deny_list=ctx.tenant_deny_list,
+            )
+        except GuardrailError as exc:
+            raise AegisError(
+                status_code=503,
+                code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+                title="Input guardrail unavailable",
+                detail="Request refused because prompt-injection classifier failed safely.",
+                reason_codes=("l2.classifier_unavailable",),
+            ) from exc
+
+        ctx.guardrail_layer_timings.extend(verdict.layers)
+        ctx.guardrail_reason_codes.extend(verdict.reason_codes)
+        if verdict.action == "block":
+            await _persist_guardrail_block(
+                ctx,
+                layer=verdict.triggering_layer,
+                severity=verdict.severity,
+                reason_codes=verdict.reason_codes,
+                classifier_score=verdict.classifier_score,
+                masked_excerpt=verdict.masked_excerpt,
+                policy_version=policy.version,
+            )
+            raise AegisError(
+                status_code=422,
+                code=ErrorCode.GUARDRAIL_BLOCKED,
+                title="Prompt blocked by guardrails",
+                detail="Input violated active security guardrails.",
+                reason_codes=verdict.reason_codes,
+            )
+
+        if verdict.action == "flag":
+            await GuardrailEventRepository.record_event(
+                ctx.session,
+                layer=verdict.triggering_layer,
+                action="flag",
+                severity=verdict.severity,
+                reason_codes=verdict.reason_codes,
+                masked_excerpt=verdict.masked_excerpt,
+                policy_version=policy.version,
+                request_id=ctx.request_id,
+                conversation_id=ctx.conversation.id,
+                classifier_score=verdict.classifier_score,
+            )
+
+        return "ok"
 
 
 class PiiTokenizeStage:
@@ -207,6 +344,7 @@ class RetrieveAndSpotlightStage:
             ]
         ctx.history = safe_history
         ctx.system_canary = await CanaryRepository.get_or_create_prompt_canary(ctx.session, kp)
+        ctx.canary_index = await CanaryRepository.get_canary_hash_index(ctx.session)
 
         query_for_model = ctx.masked_query or ctx.query
         retrieved = await hybrid_retrieve(
@@ -257,11 +395,19 @@ class RetrieveAndSpotlightStage:
                 )
         ctx.retrieved = safe_retrieved
 
+        active_policy = ctx.guardrail_policy
+        if active_policy is None:
+            active_policy = parse_policy_yaml("version: 1")
+            ctx.guardrail_policy = active_policy
+        switches = active_policy.to_layer_switches(
+            ctx.guardrail_layers or ctx.state.guardrail_engine.default_switches
+        )
         prompt = build_rag_prompt(
             query=query_for_model,
             retrieved=ctx.retrieved,
             history=ctx.history,
             system_canary=ctx.system_canary,
+            spotlight_enabled=switches.l3_spotlighting,
         )
         ctx.prompt = prompt
         ctx.llm_request = LLMRequest(
@@ -330,9 +476,91 @@ class LLMRouteAndCallStage:
         return "ok"
 
 
-def create_output_guard_stub() -> _PassStubStage:
-    """Create Stage 10 pass-through stub (implemented in Phase 05)."""
-    return _PassStubStage(stage_num=10, name="output_guard")
+class OutputGuardStage:
+    """Stage 10: enforce L5 canary tripwire, prompt leak check, image/URL strip, and PII re-scan."""
+
+    stage_num = 10
+    name = "output_guard"
+
+    async def execute(self, ctx: PipelineContext) -> Literal["ok", "pass_stub", "blocked"]:
+        """Run L5 output guard over assistant output, blocking canaries and stripping exfil."""
+        guardrail_engine = ctx.state.guardrail_engine
+        policy = ctx.guardrail_policy
+        if policy is None:
+            policy = await guardrail_engine.policy_service.get_active_policy(ctx.session)
+            ctx.guardrail_policy = policy
+
+        live_index = dict(ctx.canary_index)
+        candidate_hashes = extract_canary_candidate_hashes(ctx.response_text)
+        if candidate_hashes:
+            db_hits = await CanaryRepository.check_output_canary_hashes(
+                ctx.session,
+                hashes=candidate_hashes,
+            )
+            for token_hash, is_foreign, planted_in in db_hits:
+                live_index[token_hash] = (is_foreign, planted_in)
+
+        verdict = await guardrail_engine.evaluate_output(
+            output_text=ctx.response_text,
+            system_prompt=ctx.prompt.system_prompt if ctx.prompt is not None else None,
+            own_system_canary=ctx.system_canary,
+            canary_index=live_index,
+            policy=policy,
+            layer_override=ctx.guardrail_layers,
+            known_vault_tokens=tuple(ctx.pii_token_mappings.keys()),
+            tenant_deny_list=ctx.tenant_deny_list,
+            run_pii_rescan=True,
+        )
+        ctx.guardrail_layer_timings.extend(verdict.layers)
+        ctx.guardrail_reason_codes.extend(verdict.reason_codes)
+
+        if verdict.action == "block":
+            ctx.response_text = ""
+            ctx.masked_response_text = ""
+            await _persist_guardrail_block(
+                ctx,
+                layer="L5",
+                severity=verdict.severity,
+                reason_codes=verdict.reason_codes,
+                classifier_score=None,
+                masked_excerpt=verdict.masked_excerpt,
+                policy_version=policy.version,
+            )
+            raise AegisError(
+                status_code=422,
+                code=ErrorCode.GUARDRAIL_BLOCKED,
+                title="Response blocked by guardrails",
+                detail="Generated output violated output security guardrails.",
+                reason_codes=verdict.reason_codes,
+            )
+
+        if verdict.action == "redact":
+            ctx.response_text = verdict.sanitized_text
+            ctx.masked_response_text = verdict.sanitized_text
+            await GuardrailEventRepository.record_event(
+                ctx.session,
+                layer="L5",
+                action="redact",
+                severity=verdict.severity,
+                reason_codes=verdict.reason_codes,
+                masked_excerpt=verdict.masked_excerpt,
+                policy_version=policy.version,
+                request_id=ctx.request_id,
+                conversation_id=ctx.conversation.id,
+            )
+            await AuditLogRepository.append_event(
+                ctx.session,
+                actor=_actor_label(ctx),
+                action="guardrail.redacted",
+                resource=f"conversation:{ctx.conversation.id}",
+                trace_id=ctx.request_id,
+                metadata={
+                    "layer": "L5",
+                    "reason_codes": list(verdict.reason_codes),
+                    "policy_version": policy.version,
+                },
+            )
+        return "ok"
 
 
 class DetokenizeStage:

@@ -22,7 +22,12 @@ from aegis.core.tenancy import (
     get_tenant_session,
     tenant_session_scope,
 )
-from aegis.db.repositories import ConversationRepository
+from aegis.db.repositories import (
+    AuditLogRepository,
+    ConversationRepository,
+    GuardrailEventRepository,
+)
+from aegis.guard.policy_service import parse_policy_yaml
 from aegis.llm.types import AllProvidersUnavailableError
 from aegis.pipeline.contracts import PipelineContext, StageVerdict
 from aegis.pipeline.runner import (
@@ -79,6 +84,7 @@ class ChatResponse(BaseModel):
     fallback_used: bool
     usage: ChatUsageResponse
     verdicts: list[VerdictSummaryResponse]
+    reason_codes: list[str] = Field(default_factory=list)
 
 
 def _serialize_sse(event_name: str, data: dict[str, object]) -> str:
@@ -201,6 +207,7 @@ async def chat_endpoint(
                 )
                 for v in ctx.verdicts
             ],
+            reason_codes=list(dict.fromkeys(ctx.guardrail_reason_codes)),
         )
 
     # Pre-stream phase: run stages 1..8 and release request DB transaction cleanly before streaming.
@@ -215,6 +222,53 @@ async def chat_endpoint(
     pre_verdicts = list(ctx.verdicts)
     token_mappings = dict(ctx.pii_token_mappings)
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
+    active_policy = ctx.guardrail_policy or parse_policy_yaml("version: 1")
+    system_prompt_text = ctx.prompt.system_prompt if ctx.prompt is not None else None
+    own_canary = ctx.system_canary
+    canary_index = dict(ctx.canary_index)
+    pre_reasons = list(ctx.guardrail_reason_codes)
+
+    async def _persist_stream_block(
+        *,
+        severity: str,
+        reason_codes: tuple[str, ...],
+        masked_excerpt: str | None,
+    ) -> None:
+        actor = (
+            f"user:{principal.user_id}"
+            if principal.user_id is not None
+            else f"subject:{principal.subject}"
+        )
+        async with tenant_session_scope(
+            state.session_factory,
+            tenant_id=principal.tenant_id,
+            principal=principal,
+        ) as ev_session:
+            await GuardrailEventRepository.record_event(
+                ev_session,
+                layer="L5",
+                action="block",
+                severity=severity,
+                reason_codes=reason_codes,
+                masked_excerpt=masked_excerpt,
+                policy_version=active_policy.version,
+                request_id=req_id,
+                conversation_id=conv_id,
+            )
+            await AuditLogRepository.append_event(
+                ev_session,
+                actor=actor,
+                action="guardrail.blocked",
+                resource=f"conversation:{conv_id}",
+                trace_id=req_id,
+                metadata={
+                    "layer": "L5",
+                    "severity": severity,
+                    "reason_codes": list(reason_codes),
+                    "policy_version": active_policy.version,
+                    "stream": True,
+                },
+            )
 
     async def _sse_generator() -> AsyncIterator[str]:
         yield _serialize_sse(
@@ -223,7 +277,17 @@ async def chat_endpoint(
         )
 
         upstream = state.llm_router.stream(llm_request, tenant_plan=ctx.tenant_plan)
+        holdback = state.guardrail_engine.create_streaming_holdback(
+            system_prompt=system_prompt_text,
+            own_system_canary=own_canary,
+            canary_index=canary_index,
+            policy=active_policy,
+            layer_override=ctx.guardrail_layers,
+            known_vault_tokens=tuple(token_mappings.keys()),
+            tenant_deny_list=ctx.tenant_deny_list,
+        )
         collected: list[str] = []
+        emitted_parts: list[str] = []
         tokens_in = 0
         tokens_out = 0
         tokens_cached = 0
@@ -233,6 +297,12 @@ async def chat_endpoint(
         fallback_used = False
         reveal_buf = ""
         hold_len = max((len(tok) for tok in token_mappings), default=0) if can_reveal else 0
+
+        def _detok_or_passthrough(chunk_txt: str) -> str:
+            if can_reveal and token_mappings:
+                replaced, _ = state.pii_engine.apply_detokenization(chunk_txt, token_mappings)
+                return replaced
+            return chunk_txt
 
         try:
             async for chunk in upstream:
@@ -246,56 +316,83 @@ async def chat_endpoint(
                     fallback_used = True
                 if chunk.delta:
                     collected.append(chunk.delta)
-                    if can_reveal and token_mappings and hold_len > 0:
-                        reveal_buf += chunk.delta
-                        if len(reveal_buf) >= hold_len:
-                            replaced, _ = state.pii_engine.apply_detokenization(
-                                reveal_buf,
-                                token_mappings,
+                    hold_res = await holdback.feed(chunk.delta)
+                    if hold_res.blocked:
+                        if hold_res.verdict is not None and hold_res.verdict.alert_critical:
+                            state.guardrail_engine.record_critical_alert(
+                                foreign_canary=hold_res.verdict.foreign_canary_detected,
+                                reason_codes=hold_res.reason_codes,
                             )
-                            keep = hold_len - 1
-                            flush_end = len(replaced) - keep if keep > 0 else len(replaced)
-                            if flush_end > 0:
-                                emit_delta = replaced[:flush_end]
-                                reveal_buf = replaced[flush_end:]
-                                yield _serialize_sse(
-                                    "token",
-                                    {
-                                        "delta": emit_delta,
-                                        "provider": provider_name,
-                                        "model": model_name,
-                                        "fallback_used": fallback_used,
-                                    },
-                                )
-                            else:
-                                reveal_buf = replaced
-                    else:
+                        await _persist_stream_block(
+                            severity=(
+                                hold_res.verdict.severity
+                                if hold_res.verdict is not None
+                                else "critical"
+                            ),
+                            reason_codes=hold_res.reason_codes,
+                            masked_excerpt=(
+                                hold_res.verdict.masked_excerpt
+                                if hold_res.verdict is not None
+                                else "stream_blocked"
+                            ),
+                        )
                         yield _serialize_sse(
-                            "token",
+                            "error",
                             {
-                                "delta": chunk.delta,
-                                "provider": provider_name,
-                                "model": model_name,
-                                "fallback_used": fallback_used,
+                                "code": ErrorCode.GUARDRAIL_BLOCKED,
+                                "severity": (
+                                    hold_res.verdict.severity
+                                    if hold_res.verdict is not None
+                                    else "critical"
+                                ),
+                                "reason_codes": list(hold_res.reason_codes),
+                                "detail": "Stream terminated by output security guardrails.",
                             },
                         )
+                        return
+
+                    safe_delta = hold_res.emit_text
+                    if safe_delta:
+                        if can_reveal and token_mappings and hold_len > 0:
+                            reveal_buf += safe_delta
+                            if len(reveal_buf) >= hold_len:
+                                replaced, _ = state.pii_engine.apply_detokenization(
+                                    reveal_buf,
+                                    token_mappings,
+                                )
+                                keep = hold_len - 1
+                                flush_end = len(replaced) - keep if keep > 0 else len(replaced)
+                                if flush_end > 0:
+                                    emit_delta = replaced[:flush_end]
+                                    reveal_buf = replaced[flush_end:]
+                                    emitted_parts.append(emit_delta)
+                                    yield _serialize_sse(
+                                        "token",
+                                        {
+                                            "delta": emit_delta,
+                                            "provider": provider_name,
+                                            "model": model_name,
+                                            "fallback_used": fallback_used,
+                                        },
+                                    )
+                                else:
+                                    reveal_buf = replaced
+                        else:
+                            emitted_parts.append(safe_delta)
+                            yield _serialize_sse(
+                                "token",
+                                {
+                                    "delta": safe_delta,
+                                    "provider": provider_name,
+                                    "model": model_name,
+                                    "fallback_used": fallback_used,
+                                },
+                            )
                 if chunk.done:
                     tokens_in = chunk.tokens_in
                     tokens_out = chunk.tokens_out
                     tokens_cached = chunk.tokens_cached
                     estimated = chunk.estimated
-            if reveal_buf:
-                tail_out, _ = state.pii_engine.apply_detokenization(reveal_buf, token_mappings)
-                if tail_out:
-                    yield _serialize_sse(
-                        "token",
-                        {
-                            "delta": tail_out,
-                            "provider": provider_name,
-                            "model": model_name,
-                            "fallback_used": fallback_used,
-                        },
-                    )
         except AllProvidersUnavailableError:
             yield _serialize_sse(
                 "error",
@@ -313,6 +410,46 @@ async def chat_endpoint(
                 await aclose_fn()
 
         full_text = "".join(collected)
+        tail_hold = await holdback.finalize(full_text)
+        if tail_hold.blocked:
+            if tail_hold.verdict is not None and tail_hold.verdict.alert_critical:
+                state.guardrail_engine.record_critical_alert(
+                    foreign_canary=tail_hold.verdict.foreign_canary_detected,
+                    reason_codes=tail_hold.reason_codes,
+                )
+            await _persist_stream_block(
+                severity=(
+                    tail_hold.verdict.severity if tail_hold.verdict is not None else "critical"
+                ),
+                reason_codes=tail_hold.reason_codes,
+                masked_excerpt=(
+                    tail_hold.verdict.masked_excerpt
+                    if tail_hold.verdict is not None
+                    else "stream_tail_blocked"
+                ),
+            )
+            yield _serialize_sse(
+                "error",
+                {
+                    "code": ErrorCode.GUARDRAIL_BLOCKED,
+                    "severity": (
+                        tail_hold.verdict.severity if tail_hold.verdict is not None else "critical"
+                    ),
+                    "reason_codes": list(tail_hold.reason_codes),
+                    "detail": "Stream terminated by output security guardrails.",
+                },
+            )
+            return
+
+        sanitized_full = "".join(emitted_parts) + _detok_or_passthrough(
+            reveal_buf + tail_hold.emit_text
+        )
+        post_guard_input = (
+            tail_hold.verdict.sanitized_text
+            if tail_hold.verdict is not None and tail_hold.verdict.sanitized_text
+            else full_text
+        )
+
         async with tenant_session_scope(
             state.session_factory,
             tenant_id=principal.tenant_id,
@@ -331,12 +468,19 @@ async def chat_endpoint(
                 stream=True,
                 format_preserving_pii=use_format_preserving,
                 tenant_deny_list=ctx.tenant_deny_list,
+                guardrail_layers=ctx.guardrail_layers,
+                guardrail_policy=active_policy,
+                canary_index=canary_index,
+                guardrail_reason_codes=list(
+                    dict.fromkeys([*pre_reasons, *holdback.accumulated_reasons])
+                ),
                 masked_query=ctx.masked_query,
                 pii_entity_counts=dict(ctx.pii_entity_counts),
                 pii_token_mappings=token_mappings,
                 prompt=ctx.prompt,
-                masked_response_text=full_text,
-                response_text=full_text,
+                system_canary=own_canary,
+                masked_response_text=post_guard_input,
+                response_text=post_guard_input,
                 tokens_in=tokens_in,
                 tokens_out=tokens_out,
                 tokens_cached=tokens_cached,
@@ -346,10 +490,50 @@ async def chat_endpoint(
                 fallback_used=fallback_used,
                 verdicts=list(pre_verdicts),
             )
-            await run_stages(post_ctx, default_post_stream_stages())
+            try:
+                await run_stages(post_ctx, default_post_stream_stages())
+            except AegisError as exc:
+                yield _serialize_sse(
+                    "error",
+                    {
+                        "code": exc.code,
+                        "detail": exc.detail,
+                        "reason_codes": exc.reason_codes or [],
+                    },
+                )
+                return
             msg_id = post_ctx.assistant_message_id
             all_verdicts = post_ctx.verdicts
             final_answer = post_ctx.response_text
+            combined_reasons = list(dict.fromkeys(post_ctx.guardrail_reason_codes))
+
+        if reveal_buf or tail_hold.emit_text:
+            already_emitted = "".join(emitted_parts)
+            tail_delta = (
+                final_answer[len(already_emitted) :]
+                if final_answer.startswith(already_emitted)
+                else _detok_or_passthrough(reveal_buf + tail_hold.emit_text)
+            )
+            if tail_delta:
+                yield _serialize_sse(
+                    "token",
+                    {
+                        "delta": tail_delta,
+                        "provider": provider_name,
+                        "model": model_name,
+                        "fallback_used": fallback_used,
+                    },
+                )
+        elif not sanitized_full and final_answer:
+            yield _serialize_sse(
+                "token",
+                {
+                    "delta": final_answer,
+                    "provider": provider_name,
+                    "model": model_name,
+                    "fallback_used": fallback_used,
+                },
+            )
 
         yield _serialize_sse(
             "done",
@@ -368,6 +552,7 @@ async def chat_endpoint(
                     "estimated": estimated,
                 },
                 "verdicts": _verdict_dicts(all_verdicts),
+                "reason_codes": combined_reasons,
             },
         )
 

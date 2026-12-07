@@ -41,6 +41,9 @@ jobs:
       - name: Run PII evaluation benchmark
         run: uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
 
+      - name: Run guardrails latency benchmark
+        run: uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+
       - name: Scan git history and workspace with gitleaks
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \

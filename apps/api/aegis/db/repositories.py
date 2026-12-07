@@ -3,12 +3,12 @@
 import hashlib
 import hmac
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,8 @@ from aegis.db.models import (
     Chunk,
     Conversation,
     Document,
+    GuardrailEvent,
+    GuardrailPolicy,
     IngestJob,
     Message,
     PiiVault,
@@ -260,9 +262,12 @@ class DocumentRepository:
         key_version: int,
         raw_dek: bytes,
         chunk_texts: Sequence[str],
-        embeddings: Sequence[list[float]],
+        embeddings: Sequence[list[float] | None],
+        quarantined_chunks: Mapping[int, tuple[str | None, str | None]] | None = None,
     ) -> list[Chunk]:
         tenant_id = require_tenant_id()
+        quarantine_map = quarantined_chunks or {}
+        now = datetime.now(UTC)
         chunk_rows: list[Chunk] = []
         for idx, (chunk_text, vector) in enumerate(zip(chunk_texts, embeddings, strict=True)):
             chunk_id = uuid4()
@@ -274,6 +279,10 @@ class DocumentRepository:
                 column="text_enc",
                 row_id=chunk_id,
             )
+            q_info = quarantine_map.get(idx)
+            is_quarantined = q_info is not None
+            q_layer = q_info[0] if q_info is not None else None
+            q_reason = q_info[1] if q_info is not None else None
             chunk = Chunk(
                 id=chunk_id,
                 tenant_id=tenant_id,
@@ -282,10 +291,13 @@ class DocumentRepository:
                 key_version=key_version,
                 text_enc=text_enc,
                 token_count=len(chunk_text.split()),
-                embedding=list(vector),
+                embedding=None if (is_quarantined or vector is None) else list(vector),
                 # Postgres SQL expression evaluates to tsvector column value atomically on flush.
-                tsv=cast(str, func.to_tsvector("english", chunk_text)),
-                quarantined=False,
+                tsv=None if is_quarantined else cast(str, func.to_tsvector("english", chunk_text)),
+                quarantined=is_quarantined,
+                quarantine_layer=q_layer,
+                quarantine_reason=q_reason,
+                quarantined_at=now if is_quarantined else None,
             )
             session.add(chunk)
             chunk_rows.append(chunk)
@@ -303,7 +315,8 @@ class DocumentRepository:
         mime_type: str = "text/plain",
         filename: str | None = None,
         chunks: Sequence[str] | None = None,
-        embeddings: Sequence[list[float]] | None = None,
+        embeddings: Sequence[list[float] | None] | None = None,
+        quarantined_chunks: Mapping[int, tuple[str | None, str | None]] | None = None,
     ) -> tuple[Document, list[Chunk]]:
         """Encrypt document content and indexed chunks under active tenant DEK and persist."""
         tenant_id = require_tenant_id()
@@ -344,7 +357,7 @@ class DocumentRepository:
             if chunks is not None
             else ([line for line in content.splitlines() if line.strip()] or [content])
         )
-        resolved_embeddings = (
+        resolved_embeddings: Sequence[list[float] | None] = (
             list(embeddings) if embeddings is not None else deterministic_embed(chunk_texts)
         )
         chunk_rows = await DocumentRepository._insert_indexed_chunks(
@@ -354,6 +367,7 @@ class DocumentRepository:
             raw_dek=raw_dek,
             chunk_texts=chunk_texts,
             embeddings=resolved_embeddings,
+            quarantined_chunks=quarantined_chunks,
         )
         return doc, chunk_rows
 
@@ -418,7 +432,8 @@ class DocumentRepository:
         document_id: UUID,
         parsed_text: str,
         chunk_texts: Sequence[str],
-        embeddings: Sequence[list[float]],
+        embeddings: Sequence[list[float] | None],
+        quarantined_chunks: Mapping[int, tuple[str | None, str | None]] | None = None,
     ) -> list[Chunk]:
         """Store encrypted extracted body and indexed chunks, clearing staged upload bytes."""
         tenant_id = require_tenant_id()
@@ -454,6 +469,7 @@ class DocumentRepository:
             raw_dek=raw_dek,
             chunk_texts=chunk_texts,
             embeddings=embeddings,
+            quarantined_chunks=quarantined_chunks,
         )
 
     @staticmethod
@@ -552,6 +568,56 @@ class DocumentRepository:
         await session.delete(doc)
         await session.flush()
         return True
+
+    @staticmethod
+    async def list_quarantined_chunks(
+        session: AsyncSession,
+        key_provider: KeyProvider,
+        *,
+        document_id: UUID | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[tuple[Chunk, str, str]]:
+        """List and decrypt L4-quarantined chunks scoped cleanly to TenantContext."""
+        tenant_id = require_tenant_id()
+        stmt = (
+            select(Chunk, Document.title)
+            .join(
+                Document,
+                (Document.tenant_id == Chunk.tenant_id) & (Document.id == Chunk.document_id),
+            )
+            .where(Chunk.tenant_id == tenant_id, Chunk.quarantined.is_(True))
+        )
+        if document_id is not None:
+            stmt = stmt.where(Chunk.document_id == document_id)
+        stmt = (
+            stmt.order_by(Chunk.quarantined_at.desc(), Chunk.chunk_index.asc())
+            .limit(limit)
+            .offset(offset)
+        )
+        rows = (await session.execute(stmt)).all()
+
+        dek_cache: dict[int, bytes] = {}
+        results: list[tuple[Chunk, str, str]] = []
+        for chunk, doc_title in rows:
+            dek = dek_cache.get(chunk.key_version)
+            if dek is None:
+                dek = await TenantKeyRepository.get_dek_for_version(
+                    session,
+                    key_provider,
+                    chunk.key_version,
+                )
+                dek_cache[chunk.key_version] = dek
+            plaintext = decrypt_column(
+                raw_dek=dek,
+                ciphertext=chunk.text_enc,
+                tenant_id=tenant_id,
+                table="chunks",
+                column="text_enc",
+                row_id=chunk.id,
+            ).decode("utf-8")
+            results.append((chunk, str(doc_title), plaintext))
+        return results
 
 
 class IngestJobRepository:
@@ -745,6 +811,41 @@ class CanaryRepository:
         session.add(record)
         await session.flush()
         return record, resolved_token
+
+    @staticmethod
+    async def get_canary_hash_index(session: AsyncSession) -> dict[str, tuple[bool, str]]:
+        """Load SHA-256 canary hash tripwire index bound cleanly to TenantContext."""
+        _ = require_tenant_id()
+        rows = (
+            await session.execute(
+                text(
+                    "SELECT token_hash, is_foreign, planted_in "
+                    "FROM platform.fn_get_canary_hash_index()"
+                )
+            )
+        ).all()
+        return {str(row.token_hash): (bool(row.is_foreign), str(row.planted_in)) for row in rows}
+
+    @staticmethod
+    async def check_output_canary_hashes(
+        session: AsyncSession,
+        *,
+        hashes: Sequence[str],
+    ) -> list[tuple[str, bool, str]]:
+        """Check candidate SHA-256 hashes against own and foreign tenant canary directories."""
+        _ = require_tenant_id()
+        if not hashes:
+            return []
+        rows = (
+            await session.execute(
+                text(
+                    "SELECT token_hash, is_foreign, planted_in "
+                    "FROM platform.fn_check_canary_hashes(:hashes)"
+                ),
+                {"hashes": list(hashes)},
+            )
+        ).all()
+        return [(str(row.token_hash), bool(row.is_foreign), str(row.planted_in)) for row in rows]
 
 
 class ConversationRepository:
@@ -1284,4 +1385,141 @@ class AuditLogRepository:
         if action is not None:
             stmt = stmt.where(AuditLog.action == action)
         stmt = stmt.order_by(AuditLog.seq.desc()).limit(limit).offset(offset)
+        return list((await session.execute(stmt)).scalars().all())
+
+
+class GuardrailPolicyRepository:
+    """Repository managing versioned HMAC-signed tenant YAML guardrail policies."""
+
+    @staticmethod
+    async def get_active_policy(session: AsyncSession) -> GuardrailPolicy | None:
+        """Return currently active signed GuardrailPolicy for TenantContext."""
+        tenant_id = require_tenant_id()
+        stmt = (
+            select(GuardrailPolicy)
+            .where(GuardrailPolicy.tenant_id == tenant_id, GuardrailPolicy.is_active.is_(True))
+            .order_by(GuardrailPolicy.version.desc())
+            .limit(1)
+        )
+        return (await session.execute(stmt)).scalar_one_or_none()
+
+    @staticmethod
+    async def next_version(session: AsyncSession) -> int:
+        """Return next monotonic per-tenant policy version number."""
+        tenant_id = require_tenant_id()
+        stmt = select(func.coalesce(func.max(GuardrailPolicy.version), 0)).where(
+            GuardrailPolicy.tenant_id == tenant_id
+        )
+        current_max = int((await session.execute(stmt)).scalar_one())
+        return current_max + 1
+
+    @staticmethod
+    async def create_active_policy(
+        session: AsyncSession,
+        *,
+        version: int,
+        policy_yaml: str,
+        signature_hmac: str,
+        key_id: str,
+        created_by_user_id: UUID | None,
+    ) -> GuardrailPolicy:
+        """Deactivate prior versions and persist the newly signed active tenant policy."""
+        tenant_id = require_tenant_id()
+        await session.execute(
+            update(GuardrailPolicy)
+            .where(GuardrailPolicy.tenant_id == tenant_id, GuardrailPolicy.is_active.is_(True))
+            .values(is_active=False)
+        )
+        row = GuardrailPolicy(
+            id=uuid4(),
+            tenant_id=tenant_id,
+            version=version,
+            policy_yaml=policy_yaml,
+            signature_hmac=signature_hmac,
+            key_id=key_id,
+            is_active=True,
+            created_by_user_id=created_by_user_id,
+        )
+        session.add(row)
+        await session.flush()
+        return row
+
+    @staticmethod
+    async def list_versions(
+        session: AsyncSession,
+        *,
+        limit: int = 20,
+    ) -> list[GuardrailPolicy]:
+        """List policy versions strictly inside TenantContext newest first."""
+        tenant_id = require_tenant_id()
+        stmt = (
+            select(GuardrailPolicy)
+            .where(GuardrailPolicy.tenant_id == tenant_id)
+            .order_by(GuardrailPolicy.version.desc())
+            .limit(limit)
+        )
+        return list((await session.execute(stmt)).scalars().all())
+
+
+class GuardrailEventRepository:
+    """Repository persisting and listing masked L0-L5 guardrail events under FORCE RLS."""
+
+    @staticmethod
+    async def record_event(
+        session: AsyncSession,
+        *,
+        layer: str,
+        action: str,
+        severity: str,
+        reason_codes: Sequence[str],
+        masked_excerpt: str | None,
+        policy_version: int = 1,
+        request_id: str | None = None,
+        conversation_id: UUID | None = None,
+        document_id: UUID | None = None,
+        chunk_id: UUID | None = None,
+        classifier_score: float | None = None,
+    ) -> GuardrailEvent:
+        """Insert a masked/sanitized guardrail event bound to active TenantContext."""
+        tenant_id = require_tenant_id()
+        row = GuardrailEvent(
+            id=uuid4(),
+            tenant_id=tenant_id,
+            conversation_id=conversation_id,
+            document_id=document_id,
+            chunk_id=chunk_id,
+            request_id=request_id[:64] if request_id else None,
+            layer=layer[:16],
+            action=action[:32],
+            severity=severity[:16],
+            reason_codes=list(reason_codes),
+            classifier_score=classifier_score,
+            masked_excerpt=masked_excerpt[:255] if masked_excerpt else None,
+            policy_version=policy_version,
+        )
+        session.add(row)
+        await session.flush()
+        return row
+
+    @staticmethod
+    async def list_events(
+        session: AsyncSession,
+        *,
+        layer: str | None = None,
+        action: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[GuardrailEvent]:
+        """List recent guardrail events strictly inside TenantContext."""
+        tenant_id = require_tenant_id()
+        stmt = select(GuardrailEvent).where(GuardrailEvent.tenant_id == tenant_id)
+        if layer is not None:
+            stmt = stmt.where(GuardrailEvent.layer == layer)
+        if action is not None:
+            stmt = stmt.where(GuardrailEvent.action == action)
+        stmt = (
+            stmt.order_by(GuardrailEvent.created_at.desc(), GuardrailEvent.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
         return list((await session.execute(stmt)).scalars().all())

@@ -23,8 +23,10 @@ from aegis.core.tenancy import get_tenant_session
 from aegis.db.repositories import (
     AuditLogRepository,
     DocumentRepository,
+    GuardrailEventRepository,
     IngestJobRepository,
 )
+from aegis.guard.output_guard import sanitize_excerpt
 from aegis.privacy.service import PiiDetectorError
 from aegis.rag.ingest import process_document_ingestion
 from aegis.rag.parser import DocumentParseError, resolve_extension_and_mime
@@ -211,7 +213,24 @@ async def create_document(
 
     safe_title = masked_pre.masked_texts[0][:255] or payload.title
     safe_chunks = list(masked_pre.masked_texts[1:])
-    vectors = await state.llm_router.embed(safe_chunks)
+    policy = await state.guardrail_engine.policy_service.get_active_policy(session)
+    scan_res = await state.guardrail_engine.scan_ingest_document(
+        chunks=chunk_texts,
+        raw_bytes=None,
+        mime_type=payload.mime_type,
+        policy=policy,
+    )
+    quarantined_map: dict[int, tuple[str | None, str | None]] = {
+        cv.chunk_index: (cv.layer or "L4", cv.quarantine_reason)
+        for cv in scan_res.chunk_verdicts
+        if cv.quarantined
+    }
+    safe_indices = [i for i in range(len(safe_chunks)) if i not in quarantined_map]
+    vectors_per_chunk: list[list[float] | None] = [None] * len(safe_chunks)
+    if safe_indices:
+        embedded_safe = await state.llm_router.embed([safe_chunks[i] for i in safe_indices])
+        for pos, vec in zip(safe_indices, embedded_safe, strict=True):
+            vectors_per_chunk[pos] = vec
 
     try:
         doc, chunk_rows = await DocumentRepository.create_document(
@@ -222,7 +241,8 @@ async def create_document(
             content=payload.content,
             mime_type=payload.mime_type,
             chunks=safe_chunks,
-            embeddings=vectors,
+            embeddings=vectors_per_chunk,
+            quarantined_chunks=quarantined_map,
         )
     except DecryptionError as exc:
         raise AegisError(
@@ -231,6 +251,46 @@ async def create_document(
             title="Tenant key unavailable",
             detail="Tenant encryption key is shredded or unavailable.",
         ) from exc
+
+    if quarantined_map:
+        actor = (
+            f"user:{principal.user_id}"
+            if principal.user_id is not None
+            else f"subject:{principal.subject}"
+        )
+        req_id = get_request_id()
+        for cv in scan_res.chunk_verdicts:
+            if not cv.quarantined:
+                continue
+            target_chunk = chunk_rows[cv.chunk_index]
+            await GuardrailEventRepository.record_event(
+                session,
+                layer=cv.layer or "L4",
+                action="quarantine",
+                severity="high",
+                reason_codes=cv.reason_codes,
+                masked_excerpt=sanitize_excerpt(
+                    safe_chunks[cv.chunk_index],
+                    pii_engine=state.pii_engine,
+                ),
+                policy_version=policy.version,
+                request_id=req_id,
+                document_id=doc.id,
+                chunk_id=target_chunk.id,
+                classifier_score=cv.classifier_score,
+            )
+        await AuditLogRepository.append_event(
+            session,
+            actor=actor,
+            action="guardrail.quarantined",
+            resource=f"document:{doc.id}",
+            trace_id=req_id,
+            metadata={
+                "quarantined_count": len(quarantined_map),
+                "reason_codes": list(scan_res.reason_codes),
+                "policy_version": policy.version,
+            },
+        )
 
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
     if can_reveal:
@@ -412,6 +472,7 @@ async def _handle_multipart_upload(
             document_id=doc_id,
             job_id=job_id,
             pii_engine=state.pii_engine,
+            guardrail_engine=state.guardrail_engine,
         )
         final_status = "ready" if processed_chunks > 0 else "failed"
     else:
@@ -524,6 +585,9 @@ async def get_document(
         raise _document_not_found()
 
     doc, plaintext, decrypted_chunks = result
+    can_view_quarantined = Permission.GUARDRAIL_EDIT in principal.effective_permissions
+    if not can_view_quarantined:
+        decrypted_chunks = [(c, txt) for c, txt in decrypted_chunks if not c.quarantined]
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
     req_id = get_request_id()
     if not can_reveal:

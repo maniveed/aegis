@@ -10,9 +10,13 @@ from aegis.core.tenancy import tenant_session_scope
 from aegis.db.repositories import (
     AuditLogRepository,
     DocumentRepository,
+    GuardrailEventRepository,
     IngestJobRepository,
     TenantKeyRepository,
 )
+from aegis.guard.contracts import GuardrailError
+from aegis.guard.output_guard import sanitize_excerpt
+from aegis.guard.service import GuardrailEngine, build_guardrail_engine
 from aegis.llm.router import LLMRouter
 from aegis.privacy.service import PiiDetectorError, PiiEngine
 from aegis.rag.chunker import chunk_text
@@ -29,12 +33,44 @@ async def process_document_ingestion(
     document_id: UUID,
     job_id: UUID,
     pii_engine: PiiEngine | None = None,
+    guardrail_engine: GuardrailEngine | None = None,
 ) -> int:
-    """Decrypt staged bytes, parse, chunk, mask PII, embed, and index under FORCE RLS."""
+    """Decrypt staged bytes, parse, chunk, L4 scan, mask PII, embed safe chunks, and index."""
     resolved_pii = pii_engine or PiiEngine(
         spacy_model=settings.pii_spacy_model,
         timeout_seconds=settings.pii_detector_timeout_seconds,
     )
+    owns_guard = guardrail_engine is None
+    resolved_guard = guardrail_engine or build_guardrail_engine(settings, pii_engine=resolved_pii)
+    try:
+        return await _process_document_ingestion_inner(
+            session_factory=session_factory,
+            key_provider=key_provider,
+            router=router,
+            settings=settings,
+            tenant_id=tenant_id,
+            document_id=document_id,
+            job_id=job_id,
+            resolved_pii=resolved_pii,
+            resolved_guard=resolved_guard,
+        )
+    finally:
+        if owns_guard:
+            resolved_guard.close()
+
+
+async def _process_document_ingestion_inner(
+    *,
+    session_factory: async_sessionmaker[AsyncSession],
+    key_provider: KeyProvider,
+    router: LLMRouter,
+    settings: Settings,
+    tenant_id: UUID,
+    document_id: UUID,
+    job_id: UUID,
+    resolved_pii: PiiEngine,
+    resolved_guard: GuardrailEngine,
+) -> int:
     async with tenant_session_scope(session_factory, tenant_id=tenant_id) as session:
         doc = await DocumentRepository.get_document(session, document_id)
         if doc is None or doc.source_enc is None:
@@ -77,6 +113,20 @@ async def process_document_ingestion(
                     code="empty_document",
                     detail="Chunker produced zero non-empty segments.",
                 )
+
+            policy = await resolved_guard.policy_service.get_active_policy(session)
+            scan_res = await resolved_guard.scan_ingest_document(
+                chunks=chunks,
+                raw_bytes=raw_bytes,
+                mime_type=parsed.mime_type,
+                policy=policy,
+            )
+            quarantined_map: dict[int, tuple[str | None, str | None]] = {
+                cv.chunk_index: (cv.layer or "L4", cv.quarantine_reason)
+                for cv in scan_res.chunk_verdicts
+                if cv.quarantined
+            }
+
             # Stage 7 PII protection runs before any embedding call or indexed chunk write.
             masked_batch = await resolved_pii.tokenize_with_vault(
                 session,
@@ -107,21 +157,68 @@ async def process_document_ingestion(
                     },
                 )
 
-            vectors = await router.embed(masked_chunks)
+            safe_indices = [i for i in range(len(masked_chunks)) if i not in quarantined_map]
+            vectors_per_chunk: list[list[float] | None] = [None] * len(masked_chunks)
+            if safe_indices:
+                embedded_safe = await router.embed([masked_chunks[i] for i in safe_indices])
+                for pos, vec in zip(safe_indices, embedded_safe, strict=True):
+                    vectors_per_chunk[pos] = vec
+
             chunk_rows = await DocumentRepository.complete_ingestion(
                 session,
                 key_provider,
                 document_id=doc.id,
                 parsed_text=parsed.text,
                 chunk_texts=masked_chunks,
-                embeddings=vectors,
+                embeddings=vectors_per_chunk,
+                quarantined_chunks=quarantined_map,
             )
+            if quarantined_map:
+                for cv in scan_res.chunk_verdicts:
+                    if not cv.quarantined:
+                        continue
+                    target_chunk = chunk_rows[cv.chunk_index]
+                    await GuardrailEventRepository.record_event(
+                        session,
+                        layer=cv.layer or "L4",
+                        action="quarantine",
+                        severity="high",
+                        reason_codes=cv.reason_codes,
+                        masked_excerpt=sanitize_excerpt(
+                            masked_chunks[cv.chunk_index],
+                            pii_engine=resolved_pii,
+                        ),
+                        policy_version=policy.version,
+                        document_id=doc.id,
+                        chunk_id=target_chunk.id,
+                        classifier_score=cv.classifier_score,
+                    )
+                await AuditLogRepository.append_event(
+                    session,
+                    actor="worker:ingest",
+                    action="guardrail.quarantined",
+                    resource=f"document:{doc.id}",
+                    metadata={
+                        "quarantined_count": len(quarantined_map),
+                        "reason_codes": list(scan_res.reason_codes),
+                        "pdf_findings": [f.kind for f in scan_res.pdf_findings],
+                        "policy_version": policy.version,
+                    },
+                )
             await IngestJobRepository.mark_completed(
                 session,
                 job_id,
                 chunk_count=len(chunk_rows),
             )
             return len(chunk_rows)
+        except GuardrailError:
+            await IngestJobRepository.mark_failed(
+                session,
+                job_id=job_id,
+                document_id=doc.id,
+                error_code="guardrail_scan_failed",
+            )
+            return 0
         except PiiDetectorError:
             await IngestJobRepository.mark_failed(
                 session,

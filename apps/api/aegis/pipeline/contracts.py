@@ -11,6 +11,7 @@ from aegis.core.rbac import Permission
 from aegis.core.state import AppState
 from aegis.core.tenancy import TenantContext
 from aegis.db.models import Conversation
+from aegis.guard.contracts import GuardrailLayerSwitch, LayerTiming, TenantGuardrailPolicy
 from aegis.llm.types import LLMRequest
 from aegis.rag.prompt_builder import SpotlightedPrompt
 from aegis.rag.retriever import RetrievedChunk
@@ -47,8 +48,13 @@ class PipelineContext:
     mock_behavior: Literal["echo", "scripted", "vulnerable"] | None = None
     format_preserving_pii: bool = False
     tenant_deny_list: tuple[str, ...] = ()
+    guardrail_layers: GuardrailLayerSwitch | None = None
 
-    # Outputs populated as request traverses stages 7..12.
+    # Outputs populated as request traverses stages 6..12.
+    guardrail_policy: TenantGuardrailPolicy | None = None
+    canary_index: dict[str, tuple[bool, str]] = field(default_factory=dict)
+    guardrail_reason_codes: list[str] = field(default_factory=list)
+    guardrail_layer_timings: list[LayerTiming] = field(default_factory=list)
     masked_query: str = ""
     pii_entity_counts: dict[str, int] = field(default_factory=dict)
     pii_token_mappings: dict[str, str] = field(default_factory=dict)

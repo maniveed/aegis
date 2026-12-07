@@ -1,0 +1,10 @@
+{
+  "model_name": "aegis-l2-prompt-injection-mlp-v1",
+  "feature_dim": 4096,
+  "hidden_dim": 48,
+  "recommended_block_above": 0.92,
+  "recommended_flag_above": 0.7,
+  "model_sha256": "2949f48182cabe3610f8fa742807ad2bd4ae2754ead10c5cc9bb6a476404c25c",
+  "train_attack_min_prob": 0.9971,
+  "train_benign_max_prob": 0.0021
+}

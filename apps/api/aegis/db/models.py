@@ -9,12 +9,14 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
     LargeBinary,
     String,
+    Text,
     UniqueConstraint,
     Uuid,
     func,
@@ -65,6 +67,29 @@ class ApiKeyDirectory(Base):
         ForeignKey("platform.tenants.id", ondelete="CASCADE"),
         nullable=False,
     )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class CanaryDirectory(Base):
+    """Non-secret SHA-256 canary hash directory enabling L5 cross-tenant leak checks."""
+
+    __tablename__ = "canary_directory"
+    __table_args__ = (
+        Index("ix_platform_canary_directory_tenant_id", "tenant_id"),
+        {"schema": "platform"},
+    )
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    planted_in: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -251,6 +276,9 @@ class Chunk(Base):
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     tsv: Mapped[str | None] = mapped_column(TSVECTOR(), nullable=True)
     quarantined: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    quarantine_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    quarantined_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    quarantine_layer: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -512,6 +540,97 @@ class AuditLog(Base):
     prev_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     hash: Mapped[str] = mapped_column(String(64), nullable=False)
     ts: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class GuardrailPolicy(Base):
+    """Per-tenant versioned HMAC-signed YAML guardrail policy configuration."""
+
+    __tablename__ = "guardrail_policies"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "created_by_user_id"],
+            ["app.users.tenant_id", "app.users.id"],
+            name="fk_guardrail_policies_tenant_creator",
+            ondelete="SET NULL",
+        ),
+        UniqueConstraint("tenant_id", "id", name="uq_guardrail_policies_tenant_id"),
+        UniqueConstraint("tenant_id", "version", name="uq_guardrail_policies_tenant_version"),
+        Index("ix_guardrail_policies_tenant_id", "tenant_id"),
+        Index("ix_guardrail_policies_tenant_active", "tenant_id", "is_active"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    policy_yaml: Mapped[str] = mapped_column(Text, nullable=False)
+    signature_hmac: Mapped[str] = mapped_column(String(64), nullable=False)
+    key_id: Mapped[str] = mapped_column(String(64), nullable=False, default="v1")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_by_user_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class GuardrailEvent(Base):
+    """Content-free / masked-excerpt guardrail audit event emitted across L0-L5."""
+
+    __tablename__ = "guardrail_events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "chunk_id"],
+            ["app.chunks.tenant_id", "app.chunks.id"],
+            name="fk_guardrail_events_tenant_chunk",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "conversation_id"],
+            ["app.conversations.tenant_id", "app.conversations.id"],
+            name="fk_guardrail_events_tenant_conversation",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["app.documents.tenant_id", "app.documents.id"],
+            name="fk_guardrail_events_tenant_document",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("tenant_id", "id", name="uq_guardrail_events_tenant_id"),
+        Index("ix_guardrail_events_tenant_id", "tenant_id"),
+        Index("ix_guardrail_events_tenant_created_at", "tenant_id", "created_at"),
+        Index("ix_guardrail_events_tenant_layer", "tenant_id", "layer"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    conversation_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    document_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    chunk_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    layer: Mapped[str] = mapped_column(String(16), nullable=False)
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False)
+    reason_codes: Mapped[list[str]] = mapped_column(_JSON_LIST_TYPE, nullable=False, default=list)
+    classifier_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    masked_excerpt: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    policy_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),

@@ -8,14 +8,14 @@ from aegis.pipeline.stages import (
     AuthenticateStage,
     AuthorizeStage,
     DetokenizeStage,
+    InputGuardStage,
     LLMRouteAndCallStage,
     MeterAuditEmitStage,
+    OutputGuardStage,
     PiiTokenizeStage,
     RequestIdentityStage,
     RetrieveAndSpotlightStage,
     TenantContextStage,
-    create_input_guard_stub,
-    create_output_guard_stub,
     create_rate_budget_stub,
 )
 
@@ -28,7 +28,7 @@ def default_pre_stream_stages() -> tuple[PipelineStage, ...]:
         TenantContextStage(),
         AuthorizeStage(),
         create_rate_budget_stub(),
-        create_input_guard_stub(),
+        InputGuardStage(),
         PiiTokenizeStage(),
         RetrieveAndSpotlightStage(),
     )
@@ -37,7 +37,7 @@ def default_pre_stream_stages() -> tuple[PipelineStage, ...]:
 def default_post_stream_stages() -> tuple[PipelineStage, ...]:
     """Return ordered stages 10..12 executed after LLM generation completes."""
     return (
-        create_output_guard_stub(),
+        OutputGuardStage(),
         DetokenizeStage(),
         MeterAuditEmitStage(),
     )

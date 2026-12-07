@@ -4,6 +4,8 @@ All runtime configuration enters through this module so no application code
 reads process environment variables directly.
 """
 
+import hashlib
+import hmac
 from functools import lru_cache
 from typing import Literal
 
@@ -11,10 +13,13 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
+from aegis.guard.contracts import GuardrailLayerSwitch
+
 _DEFAULT_DEV_PEPPER = "aegis-local-dev-pepper-not-for-prod"
 _DEFAULT_APP_DB_PASSWORD = "aegis-app-local"  # noqa: S105 - dev/CI default rejected in hosted envs
 _DEFAULT_PLATFORM_DB_PASSWORD = "aegis-platform-local"  # noqa: S105 - dev/CI default rejected in hosted envs
 _DEFAULT_LOCAL_KEK_SECRET = "aegis-local-dev-kek-not-for-prod"  # noqa: S105 - dev/CI default rejected in hosted envs
+_DEFAULT_GUARDRAIL_SIGNING_SECRET = "aegis-local-dev-guardrail-sign-not-for-prod"  # noqa: S105 - dev/CI default rejected in hosted envs
 
 
 class Settings(BaseSettings):
@@ -95,6 +100,20 @@ class Settings(BaseSettings):
     pii_format_preserving_default: bool = False
     pii_spacy_model: str = "en_core_web_sm"
 
+    guardrails_enabled: bool = True
+    guardrail_l0_enabled: bool = True
+    guardrail_l1_enabled: bool = True
+    guardrail_l2_enabled: bool = True
+    guardrail_l3_enabled: bool = True
+    guardrail_l4_enabled: bool = True
+    guardrail_l5_enabled: bool = True
+    guardrail_policy_signing_secret: SecretStr | None = None
+    guardrail_classifier_max_workers: int = Field(default=2, ge=1, le=16)
+    guardrail_classifier_timeout_seconds: float = Field(default=2.0, gt=0.1, le=30.0)
+    guardrail_onnx_model_path: str | None = None
+    guardrail_onnx_config_path: str | None = None
+    guardrail_policy_cache_ttl_seconds: float = Field(default=30.0, ge=0.0, le=3600.0)
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
         if self.env == "prod" and self.mock_llm_mode == "vulnerable":
@@ -117,6 +136,21 @@ class Settings(BaseSettings):
                 and self.local_kek_secret.get_secret_value() == _DEFAULT_LOCAL_KEK_SECRET
             ):
                 raise ValueError("AEGIS_LOCAL_KEK_SECRET must be overridden outside local/ci.")
+            if (
+                self.guardrail_policy_signing_secret is not None
+                and self.guardrail_policy_signing_secret.get_secret_value()
+                == _DEFAULT_GUARDRAIL_SIGNING_SECRET
+            ):
+                raise ValueError(
+                    "AEGIS_GUARDRAIL_POLICY_SIGNING_SECRET must be overridden outside local/ci."
+                )
+            if (
+                self.key_provider_backend == "aws_kms"
+                and self.guardrail_policy_signing_secret is None
+            ):
+                raise ValueError(
+                    "AEGIS_GUARDRAIL_POLICY_SIGNING_SECRET required with aws_kms outside local/ci."
+                )
             if self.key_provider_backend == "aws_kms" and not (
                 self.aws_kms_key_id and self.aws_kms_key_id.strip()
             ):
@@ -146,6 +180,29 @@ class Settings(BaseSettings):
             username="aegis_platform",
             password=self.platform_db_password.get_secret_value(),
         ).render_as_string(hide_password=False)
+
+    def effective_guardrail_signing_secret(self) -> str:
+        """Return explicit policy signing secret or HMAC-derived key bound to local KEK."""
+        if self.guardrail_policy_signing_secret is not None:
+            return self.guardrail_policy_signing_secret.get_secret_value()
+        return hmac.new(
+            self.local_kek_secret.get_secret_value().encode("utf-8"),
+            b"aegis:guardrail_policy_signing:v1",
+            hashlib.sha256,
+        ).hexdigest()
+
+    def default_guardrail_switches(self) -> GuardrailLayerSwitch:
+        """Return baseline L0-L5 guardrail feature switches honoring global ablation flag."""
+        if not self.guardrails_enabled:
+            return GuardrailLayerSwitch.all_disabled()
+        return GuardrailLayerSwitch(
+            l0_normalizer=self.guardrail_l0_enabled,
+            l1_rules=self.guardrail_l1_enabled,
+            l2_classifier=self.guardrail_l2_enabled,
+            l3_spotlighting=self.guardrail_l3_enabled,
+            l4_ingest_scan=self.guardrail_l4_enabled,
+            l5_output_guard=self.guardrail_l5_enabled,
+        )
 
 
 @lru_cache(maxsize=1)
