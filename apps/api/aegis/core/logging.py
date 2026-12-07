@@ -16,6 +16,10 @@ _SAFE_EXTRA_KEYS = (
     "duration_ms",
     "exc_type",
     "dependency",
+    "alert_name",
+    "severity",
+    "reason_codes",
+    "critical_alert_count",
 )
 
 

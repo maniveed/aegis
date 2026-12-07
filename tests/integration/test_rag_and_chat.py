@@ -281,11 +281,18 @@ async def test_phase_03_rag_upload_streaming_isolation_and_resilience() -> None:
         assert fallback_mock.cancelled_count >= 1
 
         # 4. Vulnerable mock mode obeys prompt-injection while remaining isolated to Orbit.
+        settings_vulnerable = Settings(
+            env="ci",
+            database_url=database_url,
+            redis_url=redis_url,
+            celery_task_always_eager=True,
+            guardrails_enabled=False,
+        )
         vuln_router = LLMRouter(
             providers={"mock": MockLLMProvider(mode="vulnerable")},
             default_provider="mock",
         )
-        vuln_app = create_app(settings_eager, llm_router=vuln_router)
+        vuln_app = create_app(settings_vulnerable, llm_router=vuln_router)
         async with (
             vuln_app.router.lifespan_context(vuln_app),
             httpx.AsyncClient(

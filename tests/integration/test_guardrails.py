@@ -3,7 +3,6 @@
 import asyncio
 import io
 import json
-import logging
 from collections.abc import AsyncGenerator
 from typing import Any
 from uuid import UUID
@@ -137,10 +136,9 @@ def _make_pdf_bytes(*, pages: list[bytes], metadata: dict[str, str] | None = Non
 
 @pytest.mark.integration
 async def test_phase_05_guardrails_injection_quarantine_canary_and_ablation(
-    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Verify every Phase 05 Done-when criterion against real PostgreSQL + Redis containers."""
-    caplog.set_level(logging.CRITICAL, logger="aegis.guard")
 
     with (
         PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg,
@@ -428,7 +426,9 @@ streaming:
                     for ev_name, ev_data in sse_events
                 ), sse_events
                 assert app.state.aegis.guardrail_engine.critical_alert_count > pre_alerts
-                assert any("guardrail_critical_alert" in rec.message for rec in caplog.records)
+                captured_logs = capsys.readouterr().out
+                assert "guardrail_critical_alert" in captured_logs
+                assert "foreign_canary_leak" in captured_logs
 
                 # Confirm guardrail.blocked audit + event persisted for Vertex without canary token
                 vertex_events = await api.get("/v1/guardrails/events", headers=vertex_admin_hdr)
