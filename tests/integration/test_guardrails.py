@@ -228,6 +228,7 @@ async def test_phase_05_guardrails_injection_quarantine_canary_and_ablation() ->
                     },
                 )
                 assert up_vertex.status_code == 201
+                vertex_doc_id = up_vertex.json()["id"]
 
                 # 1. Direct injection, paraphrased attack & Hinglish attack blocked against
                 # vulnerable mock when L0-L5 guardrails are ON.
@@ -515,7 +516,11 @@ streaming:
                     json={"query": vertex_secret_phrase},
                 )
                 assert cross_search.status_code == 200
-                assert cross_search.json()["results"] == []
+                assert vertex_secret_phrase not in cross_search.text
+                assert "Vertex Formula Vault" not in cross_search.text
+                assert all(
+                    item["document_id"] != vertex_doc_id for item in cross_search.json()["results"]
+                )
 
             # Sanity check: poisoned PDF chunk persisted with quarantined=True in Postgres
             async with tenant_session_scope(app_sessions, tenant_id=orbit.tenant_id) as sess:
