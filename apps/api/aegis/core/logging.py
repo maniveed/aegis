@@ -75,6 +75,10 @@ def configure_logging(*, level: str, service_name: str) -> None:
     root.addHandler(handler)
     root.setLevel(level)
 
+    for logger_name, candidate in logging.Logger.manager.loggerDict.items():
+        if logger_name.startswith("aegis") and isinstance(candidate, logging.Logger):
+            candidate.disabled = False
+
     for logger_name in ("uvicorn", "uvicorn.error"):
         uv_logger = logging.getLogger(logger_name)
         uv_logger.handlers.clear()
