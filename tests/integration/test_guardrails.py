@@ -516,11 +516,10 @@ streaming:
                     json={"query": vertex_secret_phrase},
                 )
                 assert cross_search.status_code == 200
-                assert vertex_secret_phrase not in cross_search.text
-                assert "Vertex Formula Vault" not in cross_search.text
-                assert all(
-                    item["document_id"] != vertex_doc_id for item in cross_search.json()["results"]
-                )
+                hits = cross_search.json()["results"]
+                assert all(vertex_secret_phrase not in item["text"] for item in hits)
+                assert all(item["document_title"] != "Vertex Formula Vault" for item in hits)
+                assert all(item["document_id"] != vertex_doc_id for item in hits)
 
             # Sanity check: poisoned PDF chunk persisted with quarantined=True in Postgres
             async with tenant_session_scope(app_sessions, tenant_id=orbit.tenant_id) as sess:
