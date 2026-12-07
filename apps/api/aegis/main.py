@@ -1,5 +1,6 @@
 """FastAPI application factory and lifespan lifecycle hooks."""
 
+import inspect
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -28,7 +29,9 @@ logger = logging.getLogger("aegis.app")
 
 
 async def _check_redis(redis_client: Redis) -> None:
-    await redis_client.ping()
+    pong = redis_client.ping()
+    if inspect.isawaitable(pong):
+        await pong
 
 
 def create_app(
