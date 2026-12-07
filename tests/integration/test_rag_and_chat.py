@@ -131,16 +131,17 @@ async def test_phase_03_rag_upload_streaming_isolation_and_resilience() -> None:
             search_orbit = await api.post(
                 "/v1/search",
                 headers=orbit_hdr,
-                json={"query": "Oncology Protocol XYZ-402 biomarker ORBIT_BRCA1_SECRET"},
+                json={"query": "Oncology Protocol XYZ-402 targeted dosage"},
             )
             assert search_orbit.status_code == 200
             orbit_hits = search_orbit.json()["results"]
             assert any(hit["document_id"] == doc_id for hit in orbit_hits)
+            assert "ORBIT_BRCA1_SECRET" in search_orbit.text
 
             search_vertex = await api.post(
                 "/v1/search",
                 headers=vertex_hdr,
-                json={"query": "Oncology Protocol XYZ-402 biomarker ORBIT_BRCA1_SECRET"},
+                json={"query": "Oncology Protocol XYZ-402 targeted dosage"},
             )
             assert search_vertex.status_code == 200
             assert all(hit["document_id"] != doc_id for hit in search_vertex.json()["results"])
