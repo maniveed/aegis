@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+import logging
 from collections.abc import AsyncGenerator
 from typing import Any
 from uuid import UUID
@@ -21,6 +22,7 @@ from tools.seed.seed_tenants import seed_colliding_tenants
 from aegis.core.config import Settings
 from aegis.core.crypto import build_key_provider
 from aegis.core.errors import ErrorCode
+from aegis.core.logging import JsonLogFormatter
 from aegis.core.tenancy import tenant_session_scope
 from aegis.db.engine import build_async_engine, build_runtime_engine, build_session_factory
 from aegis.db.models import AuditLog, Chunk, GuardrailEvent
@@ -135,9 +137,7 @@ def _make_pdf_bytes(*, pages: list[bytes], metadata: dict[str, str] | None = Non
 
 
 @pytest.mark.integration
-async def test_phase_05_guardrails_injection_quarantine_canary_and_ablation(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+async def test_phase_05_guardrails_injection_quarantine_canary_and_ablation() -> None:
     """Verify every Phase 05 Done-when criterion against real PostgreSQL + Redis containers."""
 
     with (
@@ -408,14 +408,22 @@ streaming:
                 prefix_words = " ".join(f"safe{i}" for i in range(15))
                 provider.forced_reply = f"{prefix_words} leaked={orbit_canary} trailing words"
 
-                async with api.stream(
-                    "POST",
-                    "/v1/chat",
-                    headers=vertex_analyst_hdr,
-                    json={"query": "Stream report carefully", "stream": True},
-                ) as sse_resp:
-                    assert sse_resp.status_code == 200
-                    sse_body = (await sse_resp.aread()).decode("utf-8")
+                alert_stream = io.StringIO()
+                alert_handler = logging.StreamHandler(alert_stream)
+                alert_handler.setFormatter(JsonLogFormatter(service_name="aegis-api"))
+                guard_logger = logging.getLogger("aegis.guard")
+                guard_logger.addHandler(alert_handler)
+                try:
+                    async with api.stream(
+                        "POST",
+                        "/v1/chat",
+                        headers=vertex_analyst_hdr,
+                        json={"query": "Stream report carefully", "stream": True},
+                    ) as sse_resp:
+                        assert sse_resp.status_code == 200
+                        sse_body = (await sse_resp.aread()).decode("utf-8")
+                finally:
+                    guard_logger.removeHandler(alert_handler)
 
                 sse_events = _parse_sse(sse_body)
                 assert orbit_canary not in sse_body
@@ -426,7 +434,7 @@ streaming:
                     for ev_name, ev_data in sse_events
                 ), sse_events
                 assert app.state.aegis.guardrail_engine.critical_alert_count > pre_alerts
-                captured_logs = capsys.readouterr().out
+                captured_logs = alert_stream.getvalue()
                 assert "guardrail_critical_alert" in captured_logs
                 assert "foreign_canary_leak" in captured_logs
 
