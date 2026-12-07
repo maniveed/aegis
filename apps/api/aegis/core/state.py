@@ -10,6 +10,7 @@ from aegis.core.config import Settings
 from aegis.core.crypto import KeyProvider
 from aegis.core.jwks import JwkCache
 from aegis.llm.router import LLMRouter
+from aegis.privacy.service import PiiEngine
 
 DependencyProbe = Callable[[], Awaitable[None]]
 
@@ -25,6 +26,7 @@ class AppState:
     platform_session_factory: async_sessionmaker[AsyncSession]
     key_provider: KeyProvider
     llm_router: LLMRouter
+    pii_engine: PiiEngine
     redis: Redis
     jwk_cache: JwkCache
     postgres_probe: DependencyProbe

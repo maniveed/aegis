@@ -4,10 +4,11 @@ title = "AEGIS Gitleaks Configuration"
 useDefault = true
 
 [allowlist]
-description = "Ignore local virtual environment and tool caches when scanning working directory"
+description = "Ignore local caches and synthetic labelled PII/JWT eval dataset fixtures"
 paths = [
     '''^\.venv/''',
     '''^\.mypy_cache/''',
     '''^\.ruff_cache/''',
     '''^\.pytest_cache/''',
+    '''^tests/eval/pii_eval_set\.jsonl$''',
 ]

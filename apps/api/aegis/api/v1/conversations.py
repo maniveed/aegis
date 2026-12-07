@@ -1,5 +1,6 @@
 """Tenant-scoped conversation thread endpoints (/v1/conversations)."""
 
+import asyncio
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID
@@ -10,10 +11,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
-from aegis.db.repositories import ConversationRepository, MessageRepository
+from aegis.db.repositories import (
+    AuditLogRepository,
+    ConversationRepository,
+    MessageRepository,
+)
+from aegis.privacy.service import PiiDetectorError
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -70,6 +77,7 @@ def _conversation_not_found() -> AegisError:
 @requires(Permission.CHAT_USE)
 async def create_conversation(
     payload: CreateConversationRequest,
+    request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> ConversationResponse:
@@ -82,10 +90,28 @@ async def create_conversation(
             detail="Conversation creation requires a user-bound identity.",
         )
 
+    state: AppState = request.app.state.aegis
+    try:
+        masked_title_res = await asyncio.wait_for(
+            asyncio.to_thread(
+                state.pii_engine.mask_batch_ephemeral,
+                [payload.title],
+                format_preserving=state.settings.pii_format_preserving_default,
+            ),
+            timeout=state.settings.pii_detector_timeout_seconds,
+        )
+    except (TimeoutError, PiiDetectorError) as exc:
+        raise AegisError(
+            status_code=503,
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            title="Sensitive data protection unavailable",
+            detail="Conversation creation refused because PII inspection failed safely.",
+        ) from exc
+
     conv = await ConversationRepository.create_conversation(
         session,
         user_id=principal.user_id,
-        title=payload.title,
+        title=masked_title_res.masked_texts[0][:255] or "New Conversation",
         model_alias=payload.model_alias,
     )
     return ConversationResponse(
@@ -156,19 +182,36 @@ async def get_conversation(
 async def list_conversation_messages(
     conversation_id: UUID,
     request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> list[MessageResponse]:
-    """Return decrypted ordered messages for a conversation; foreign IDs return 404."""
+    """Return conversation messages, revealing raw PII only to callers with pii:reveal."""
     conv = await ConversationRepository.get_conversation(session, conversation_id)
     if conv is None:
         raise _conversation_not_found()
 
     state: AppState = request.app.state.aegis
-    rows = await MessageRepository.list_messages_decrypted(
+    can_reveal = Permission.PII_REVEAL in principal.effective_permissions
+    rows, revealed_turns = await MessageRepository.list_messages_for_caller(
         session,
         state.key_provider,
         conversation_id=conv.id,
+        reveal_pii=can_reveal,
     )
+    if can_reveal and revealed_turns > 0:
+        actor = (
+            f"user:{principal.user_id}"
+            if principal.user_id is not None
+            else f"api_key:{principal.api_key_id or principal.subject}"
+        )
+        await AuditLogRepository.append_event(
+            session,
+            actor=actor,
+            action="pii.reveal",
+            resource=f"conversation:{conv.id}",
+            trace_id=get_request_id(),
+            metadata={"revealed_turns": revealed_turns, "scope": "conversation_messages"},
+        )
     return [
         MessageResponse(
             id=msg.id,

@@ -31,6 +31,8 @@ _APP_TABLE_COUNT_QUERIES: tuple[tuple[str, str], ...] = (
     ("messages", "SELECT count(*) FROM app.messages"),
     ("canaries", "SELECT count(*) FROM app.canaries"),
     ("ingest_jobs", "SELECT count(*) FROM app.ingest_jobs"),
+    ("pii_vault", "SELECT count(*) FROM app.pii_vault"),
+    ("audit_log", "SELECT count(*) FROM app.audit_log"),
 )
 
 
@@ -467,9 +469,35 @@ async def run_attack_matrix(
                     raise AssertionError(
                         "Composite FK allowed Vertex ingest_job referencing Orbit document"
                     )
+
+            async with conn.begin():
+                try:
+                    await conn.execute(
+                        text(
+                            "INSERT INTO app.pii_vault "
+                            "(id, tenant_id, scope_type, scope_id, conversation_id, "
+                            "kind, token, value_hash, key_version, value_enc, expires_at) "
+                            "VALUES (:id, :tid, 'conversation', :foreign_conv, :foreign_conv, "
+                            "'EMAIL_ADDRESS', '<EMAIL_1>', :vh, 1, :enc, now())"
+                        ),
+                        {
+                            "id": uuid4(),
+                            "tid": vertex.tenant_id,
+                            "foreign_conv": orbit.conversation_id,
+                            "vh": hashlib.sha256(b"x").hexdigest(),
+                            "enc": b"\x00" * 32,
+                        },
+                    )
+                except IntegrityError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "Composite FK allowed Vertex pii_vault row referencing Orbit conversation"
+                    )
         return (
             "Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, "
-            "Message->Conversation, and IngestJob->Document links independently of RLS."
+            "Message->Conversation, IngestJob->Document, and PiiVault->Conversation links "
+            "independently of RLS."
         )
 
     results.append(

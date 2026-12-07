@@ -24,6 +24,12 @@ def build_celery_app(settings: Settings | None = None) -> Celery:
         task_eager_propagates=True,
         worker_hijack_root_logger=False,
         broker_connection_retry_on_startup=True,
+        beat_schedule={
+            "purge-expired-pii-vault-hourly": {
+                "task": "aegis.purge_expired_pii_vault",
+                "schedule": 3600.0,
+            }
+        },
     )
     return app
 

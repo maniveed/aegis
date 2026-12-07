@@ -8,11 +8,13 @@ from aegis.core.config import Settings
 from aegis.core.crypto import DecryptionError, KeyProvider, decrypt_column
 from aegis.core.tenancy import tenant_session_scope
 from aegis.db.repositories import (
+    AuditLogRepository,
     DocumentRepository,
     IngestJobRepository,
     TenantKeyRepository,
 )
 from aegis.llm.router import LLMRouter
+from aegis.privacy.service import PiiDetectorError, PiiEngine
 from aegis.rag.chunker import chunk_text
 from aegis.rag.parser import DocumentParseError, parse_document_bytes
 
@@ -26,8 +28,13 @@ async def process_document_ingestion(
     tenant_id: UUID,
     document_id: UUID,
     job_id: UUID,
+    pii_engine: PiiEngine | None = None,
 ) -> int:
-    """Decrypt staged bytes, parse, chunk, embed, and index under FORCE RLS."""
+    """Decrypt staged bytes, parse, chunk, mask PII, embed, and index under FORCE RLS."""
+    resolved_pii = pii_engine or PiiEngine(
+        spacy_model=settings.pii_spacy_model,
+        timeout_seconds=settings.pii_detector_timeout_seconds,
+    )
     async with tenant_session_scope(session_factory, tenant_id=tenant_id) as session:
         doc = await DocumentRepository.get_document(session, document_id)
         if doc is None or doc.source_enc is None:
@@ -70,13 +77,43 @@ async def process_document_ingestion(
                     code="empty_document",
                     detail="Chunker produced zero non-empty segments.",
                 )
-            vectors = await router.embed(chunks)
+            # Stage 7 PII protection runs before any embedding call or indexed chunk write.
+            masked_batch = await resolved_pii.tokenize_with_vault(
+                session,
+                key_provider,
+                scope_type="document",
+                scope_id=doc.id,
+                texts=[doc.title, doc.filename or "", *chunks],
+                ttl_seconds=settings.pii_vault_ttl_seconds,
+                format_preserving=settings.pii_format_preserving_default,
+                document_id=doc.id,
+            )
+            masked_title = masked_batch.masked_texts[0][:255]
+            if masked_title and masked_title != doc.title:
+                doc.title = masked_title
+            masked_filename = masked_batch.masked_texts[1][:255]
+            if doc.filename and masked_filename != doc.filename:
+                doc.filename = masked_filename
+            masked_chunks = list(masked_batch.masked_texts[2:])
+            if masked_batch.entity_counts:
+                await AuditLogRepository.append_event(
+                    session,
+                    actor="worker:ingest",
+                    action="pii.document_tokenized",
+                    resource=f"document:{doc.id}",
+                    metadata={
+                        "entity_counts": masked_batch.entity_counts,
+                        "tokens_created": masked_batch.tokens_created,
+                    },
+                )
+
+            vectors = await router.embed(masked_chunks)
             chunk_rows = await DocumentRepository.complete_ingestion(
                 session,
                 key_provider,
                 document_id=doc.id,
                 parsed_text=parsed.text,
-                chunk_texts=chunks,
+                chunk_texts=masked_chunks,
                 embeddings=vectors,
             )
             await IngestJobRepository.mark_completed(
@@ -85,6 +122,14 @@ async def process_document_ingestion(
                 chunk_count=len(chunk_rows),
             )
             return len(chunk_rows)
+        except PiiDetectorError:
+            await IngestJobRepository.mark_failed(
+                session,
+                job_id=job_id,
+                document_id=doc.id,
+                error_code="pii_detector_failed",
+            )
+            return 0
         except DocumentParseError as exc:
             await IngestJobRepository.mark_failed(
                 session,

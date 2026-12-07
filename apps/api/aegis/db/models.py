@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     DateTime,
     ForeignKey,
@@ -419,4 +420,99 @@ class IngestJob(Base):
         nullable=False,
         server_default=func.now(),
         onupdate=func.now(),
+    )
+
+
+class PiiVault(Base):
+    """Encrypted reversible PII token vault scoped to a tenant conversation or document."""
+
+    __tablename__ = "pii_vault"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "conversation_id"],
+            ["app.conversations.tenant_id", "app.conversations.id"],
+            name="fk_pii_vault_tenant_conversation",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["app.documents.tenant_id", "app.documents.id"],
+            name="fk_pii_vault_tenant_document",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("tenant_id", "id", name="uq_pii_vault_tenant_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "scope_type",
+            "scope_id",
+            "value_hash",
+            "kind",
+            name="uq_pii_vault_scope_value_hash",
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "scope_type",
+            "scope_id",
+            "token",
+            name="uq_pii_vault_scope_token",
+        ),
+        Index("ix_pii_vault_tenant_id", "tenant_id"),
+        Index("ix_pii_vault_tenant_scope", "tenant_id", "scope_type", "scope_id"),
+        Index("ix_pii_vault_expires_at", "expires_at"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    scope_type: Mapped[str] = mapped_column(String(32), nullable=False, default="conversation")
+    scope_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    conversation_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    document_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    kind: Mapped[str] = mapped_column(String(64), nullable=False)
+    token: Mapped[str] = mapped_column(String(128), nullable=False)
+    value_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    key_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    value_enc: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class AuditLog(Base):
+    """Per-tenant append-only cryptographic hash chain recording security-sensitive events."""
+
+    __tablename__ = "audit_log"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "seq", name="uq_audit_log_tenant_seq"),
+        UniqueConstraint("tenant_id", "id", name="uq_audit_log_tenant_id"),
+        Index("ix_audit_log_tenant_id", "tenant_id"),
+        Index("ix_audit_log_tenant_ts", "tenant_id", "ts"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    seq: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    actor: Mapped[str] = mapped_column(String(255), nullable=False)
+    action: Mapped[str] = mapped_column(String(128), nullable=False)
+    resource: Mapped[str] = mapped_column(String(255), nullable=False)
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    prev_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    ts: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )

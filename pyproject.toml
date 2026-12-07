@@ -16,6 +16,9 @@ dependencies = [
     "google-genai>=3.5.0,<4.0.0",
     "httpx>=0.27.0,<1.0.0",
     "pgvector>=0.4.0,<1.0.0",
+    "phonenumbers>=9.0.28,<10.0.0",
+    "presidio-analyzer>=2.2.366,<3.0.0",
+    "en-core-web-sm==3.8.0",
     "pydantic>=2.9.0,<3.0.0",
     "pydantic-settings>=2.6.0,<3.0.0",
     "pyjwt[crypto]>=2.10.0,<3.0.0",
@@ -45,6 +48,9 @@ dev = [
 packages = ["apps/api/aegis", "apps/worker"]
 sources = {"apps/api/aegis" = "aegis", "apps/worker" = "worker"}
 dev-mode-dirs = ["apps/api", "apps"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 
 [tool.ruff]
 target-version = "py312"
@@ -86,5 +92,6 @@ pythonpath = ["apps/api", "apps", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
+    "unit: fast offline unit and property tests",
     "integration: tests requiring Docker containers via Testcontainers",
 ]

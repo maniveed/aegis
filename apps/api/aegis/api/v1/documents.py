@@ -20,7 +20,12 @@ from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
-from aegis.db.repositories import DocumentRepository, IngestJobRepository
+from aegis.db.repositories import (
+    AuditLogRepository,
+    DocumentRepository,
+    IngestJobRepository,
+)
+from aegis.privacy.service import PiiDetectorError
 from aegis.rag.ingest import process_document_ingestion
 from aegis.rag.parser import DocumentParseError, resolve_extension_and_mime
 
@@ -187,17 +192,36 @@ async def create_document(
         if payload.chunks is not None
         else ([line for line in payload.content.splitlines() if line.strip()] or [payload.content])
     )
-    vectors = await state.llm_router.embed(chunk_texts)
+    try:
+        masked_pre = await asyncio.wait_for(
+            asyncio.to_thread(
+                state.pii_engine.mask_batch_ephemeral,
+                [payload.title, *chunk_texts],
+                format_preserving=state.settings.pii_format_preserving_default,
+            ),
+            timeout=state.settings.pii_detector_timeout_seconds,
+        )
+    except (TimeoutError, PiiDetectorError) as exc:
+        raise AegisError(
+            status_code=503,
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            title="Sensitive data protection unavailable",
+            detail="Document upload refused because PII inspection failed safely.",
+        ) from exc
+
+    safe_title = masked_pre.masked_texts[0][:255] or payload.title
+    safe_chunks = list(masked_pre.masked_texts[1:])
+    vectors = await state.llm_router.embed(safe_chunks)
 
     try:
         doc, chunk_rows = await DocumentRepository.create_document(
             session,
             state.key_provider,
             created_by_user_id=principal.user_id,
-            title=payload.title,
+            title=safe_title,
             content=payload.content,
             mime_type=payload.mime_type,
-            chunks=chunk_texts,
+            chunks=safe_chunks,
             embeddings=vectors,
         )
     except DecryptionError as exc:
@@ -207,6 +231,37 @@ async def create_document(
             title="Tenant key unavailable",
             detail="Tenant encryption key is shredded or unavailable.",
         ) from exc
+
+    can_reveal = Permission.PII_REVEAL in principal.effective_permissions
+    if can_reveal:
+        response_content = payload.content
+        response_chunks = [
+            ChunkResponse(
+                id=chunk.id,
+                chunk_index=chunk.chunk_index,
+                key_version=chunk.key_version,
+                token_count=chunk.token_count,
+                text=text,
+            )
+            for chunk, text in zip(chunk_rows, chunk_texts, strict=True)
+        ]
+    else:
+        masked_full = await asyncio.to_thread(
+            state.pii_engine.mask_batch_ephemeral,
+            [payload.content],
+            format_preserving=state.settings.pii_format_preserving_default,
+        )
+        response_content = masked_full.masked_texts[0]
+        response_chunks = [
+            ChunkResponse(
+                id=chunk.id,
+                chunk_index=chunk.chunk_index,
+                key_version=chunk.key_version,
+                token_count=chunk.token_count,
+                text=text,
+            )
+            for chunk, text in zip(chunk_rows, safe_chunks, strict=True)
+        ]
 
     return DocumentDetailResponse(
         id=doc.id,
@@ -218,17 +273,8 @@ async def create_document(
         status=doc.status,
         created_at=doc.created_at,
         updated_at=doc.updated_at,
-        content=payload.content,
-        chunks=[
-            ChunkResponse(
-                id=chunk.id,
-                chunk_index=chunk.chunk_index,
-                key_version=chunk.key_version,
-                token_count=chunk.token_count,
-                text=text,
-            )
-            for chunk, text in zip(chunk_rows, chunk_texts, strict=True)
-        ],
+        content=response_content,
+        chunks=response_chunks,
     )
 
 
@@ -312,12 +358,31 @@ async def _handle_multipart_upload(
         raw_title.strip() if isinstance(raw_title, str) and raw_title.strip() else filename[:255]
     )
     try:
+        meta_masked = await asyncio.wait_for(
+            asyncio.to_thread(
+                state.pii_engine.mask_batch_ephemeral,
+                [resolved_title, filename[:255]],
+                format_preserving=state.settings.pii_format_preserving_default,
+            ),
+            timeout=state.settings.pii_detector_timeout_seconds,
+        )
+    except (TimeoutError, PiiDetectorError) as exc:
+        raise AegisError(
+            status_code=503,
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            title="Sensitive data protection unavailable",
+            detail="Document upload refused because metadata PII inspection failed safely.",
+        ) from exc
+    safe_title = meta_masked.masked_texts[0][:255] or "Uploaded Document"
+    safe_filename = meta_masked.masked_texts[1][:255] or "document.txt"
+
+    try:
         doc = await DocumentRepository.create_pending_upload(
             session,
             state.key_provider,
             created_by_user_id=principal.user_id,
-            title=resolved_title,
-            filename=filename[:255],
+            title=safe_title,
+            filename=safe_filename,
             mime_type=canonical_mime,
             raw_bytes=raw_bytes,
             content_sha256=content_sha256,
@@ -346,6 +411,7 @@ async def _handle_multipart_upload(
             tenant_id=principal.tenant_id,
             document_id=doc_id,
             job_id=job_id,
+            pii_engine=state.pii_engine,
         )
         final_status = "ready" if processed_chunks > 0 else "failed"
     else:
@@ -361,8 +427,8 @@ async def _handle_multipart_upload(
     body = DocumentUploadResponse(
         id=doc_id,
         job_id=job_id,
-        title=resolved_title,
-        filename=filename[:255],
+        title=safe_title,
+        filename=safe_filename,
         mime_type=canonical_mime,
         content_sha256=content_sha256,
         status=final_status,
@@ -435,6 +501,7 @@ async def get_document_status(
 async def get_document(
     document_id: UUID,
     request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> DocumentDetailResponse:
     """Fetch and decrypt a document; returns uniform 404 for missing or cross-tenant IDs."""
@@ -457,6 +524,58 @@ async def get_document(
         raise _document_not_found()
 
     doc, plaintext, decrypted_chunks = result
+    can_reveal = Permission.PII_REVEAL in principal.effective_permissions
+    req_id = get_request_id()
+    if not can_reveal:
+        try:
+            masked_res = await asyncio.wait_for(
+                asyncio.to_thread(
+                    state.pii_engine.mask_batch_ephemeral,
+                    [plaintext, *(text for _, text in decrypted_chunks)],
+                    format_preserving=state.settings.pii_format_preserving_default,
+                ),
+                timeout=state.settings.pii_detector_timeout_seconds,
+            )
+        except (TimeoutError, PiiDetectorError) as exc:
+            raise AegisError(
+                status_code=503,
+                code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+                title="Sensitive data protection unavailable",
+                detail="Document retrieval refused because PII inspection failed safely.",
+            ) from exc
+        out_content = masked_res.masked_texts[0]
+        chunk_texts_out = list(masked_res.masked_texts[1:])
+    else:
+        _, dets = await state.pii_engine.detect_async(plaintext)
+        out_content = plaintext
+        chunk_texts_out = []
+        for _, text in decrypted_chunks:
+            detok, _ = await state.pii_engine.detokenize_from_vault(
+                session,
+                state.key_provider,
+                scope_type="document",
+                scope_id=doc.id,
+                text=text,
+            )
+            chunk_texts_out.append(detok)
+        has_chunk_diff = any(
+            t != orig for (_, orig), t in zip(decrypted_chunks, chunk_texts_out, strict=True)
+        )
+        if dets or has_chunk_diff:
+            actor = (
+                f"user:{principal.user_id}"
+                if principal.user_id is not None
+                else f"subject:{principal.subject}"
+            )
+            await AuditLogRepository.append_event(
+                session,
+                actor=actor,
+                action="pii.reveal",
+                resource=f"document:{doc.id}",
+                trace_id=req_id,
+                metadata={"scope": "document_detail", "entity_count": len(dets)},
+            )
+
     return DocumentDetailResponse(
         id=doc.id,
         title=doc.title,
@@ -467,16 +586,16 @@ async def get_document(
         status=doc.status,
         created_at=doc.created_at,
         updated_at=doc.updated_at,
-        content=plaintext,
+        content=out_content,
         chunks=[
             ChunkResponse(
                 id=chunk.id,
                 chunk_index=chunk.chunk_index,
                 key_version=chunk.key_version,
                 token_count=chunk.token_count,
-                text=text,
+                text=text_out,
             )
-            for chunk, text in decrypted_chunks
+            for (chunk, _), text_out in zip(decrypted_chunks, chunk_texts_out, strict=True)
         ],
     )
 

@@ -36,7 +36,10 @@ jobs:
         run: uv run mypy apps tests tools
 
       - name: Run unit tests
-        run: uv run pytest -v tests/unit
+        run: uv run --no-sync pytest -v tests/unit
+
+      - name: Run PII evaluation benchmark
+        run: uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
 
       - name: Scan git history and workspace with gitleaks
         run: |

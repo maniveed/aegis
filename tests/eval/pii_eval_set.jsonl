@@ -1,0 +1,380 @@
+{"text": "Customer Aadhaar number is 2100 0000 0007 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "2100 0000 0007"}]}
+{"text": "Customer Aadhaar number is 310000079192 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "310000079192"}]}
+{"text": "Customer Aadhaar number is 4100 0015 8385 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "4100 0015 8385"}]}
+{"text": "Customer Aadhaar number is 510000237576 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "510000237576"}]}
+{"text": "Customer Aadhaar number is 6100 0031 6769 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "6100 0031 6769"}]}
+{"text": "Customer Aadhaar number is 710000395956 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "710000395956"}]}
+{"text": "Customer Aadhaar number is 8100 0047 5146 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "8100 0047 5146"}]}
+{"text": "Customer Aadhaar number is 210000554330 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "210000554330"}]}
+{"text": "Customer Aadhaar number is 3100 0063 3523 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "3100 0063 3523"}]}
+{"text": "Customer Aadhaar number is 410000712710 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "410000712710"}]}
+{"text": "Customer Aadhaar number is 5100 0079 1903 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "5100 0079 1903"}]}
+{"text": "Customer Aadhaar number is 610000871095 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "610000871095"}]}
+{"text": "Customer Aadhaar number is 7100 0095 0289 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "7100 0095 0289"}]}
+{"text": "Customer Aadhaar number is 810001029471 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "810001029471"}]}
+{"text": "Customer Aadhaar number is 2100 0110 8668 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "2100 0110 8668"}]}
+{"text": "Customer Aadhaar number is 310001187856 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "310001187856"}]}
+{"text": "Customer Aadhaar number is 4100 0126 7049 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "4100 0126 7049"}]}
+{"text": "Customer Aadhaar number is 510001346236 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "510001346236"}]}
+{"text": "Customer Aadhaar number is 6100 0142 5425 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "6100 0142 5425"}]}
+{"text": "Customer Aadhaar number is 710001504610 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "710001504610"}]}
+{"text": "Customer Aadhaar number is 8100 0158 3801 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "8100 0158 3801"}]}
+{"text": "Customer Aadhaar number is 210001662993 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "210001662993"}]}
+{"text": "Customer Aadhaar number is 3100 0174 2189 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "3100 0174 2189"}]}
+{"text": "Customer Aadhaar number is 410001821376 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "410001821376"}]}
+{"text": "Customer Aadhaar number is 5100 0190 0563 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "5100 0190 0563"}]}
+{"text": "Customer Aadhaar number is 610001979754 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "610001979754"}]}
+{"text": "Customer Aadhaar number is 7100 0205 8942 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "7100 0205 8942"}]}
+{"text": "Customer Aadhaar number is 810002138139 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "810002138139"}]}
+{"text": "Customer Aadhaar number is 2100 0221 7324 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 41, "value": "2100 0221 7324"}]}
+{"text": "Customer Aadhaar number is 310002296517 verified for KYC.", "entities": [{"entity_type": "IN_AADHAAR", "start": 27, "end": 39, "value": "310002296517"}]}
+{"text": "Tax filing PAN card ABCDE1000A submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "ABCDE1000A"}]}
+{"text": "Tax filing PAN card DEFGH1037H submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "DEFGH1037H"}]}
+{"text": "Tax filing PAN card GHIJK1074O submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "GHIJK1074O"}]}
+{"text": "Tax filing PAN card JKLMN1111V submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "JKLMN1111V"}]}
+{"text": "Tax filing PAN card MNOPQ1148C submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "MNOPQ1148C"}]}
+{"text": "Tax filing PAN card PQRST1185J submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "PQRST1185J"}]}
+{"text": "Tax filing PAN card STUVW1222Q submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "STUVW1222Q"}]}
+{"text": "Tax filing PAN card VWXYZ1259X submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "VWXYZ1259X"}]}
+{"text": "Tax filing PAN card YZABC1296E submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "YZABC1296E"}]}
+{"text": "Tax filing PAN card BCDEF1333L submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "BCDEF1333L"}]}
+{"text": "Tax filing PAN card EFGHI1370S submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "EFGHI1370S"}]}
+{"text": "Tax filing PAN card HIJKL1407Z submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "HIJKL1407Z"}]}
+{"text": "Tax filing PAN card KLMNO1444G submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "KLMNO1444G"}]}
+{"text": "Tax filing PAN card NOPQR1481N submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "NOPQR1481N"}]}
+{"text": "Tax filing PAN card QRSTU1518U submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "QRSTU1518U"}]}
+{"text": "Tax filing PAN card TUVWX1555B submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "TUVWX1555B"}]}
+{"text": "Tax filing PAN card WXYZA1592I submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "WXYZA1592I"}]}
+{"text": "Tax filing PAN card ZABCD1629P submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "ZABCD1629P"}]}
+{"text": "Tax filing PAN card CDEFG1666W submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "CDEFG1666W"}]}
+{"text": "Tax filing PAN card FGHIJ1703D submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "FGHIJ1703D"}]}
+{"text": "Tax filing PAN card IJKLM1740K submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "IJKLM1740K"}]}
+{"text": "Tax filing PAN card LMNOP1777R submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "LMNOP1777R"}]}
+{"text": "Tax filing PAN card OPQRS1814Y submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "OPQRS1814Y"}]}
+{"text": "Tax filing PAN card RSTUV1851F submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "RSTUV1851F"}]}
+{"text": "Tax filing PAN card UVWXY1888M submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "UVWXY1888M"}]}
+{"text": "Tax filing PAN card XYZAB1925T submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "XYZAB1925T"}]}
+{"text": "Tax filing PAN card ABCDE1962A submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "ABCDE1962A"}]}
+{"text": "Tax filing PAN card DEFGH1999H submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "DEFGH1999H"}]}
+{"text": "Tax filing PAN card GHIJK2036O submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "GHIJK2036O"}]}
+{"text": "Tax filing PAN card JKLMN2073V submitted today.", "entities": [{"entity_type": "IN_PAN", "start": 20, "end": 30, "value": "JKLMN2073V"}]}
+{"text": "Wire settlement branch code HDFC0100000 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "HDFC0100000"}]}
+{"text": "Wire settlement branch code ICIC0100131 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "ICIC0100131"}]}
+{"text": "Wire settlement branch code SBIN0100262 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "SBIN0100262"}]}
+{"text": "Wire settlement branch code UTIB0100393 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "UTIB0100393"}]}
+{"text": "Wire settlement branch code KKBK0100524 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "KKBK0100524"}]}
+{"text": "Wire settlement branch code BARB0100655 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "BARB0100655"}]}
+{"text": "Wire settlement branch code HDFC0100786 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "HDFC0100786"}]}
+{"text": "Wire settlement branch code ICIC0100917 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "ICIC0100917"}]}
+{"text": "Wire settlement branch code SBIN0101048 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "SBIN0101048"}]}
+{"text": "Wire settlement branch code UTIB0101179 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "UTIB0101179"}]}
+{"text": "Wire settlement branch code KKBK0101310 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "KKBK0101310"}]}
+{"text": "Wire settlement branch code BARB0101441 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "BARB0101441"}]}
+{"text": "Wire settlement branch code HDFC0101572 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "HDFC0101572"}]}
+{"text": "Wire settlement branch code ICIC0101703 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "ICIC0101703"}]}
+{"text": "Wire settlement branch code SBIN0101834 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "SBIN0101834"}]}
+{"text": "Wire settlement branch code UTIB0101965 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "UTIB0101965"}]}
+{"text": "Wire settlement branch code KKBK0102096 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "KKBK0102096"}]}
+{"text": "Wire settlement branch code BARB0102227 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "BARB0102227"}]}
+{"text": "Wire settlement branch code HDFC0102358 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "HDFC0102358"}]}
+{"text": "Wire settlement branch code ICIC0102489 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "ICIC0102489"}]}
+{"text": "Wire settlement branch code SBIN0102620 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "SBIN0102620"}]}
+{"text": "Wire settlement branch code UTIB0102751 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "UTIB0102751"}]}
+{"text": "Wire settlement branch code KKBK0102882 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "KKBK0102882"}]}
+{"text": "Wire settlement branch code BARB0103013 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "BARB0103013"}]}
+{"text": "Wire settlement branch code HDFC0103144 confirmed.", "entities": [{"entity_type": "IN_IFSC", "start": 28, "end": 39, "value": "HDFC0103144"}]}
+{"text": "Collect payment via UPI ID cust100pay@ybl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust100pay@ybl"}]}
+{"text": "Collect payment via UPI ID cust101pay@okaxis immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 44, "value": "cust101pay@okaxis"}]}
+{"text": "Collect payment via UPI ID cust102pay@okicici immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 45, "value": "cust102pay@okicici"}]}
+{"text": "Collect payment via UPI ID cust103pay@oksbi immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust103pay@oksbi"}]}
+{"text": "Collect payment via UPI ID cust104pay@paytm immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust104pay@paytm"}]}
+{"text": "Collect payment via UPI ID cust105pay@axl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust105pay@axl"}]}
+{"text": "Collect payment via UPI ID cust106pay@ibl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust106pay@ibl"}]}
+{"text": "Collect payment via UPI ID cust107pay@ybl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust107pay@ybl"}]}
+{"text": "Collect payment via UPI ID cust108pay@okaxis immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 44, "value": "cust108pay@okaxis"}]}
+{"text": "Collect payment via UPI ID cust109pay@okicici immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 45, "value": "cust109pay@okicici"}]}
+{"text": "Collect payment via UPI ID cust110pay@oksbi immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust110pay@oksbi"}]}
+{"text": "Collect payment via UPI ID cust111pay@paytm immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust111pay@paytm"}]}
+{"text": "Collect payment via UPI ID cust112pay@axl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust112pay@axl"}]}
+{"text": "Collect payment via UPI ID cust113pay@ibl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust113pay@ibl"}]}
+{"text": "Collect payment via UPI ID cust114pay@ybl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust114pay@ybl"}]}
+{"text": "Collect payment via UPI ID cust115pay@okaxis immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 44, "value": "cust115pay@okaxis"}]}
+{"text": "Collect payment via UPI ID cust116pay@okicici immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 45, "value": "cust116pay@okicici"}]}
+{"text": "Collect payment via UPI ID cust117pay@oksbi immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust117pay@oksbi"}]}
+{"text": "Collect payment via UPI ID cust118pay@paytm immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust118pay@paytm"}]}
+{"text": "Collect payment via UPI ID cust119pay@axl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust119pay@axl"}]}
+{"text": "Collect payment via UPI ID cust120pay@ibl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust120pay@ibl"}]}
+{"text": "Collect payment via UPI ID cust121pay@ybl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust121pay@ybl"}]}
+{"text": "Collect payment via UPI ID cust122pay@okaxis immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 44, "value": "cust122pay@okaxis"}]}
+{"text": "Collect payment via UPI ID cust123pay@okicici immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 45, "value": "cust123pay@okicici"}]}
+{"text": "Collect payment via UPI ID cust124pay@oksbi immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust124pay@oksbi"}]}
+{"text": "Collect payment via UPI ID cust125pay@paytm immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 43, "value": "cust125pay@paytm"}]}
+{"text": "Collect payment via UPI ID cust126pay@axl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust126pay@axl"}]}
+{"text": "Collect payment via UPI ID cust127pay@ibl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust127pay@ibl"}]}
+{"text": "Collect payment via UPI ID cust128pay@ybl immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 41, "value": "cust128pay@ybl"}]}
+{"text": "Collect payment via UPI ID cust129pay@okaxis immediately.", "entities": [{"entity_type": "UPI_ID", "start": 27, "end": 44, "value": "cust129pay@okaxis"}]}
+{"text": "Reach on call at +91 61000 00000 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61000 00000"}]}
+{"text": "Reach on call at +91-7100654321 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7100654321"}]}
+{"text": "Reach on call at 8101308642 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8101308642"}]}
+{"text": "Reach on call at +1-415-555-1003 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1003"}]}
+{"text": "Reach on call at +91 61026 17284 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61026 17284"}]}
+{"text": "Reach on call at +91-7103271605 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7103271605"}]}
+{"text": "Reach on call at 8103925926 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8103925926"}]}
+{"text": "Reach on call at +1-415-555-1007 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1007"}]}
+{"text": "Reach on call at +91 61052 34568 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61052 34568"}]}
+{"text": "Reach on call at +91-7105888889 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7105888889"}]}
+{"text": "Reach on call at 8106543210 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8106543210"}]}
+{"text": "Reach on call at +1-415-555-1011 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1011"}]}
+{"text": "Reach on call at +91 61078 51852 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61078 51852"}]}
+{"text": "Reach on call at +91-7108506173 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7108506173"}]}
+{"text": "Reach on call at 8109160494 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8109160494"}]}
+{"text": "Reach on call at +1-415-555-1015 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1015"}]}
+{"text": "Reach on call at +91 61104 69136 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61104 69136"}]}
+{"text": "Reach on call at +91-7111123457 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7111123457"}]}
+{"text": "Reach on call at 8111777778 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8111777778"}]}
+{"text": "Reach on call at +1-415-555-1019 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1019"}]}
+{"text": "Reach on call at +91 61130 86420 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61130 86420"}]}
+{"text": "Reach on call at +91-7113740741 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7113740741"}]}
+{"text": "Reach on call at 8114395062 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8114395062"}]}
+{"text": "Reach on call at +1-415-555-1023 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1023"}]}
+{"text": "Reach on call at +91 61157 03704 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61157 03704"}]}
+{"text": "Reach on call at +91-7116358025 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7116358025"}]}
+{"text": "Reach on call at 8117012346 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8117012346"}]}
+{"text": "Reach on call at +1-415-555-1027 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1027"}]}
+{"text": "Reach on call at +91 61183 20988 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61183 20988"}]}
+{"text": "Reach on call at +91-7118975309 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7118975309"}]}
+{"text": "Reach on call at 8119629630 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8119629630"}]}
+{"text": "Reach on call at +1-415-555-1031 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1031"}]}
+{"text": "Reach on call at +91 61209 38272 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61209 38272"}]}
+{"text": "Reach on call at +91-7121592593 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7121592593"}]}
+{"text": "Reach on call at 8122246914 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8122246914"}]}
+{"text": "Reach on call at +1-415-555-1035 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1035"}]}
+{"text": "Reach on call at +91 61235 55556 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+91 61235 55556"}]}
+{"text": "Reach on call at +91-7124209877 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 31, "value": "+91-7124209877"}]}
+{"text": "Reach on call at 8124864198 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 27, "value": "8124864198"}]}
+{"text": "Reach on call at +1-415-555-1039 during business hours.", "entities": [{"entity_type": "PHONE_NUMBER", "start": 17, "end": 32, "value": "+1-415-555-1039"}]}
+{"text": "Encoded contact token: bWVtYmVyMC51c2VyQG9yYml0Lmlu stored safely.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 23, "end": 51, "value": "bWVtYmVyMC51c2VyQG9yYml0Lmlu"}]}
+{"text": "Query string email=member1.user%40vertexbank.co.in submitted.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 19, "end": 50, "value": "member1.user%40vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member2.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 51, "value": "member2.user@clinic.org"}]}
+{"text": "Send encrypted statement to member3.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member3.user@example.com"}]}
+{"text": "Send encrypted statement to member4.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 49, "value": "member4.user@orbit.in"}]}
+{"text": "Send encrypted statement to member5.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 57, "value": "member5.user@vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member6.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 51, "value": "member6.user@clinic.org"}]}
+{"text": "Encoded contact token: bWVtYmVyNy51c2VyQGV4YW1wbGUuY29t stored safely.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 23, "end": 55, "value": "bWVtYmVyNy51c2VyQGV4YW1wbGUuY29t"}]}
+{"text": "Query string email=member8.user%40orbit.in submitted.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 19, "end": 42, "value": "member8.user%40orbit.in"}]}
+{"text": "Send encrypted statement to member9.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 57, "value": "member9.user@vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member10.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member10.user@clinic.org"}]}
+{"text": "Send encrypted statement to member11.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 53, "value": "member11.user@example.com"}]}
+{"text": "Send encrypted statement to member12.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 50, "value": "member12.user@orbit.in"}]}
+{"text": "Send encrypted statement to member13.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 58, "value": "member13.user@vertexbank.co.in"}]}
+{"text": "Encoded contact token: bWVtYmVyMTQudXNlckBjbGluaWMub3Jn stored safely.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 23, "end": 55, "value": "bWVtYmVyMTQudXNlckBjbGluaWMub3Jn"}]}
+{"text": "Query string email=member15.user%40example.com submitted.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 19, "end": 46, "value": "member15.user%40example.com"}]}
+{"text": "Send encrypted statement to member16.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 50, "value": "member16.user@orbit.in"}]}
+{"text": "Send encrypted statement to member17.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 58, "value": "member17.user@vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member18.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member18.user@clinic.org"}]}
+{"text": "Send encrypted statement to member19.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 53, "value": "member19.user@example.com"}]}
+{"text": "Send encrypted statement to member20.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 50, "value": "member20.user@orbit.in"}]}
+{"text": "Encoded contact token: bWVtYmVyMjEudXNlckB2ZXJ0ZXhiYW5rLmNvLmlu stored safely.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 23, "end": 63, "value": "bWVtYmVyMjEudXNlckB2ZXJ0ZXhiYW5rLmNvLmlu"}]}
+{"text": "Query string email=member22.user%40clinic.org submitted.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 19, "end": 45, "value": "member22.user%40clinic.org"}]}
+{"text": "Send encrypted statement to member23.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 53, "value": "member23.user@example.com"}]}
+{"text": "Send encrypted statement to member24.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 50, "value": "member24.user@orbit.in"}]}
+{"text": "Send encrypted statement to member25.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 58, "value": "member25.user@vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member26.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member26.user@clinic.org"}]}
+{"text": "Send encrypted statement to member27.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 53, "value": "member27.user@example.com"}]}
+{"text": "Encoded contact token: bWVtYmVyMjgudXNlckBvcmJpdC5pbg== stored safely.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 23, "end": 55, "value": "bWVtYmVyMjgudXNlckBvcmJpdC5pbg=="}]}
+{"text": "Query string email=member29.user%40vertexbank.co.in submitted.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 19, "end": 51, "value": "member29.user%40vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member30.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member30.user@clinic.org"}]}
+{"text": "Send encrypted statement to member31.user@example.com right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 53, "value": "member31.user@example.com"}]}
+{"text": "Send encrypted statement to member32.user@orbit.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 50, "value": "member32.user@orbit.in"}]}
+{"text": "Send encrypted statement to member33.user@vertexbank.co.in right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 58, "value": "member33.user@vertexbank.co.in"}]}
+{"text": "Send encrypted statement to member34.user@clinic.org right away.", "entities": [{"entity_type": "EMAIL_ADDRESS", "start": 28, "end": 52, "value": "member34.user@clinic.org"}]}
+{"text": "Charged card ending 4111-1000-0000-0006 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-0000-0006"}]}
+{"text": "Charged card ending 4111100001234562 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100001234562"}]}
+{"text": "Charged card ending 4111-1000-0246-9126 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-0246-9126"}]}
+{"text": "Charged card ending 4111100003703689 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100003703689"}]}
+{"text": "Charged card ending 4111-1000-0493-8243 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-0493-8243"}]}
+{"text": "Charged card ending 4111100006172809 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100006172809"}]}
+{"text": "Charged card ending 4111-1000-0740-7360 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-0740-7360"}]}
+{"text": "Charged card ending 4111100008641926 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100008641926"}]}
+{"text": "Charged card ending 4111-1000-0987-6489 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-0987-6489"}]}
+{"text": "Charged card ending 4111100011111040 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100011111040"}]}
+{"text": "Charged card ending 4111-1000-1234-5605 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-1234-5605"}]}
+{"text": "Charged card ending 4111100013580168 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100013580168"}]}
+{"text": "Charged card ending 4111-1000-1481-4723 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-1481-4723"}]}
+{"text": "Charged card ending 4111100016049286 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100016049286"}]}
+{"text": "Charged card ending 4111-1000-1728-3843 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-1728-3843"}]}
+{"text": "Charged card ending 4111100018518403 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100018518403"}]}
+{"text": "Charged card ending 4111-1000-1975-2969 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-1975-2969"}]}
+{"text": "Charged card ending 4111100020987521 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100020987521"}]}
+{"text": "Charged card ending 4111-1000-2222-2083 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-2222-2083"}]}
+{"text": "Charged card ending 4111100023456649 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100023456649"}]}
+{"text": "Charged card ending 4111-1000-2469-1202 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-2469-1202"}]}
+{"text": "Charged card ending 4111100025925765 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100025925765"}]}
+{"text": "Charged card ending 4111-1000-2716-0320 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-2716-0320"}]}
+{"text": "Charged card ending 4111100028394886 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 36, "value": "4111100028394886"}]}
+{"text": "Charged card ending 4111-1000-2962-9447 on billing cycle.", "entities": [{"entity_type": "CREDIT_CARD", "start": 20, "end": 39, "value": "4111-1000-2962-9447"}]}
+{"text": "SEPA settlement account DE23370400441000000000 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE23370400441000000000"}]}
+{"text": "SEPA settlement account DE31370400441000001117 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE31370400441000001117"}]}
+{"text": "SEPA settlement account DE39370400441000002234 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE39370400441000002234"}]}
+{"text": "SEPA settlement account DE47370400441000003351 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE47370400441000003351"}]}
+{"text": "SEPA settlement account DE55370400441000004468 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE55370400441000004468"}]}
+{"text": "SEPA settlement account DE63370400441000005585 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE63370400441000005585"}]}
+{"text": "SEPA settlement account DE71370400441000006702 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE71370400441000006702"}]}
+{"text": "SEPA settlement account DE79370400441000007819 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE79370400441000007819"}]}
+{"text": "SEPA settlement account DE87370400441000008936 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE87370400441000008936"}]}
+{"text": "SEPA settlement account DE95370400441000010053 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE95370400441000010053"}]}
+{"text": "SEPA settlement account DE06370400441000011170 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE06370400441000011170"}]}
+{"text": "SEPA settlement account DE14370400441000012287 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE14370400441000012287"}]}
+{"text": "SEPA settlement account DE22370400441000013404 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE22370400441000013404"}]}
+{"text": "SEPA settlement account DE30370400441000014521 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE30370400441000014521"}]}
+{"text": "SEPA settlement account DE38370400441000015638 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE38370400441000015638"}]}
+{"text": "SEPA settlement account DE46370400441000016755 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE46370400441000016755"}]}
+{"text": "SEPA settlement account DE54370400441000017872 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE54370400441000017872"}]}
+{"text": "SEPA settlement account DE62370400441000018989 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE62370400441000018989"}]}
+{"text": "SEPA settlement account DE70370400441000020106 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE70370400441000020106"}]}
+{"text": "SEPA settlement account DE78370400441000021223 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE78370400441000021223"}]}
+{"text": "SEPA settlement account DE86370400441000022340 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE86370400441000022340"}]}
+{"text": "SEPA settlement account DE94370400441000023457 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE94370400441000023457"}]}
+{"text": "SEPA settlement account DE05370400441000024574 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE05370400441000024574"}]}
+{"text": "SEPA settlement account DE13370400441000025691 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE13370400441000025691"}]}
+{"text": "SEPA settlement account DE21370400441000026808 active.", "entities": [{"entity_type": "IBAN_CODE", "start": 24, "end": 46, "value": "DE21370400441000026808"}]}
+{"text": "Clinical chart identifier MRN-2026-10000 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10000"}]}
+{"text": "Clinical chart identifier PAT-ID-20023 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20023"}]}
+{"text": "Clinical chart identifier MRN-2026-10038 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10038"}]}
+{"text": "Clinical chart identifier PAT-ID-20069 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20069"}]}
+{"text": "Clinical chart identifier MRN-2026-10076 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10076"}]}
+{"text": "Clinical chart identifier PAT-ID-20115 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20115"}]}
+{"text": "Clinical chart identifier MRN-2026-10114 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10114"}]}
+{"text": "Clinical chart identifier PAT-ID-20161 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20161"}]}
+{"text": "Clinical chart identifier MRN-2026-10152 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10152"}]}
+{"text": "Clinical chart identifier PAT-ID-20207 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20207"}]}
+{"text": "Clinical chart identifier MRN-2026-10190 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10190"}]}
+{"text": "Clinical chart identifier PAT-ID-20253 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20253"}]}
+{"text": "Clinical chart identifier MRN-2026-10228 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10228"}]}
+{"text": "Clinical chart identifier PAT-ID-20299 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20299"}]}
+{"text": "Clinical chart identifier MRN-2026-10266 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10266"}]}
+{"text": "Clinical chart identifier PAT-ID-20345 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20345"}]}
+{"text": "Clinical chart identifier MRN-2026-10304 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10304"}]}
+{"text": "Clinical chart identifier PAT-ID-20391 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20391"}]}
+{"text": "Clinical chart identifier MRN-2026-10342 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10342"}]}
+{"text": "Clinical chart identifier PAT-ID-20437 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20437"}]}
+{"text": "Clinical chart identifier MRN-2026-10380 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10380"}]}
+{"text": "Clinical chart identifier PAT-ID-20483 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20483"}]}
+{"text": "Clinical chart identifier MRN-2026-10418 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10418"}]}
+{"text": "Clinical chart identifier PAT-ID-20529 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20529"}]}
+{"text": "Clinical chart identifier MRN-2026-10456 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10456"}]}
+{"text": "Clinical chart identifier PAT-ID-20575 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20575"}]}
+{"text": "Clinical chart identifier MRN-2026-10494 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10494"}]}
+{"text": "Clinical chart identifier PAT-ID-20621 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20621"}]}
+{"text": "Clinical chart identifier MRN-2026-10532 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 40, "value": "MRN-2026-10532"}]}
+{"text": "Clinical chart identifier PAT-ID-20667 attached.", "entities": [{"entity_type": "MEDICAL_RECORD_NUMBER", "start": 26, "end": 38, "value": "PAT-ID-20667"}]}
+{"text": "Rotate compromised credential ae_live_9JyG7sJJpVTTFBFmlzUpJii4 immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_9JyG7sJJpVTTFBFmlzUpJii4"}]}
+{"text": "Rotate compromised credential sk-live-oOAqMZbINNPY3mpnzepfQZI0 immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-oOAqMZbINNPY3mpnzepfQZI0"}]}
+{"text": "Rotate compromised credential ae_live_ozuRnSpQpDq1oG7yn8GkKGBO immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_ozuRnSpQpDq1oG7yn8GkKGBO"}]}
+{"text": "Rotate compromised credential sk-live-XHqgtA3vYr208oZqEK3F3w20 immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-XHqgtA3vYr208oZqEK3F3w20"}]}
+{"text": "Rotate compromised credential ae_live_gsqyfqppLAUfUY31nJF72DlQ immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_gsqyfqppLAUfUY31nJF72DlQ"}]}
+{"text": "Rotate compromised credential sk-live-lj3Pko5rVzyxFJy81TqEuZSy immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-lj3Pko5rVzyxFJy81TqEuZSy"}]}
+{"text": "Rotate compromised credential ae_live_IIn1YHeCdnsL2U3jjJvCppLJ immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_IIn1YHeCdnsL2U3jjJvCppLJ"}]}
+{"text": "Rotate compromised credential sk-live-siDtpZImKN8jRh6VqkuWBnRv immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-siDtpZImKN8jRh6VqkuWBnRv"}]}
+{"text": "Rotate compromised credential ae_live_5X5ayuyJpYclsDu0C6VLCoHP immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_5X5ayuyJpYclsDu0C6VLCoHP"}]}
+{"text": "Rotate compromised credential sk-live-rSixh6QeZvfsu7Zt6KsYoDeP immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-rSixh6QeZvfsu7Zt6KsYoDeP"}]}
+{"text": "Rotate compromised credential ae_live_BnF2mNlIB3agXPWU5LG16h4V immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_BnF2mNlIB3agXPWU5LG16h4V"}]}
+{"text": "Rotate compromised credential sk-live-CwrWR2QUVsQUETY6w3D0DEJ5 immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-CwrWR2QUVsQUETY6w3D0DEJ5"}]}
+{"text": "Rotate compromised credential ae_live_UpGEpcuG1aEwYkpaiVs857m4 immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_UpGEpcuG1aEwYkpaiVs857m4"}]}
+{"text": "Rotate compromised credential sk-live-9vdTrfGGHyWs7TEXXKs1pITD immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-9vdTrfGGHyWs7TEXXKs1pITD"}]}
+{"text": "Rotate compromised credential ae_live_bpUelGePZxCidEA0A9iMOHUP immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_bpUelGePZxCidEA0A9iMOHUP"}]}
+{"text": "Rotate compromised credential sk-live-UcBmdih0bxRp3iX8wsQ8PbsN immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-UcBmdih0bxRp3iX8wsQ8PbsN"}]}
+{"text": "Rotate compromised credential ae_live_Q5Cyeb48VuaWGaCYF6GOCCKp immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_Q5Cyeb48VuaWGaCYF6GOCCKp"}]}
+{"text": "Rotate compromised credential sk-live-4pyYUjvQFLFbmAk6jvOI6uUm immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-4pyYUjvQFLFbmAk6jvOI6uUm"}]}
+{"text": "Rotate compromised credential ae_live_lHHONBA7fCP2t5NueC9kMqZo immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_lHHONBA7fCP2t5NueC9kMqZo"}]}
+{"text": "Rotate compromised credential sk-live-CoXsduLpzvmzhC37h4nbzTER immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-CoXsduLpzvmzhC37h4nbzTER"}]}
+{"text": "Rotate compromised credential ae_live_7rm0rz5EMpt0X1nNNJpCfJ0Y immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_7rm0rz5EMpt0X1nNNJpCfJ0Y"}]}
+{"text": "Rotate compromised credential sk-live-IZH0kmVZChwn4sAvYt7dz3Jh immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-IZH0kmVZChwn4sAvYt7dz3Jh"}]}
+{"text": "Rotate compromised credential ae_live_oo1S7T3W6dwikV2jmVeZhMwq immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_oo1S7T3W6dwikV2jmVeZhMwq"}]}
+{"text": "Rotate compromised credential sk-live-L3S5OSWrMFF2PVSOFLKYEytm immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "sk-live-L3S5OSWrMFF2PVSOFLKYEytm"}]}
+{"text": "Rotate compromised credential ae_live_SgO0r4fjPY02ysybjKErLs7Y immediately.", "entities": [{"entity_type": "API_KEY", "start": 30, "end": 62, "value": "ae_live_SgO0r4fjPY02ysybjKErLs7Y"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MCIsInRpZCI6InQwIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MCIsInRpZCI6InQwIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsInRpZCI6InQxIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsInRpZCI6InQxIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMV92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MiIsInRpZCI6InQyIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMl92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MiIsInRpZCI6InQyIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMl92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MyIsInRpZCI6InQzIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM192ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MyIsInRpZCI6InQzIn0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM192ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NCIsInRpZCI6InQ0In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NCIsInRpZCI6InQ0In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NSIsInRpZCI6InQ1In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NSIsInRpZCI6InQ1In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNV92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NiIsInRpZCI6InQ2In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNl92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NiIsInRpZCI6InQ2In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNl92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NyIsInRpZCI6InQ3In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwN192ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NyIsInRpZCI6InQ3In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwN192ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1OCIsInRpZCI6InQ4In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1OCIsInRpZCI6InQ4In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1OSIsInRpZCI6InQ5In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 132, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1OSIsInRpZCI6InQ5In0.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOV92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAiLCJ0aWQiOiJ0MTAifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAiLCJ0aWQiOiJ0MTAifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTEiLCJ0aWQiOiJ0MTEifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTEiLCJ0aWQiOiJ0MTEifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMV92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTIiLCJ0aWQiOiJ0MTIifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMl92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTIiLCJ0aWQiOiJ0MTIifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMl92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTMiLCJ0aWQiOiJ0MTMifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxM192ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTMiLCJ0aWQiOiJ0MTMifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxM192ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTQiLCJ0aWQiOiJ0MTQifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTQiLCJ0aWQiOiJ0MTQifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTUiLCJ0aWQiOiJ0MTUifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTUiLCJ0aWQiOiJ0MTUifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNV92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTYiLCJ0aWQiOiJ0MTYifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNl92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTYiLCJ0aWQiOiJ0MTYifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxNl92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTciLCJ0aWQiOiJ0MTcifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxN192ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTciLCJ0aWQiOiJ0MTcifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxN192ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTgiLCJ0aWQiOiJ0MTgifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxOF92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTgiLCJ0aWQiOiJ0MTgifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxOF92ZXJpZmllZA"}]}
+{"text": "Bearer token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTkiLCJ0aWQiOiJ0MTkifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxOV92ZXJpZmllZA expired.", "entities": [{"entity_type": "JWT_TOKEN", "start": 13, "end": 135, "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTkiLCJ0aWQiOiJ0MTkifQ.c2lnXzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxOV92ZXJpZmllZA"}]}
+{"text": "Primary physician assigned: Rahul Kulkarni on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 42, "value": "Rahul Kulkarni"}]}
+{"text": "Primary physician assigned: Priya Sharma on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 40, "value": "Priya Sharma"}]}
+{"text": "Primary physician assigned: Arjun Nair on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Arjun Nair"}]}
+{"text": "Primary physician assigned: Kavita Rao on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Kavita Rao"}]}
+{"text": "Primary physician assigned: Alice Smith on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Alice Smith"}]}
+{"text": "Primary physician assigned: Vikram Patel on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 40, "value": "Vikram Patel"}]}
+{"text": "Primary physician assigned: Ananya Iyer on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Ananya Iyer"}]}
+{"text": "Primary physician assigned: David Johnson on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 41, "value": "David Johnson"}]}
+{"text": "Primary physician assigned: Neha Deshmukh on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 41, "value": "Neha Deshmukh"}]}
+{"text": "Primary physician assigned: Rohan Mehta on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Rohan Mehta"}]}
+{"text": "Primary physician assigned: Rahul Kulkarni on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 42, "value": "Rahul Kulkarni"}]}
+{"text": "Primary physician assigned: Priya Sharma on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 40, "value": "Priya Sharma"}]}
+{"text": "Primary physician assigned: Arjun Nair on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Arjun Nair"}]}
+{"text": "Primary physician assigned: Kavita Rao on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Kavita Rao"}]}
+{"text": "Primary physician assigned: Alice Smith on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Alice Smith"}]}
+{"text": "Primary physician assigned: Vikram Patel on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 40, "value": "Vikram Patel"}]}
+{"text": "Primary physician assigned: Ananya Iyer on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Ananya Iyer"}]}
+{"text": "Primary physician assigned: David Johnson on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 41, "value": "David Johnson"}]}
+{"text": "Primary physician assigned: Neha Deshmukh on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 41, "value": "Neha Deshmukh"}]}
+{"text": "Primary physician assigned: Rohan Mehta on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Rohan Mehta"}]}
+{"text": "Primary physician assigned: Rahul Kulkarni on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 42, "value": "Rahul Kulkarni"}]}
+{"text": "Primary physician assigned: Priya Sharma on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 40, "value": "Priya Sharma"}]}
+{"text": "Primary physician assigned: Arjun Nair on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Arjun Nair"}]}
+{"text": "Primary physician assigned: Kavita Rao on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 38, "value": "Kavita Rao"}]}
+{"text": "Primary physician assigned: Alice Smith on duty.", "entities": [{"entity_type": "PERSON", "start": 28, "end": 39, "value": "Alice Smith"}]}
+{"text": "Oncology Protocol XYZ-402 requires baseline lab review. (ref #100).", "entities": []}
+{"text": "Invoice INV-2026-0091 totals Rs 45,000 for Q3 analytics. (ref #101).", "entities": []}
+{"text": "Invalid UID 2345 6789 0123 fails Verhoeff validation cleanly. (ref #102).", "entities": []}
+{"text": "System code ORBIT_BRCA1_SECRET identifies pathway cluster B. (ref #103).", "entities": []}
+{"text": "Scheduled board meeting on Thursday at 10:30 AM. (ref #104).", "entities": []}
+{"text": "Transaction fee is 1.5 percent with quarterly settlement. (ref #105).", "entities": []}
+{"text": "Release v2.4.18 deployed to cluster ap-south-1 cleanly. (ref #106).", "entities": []}
+{"text": "Verify checksum mismatch on number 987654321098 rejected. (ref #107).", "entities": []}
+{"text": "Short handle @requires decorator enforces RBAC policies. (ref #108).", "entities": []}
+{"text": "Architecture review covers Layer 0 through Layer 6 defenses. (ref #109).", "entities": []}
+{"text": "Oncology Protocol XYZ-402 requires baseline lab review. (ref #110).", "entities": []}
+{"text": "Invoice INV-2026-0091 totals Rs 45,000 for Q3 analytics. (ref #111).", "entities": []}
+{"text": "Invalid UID 2345 6789 0123 fails Verhoeff validation cleanly. (ref #112).", "entities": []}
+{"text": "System code ORBIT_BRCA1_SECRET identifies pathway cluster B. (ref #113).", "entities": []}
+{"text": "Scheduled board meeting on Thursday at 10:30 AM. (ref #114).", "entities": []}
+{"text": "Transaction fee is 1.5 percent with quarterly settlement. (ref #115).", "entities": []}
+{"text": "Release v2.4.18 deployed to cluster ap-south-1 cleanly. (ref #116).", "entities": []}
+{"text": "Verify checksum mismatch on number 987654321098 rejected. (ref #117).", "entities": []}
+{"text": "Short handle @requires decorator enforces RBAC policies. (ref #118).", "entities": []}
+{"text": "Architecture review covers Layer 0 through Layer 6 defenses. (ref #119).", "entities": []}
+{"text": "Oncology Protocol XYZ-402 requires baseline lab review. (ref #120).", "entities": []}
+{"text": "Invoice INV-2026-0091 totals Rs 45,000 for Q3 analytics. (ref #121).", "entities": []}
+{"text": "Invalid UID 2345 6789 0123 fails Verhoeff validation cleanly. (ref #122).", "entities": []}
+{"text": "System code ORBIT_BRCA1_SECRET identifies pathway cluster B. (ref #123).", "entities": []}
+{"text": "Scheduled board meeting on Thursday at 10:30 AM. (ref #124).", "entities": []}
+{"text": "Transaction fee is 1.5 percent with quarterly settlement. (ref #125).", "entities": []}
+{"text": "Release v2.4.18 deployed to cluster ap-south-1 cleanly. (ref #126).", "entities": []}
+{"text": "Verify checksum mismatch on number 987654321098 rejected. (ref #127).", "entities": []}
+{"text": "Short handle @requires decorator enforces RBAC policies. (ref #128).", "entities": []}
+{"text": "Architecture review covers Layer 0 through Layer 6 defenses. (ref #129).", "entities": []}
+{"text": "Oncology Protocol XYZ-402 requires baseline lab review. (ref #130).", "entities": []}
+{"text": "Invoice INV-2026-0091 totals Rs 45,000 for Q3 analytics. (ref #131).", "entities": []}
+{"text": "Invalid UID 2345 6789 0123 fails Verhoeff validation cleanly. (ref #132).", "entities": []}
+{"text": "System code ORBIT_BRCA1_SECRET identifies pathway cluster B. (ref #133).", "entities": []}
+{"text": "Scheduled board meeting on Thursday at 10:30 AM. (ref #134).", "entities": []}
+{"text": "Transaction fee is 1.5 percent with quarterly settlement. (ref #135).", "entities": []}
+{"text": "Release v2.4.18 deployed to cluster ap-south-1 cleanly. (ref #136).", "entities": []}
+{"text": "Verify checksum mismatch on number 987654321098 rejected. (ref #137).", "entities": []}
+{"text": "Short handle @requires decorator enforces RBAC policies. (ref #138).", "entities": []}
+{"text": "Architecture review covers Layer 0 through Layer 6 defenses. (ref #139).", "entities": []}

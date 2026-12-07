@@ -7,15 +7,15 @@ from aegis.pipeline.contracts import PipelineContext, PipelineStage, StageVerdic
 from aegis.pipeline.stages import (
     AuthenticateStage,
     AuthorizeStage,
+    DetokenizeStage,
     LLMRouteAndCallStage,
     MeterAuditEmitStage,
+    PiiTokenizeStage,
     RequestIdentityStage,
     RetrieveAndSpotlightStage,
     TenantContextStage,
-    create_detokenize_stub,
     create_input_guard_stub,
     create_output_guard_stub,
-    create_pii_tokenize_stub,
     create_rate_budget_stub,
 )
 
@@ -29,7 +29,7 @@ def default_pre_stream_stages() -> tuple[PipelineStage, ...]:
         AuthorizeStage(),
         create_rate_budget_stub(),
         create_input_guard_stub(),
-        create_pii_tokenize_stub(),
+        PiiTokenizeStage(),
         RetrieveAndSpotlightStage(),
     )
 
@@ -38,7 +38,7 @@ def default_post_stream_stages() -> tuple[PipelineStage, ...]:
     """Return ordered stages 10..12 executed after LLM generation completes."""
     return (
         create_output_guard_stub(),
-        create_detokenize_stub(),
+        DetokenizeStage(),
         MeterAuditEmitStage(),
     )
 

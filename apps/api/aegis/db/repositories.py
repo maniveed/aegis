@@ -1,8 +1,10 @@
 """Tenant-scoped repositories that derive tenant_id strictly from TenantContext."""
 
 import hashlib
+import hmac
+import json
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import UUID, uuid4
 
@@ -20,12 +22,14 @@ from aegis.core.crypto import (
 from aegis.core.tenancy import require_tenant_id
 from aegis.db.models import (
     ApiKey,
+    AuditLog,
     Canary,
     Chunk,
     Conversation,
     Document,
     IngestJob,
     Message,
+    PiiVault,
     TenantKey,
 )
 from aegis.llm.embeddings import deterministic_embed
@@ -183,6 +187,7 @@ class TenantKeyRepository:
         await session.execute(
             update(Document).where(Document.tenant_id == tenant_id).values(source_enc=None)
         )
+        await session.execute(delete(PiiVault).where(PiiVault.tenant_id == tenant_id))
         if not rows:
             await session.flush()
             return 0
@@ -197,6 +202,32 @@ class TenantKeyRepository:
         )
         await session.flush()
         return len(rows)
+
+    @staticmethod
+    async def get_hmac_key(
+        session: AsyncSession,
+        key_provider: KeyProvider,
+    ) -> bytes:
+        """Return a stable per-tenant HMAC key derived from earliest non-shredded DEK."""
+        tenant_id = require_tenant_id()
+        stmt = (
+            select(TenantKey)
+            .where(TenantKey.tenant_id == tenant_id, TenantKey.status != "shredded")
+            .order_by(TenantKey.key_version.asc())
+            .limit(1)
+        )
+        earliest = (await session.execute(stmt)).scalar_one_or_none()
+        if earliest is None:
+            _, dek = await TenantKeyRepository.get_or_create_active_dek(session, key_provider)
+            return hashlib.sha256(b"aegis:vault-hmac:" + dek).digest()
+        if not earliest.wrapped_dek:
+            raise DecryptionError("Tenant DEK missing or shredded.")
+        raw_dek = await key_provider.unwrap_dek(
+            tenant_id=tenant_id,
+            wrapped_dek=earliest.wrapped_dek,
+            kms_key_ref=earliest.kms_key_ref,
+        )
+        return hashlib.sha256(b"aegis:vault-hmac:" + raw_dek).digest()
 
 
 class DocumentRepository:
@@ -819,6 +850,75 @@ class MessageRepository:
         return decrypted
 
     @staticmethod
+    async def list_messages_for_caller(
+        session: AsyncSession,
+        key_provider: KeyProvider,
+        *,
+        conversation_id: UUID,
+        reveal_pii: bool,
+        limit: int = 50,
+    ) -> tuple[list[tuple[Message, str]], int]:
+        """Decrypt ordered messages, serving masked copies unless caller may reveal PII."""
+        tenant_id = require_tenant_id()
+        stmt = (
+            select(Message)
+            .where(
+                Message.tenant_id == tenant_id,
+                Message.conversation_id == conversation_id,
+            )
+            .order_by(Message.seq.asc())
+            .limit(limit)
+        )
+        rows = list((await session.execute(stmt)).scalars().all())
+        dek_cache: dict[int, bytes] = {}
+        results: list[tuple[Message, str]] = []
+        revealed_turns = 0
+
+        for msg in rows:
+            dek = dek_cache.get(msg.key_version)
+            if dek is None:
+                dek = await TenantKeyRepository.get_dek_for_version(
+                    session,
+                    key_provider,
+                    msg.key_version,
+                )
+                dek_cache[msg.key_version] = dek
+
+            if not reveal_pii and msg.masked_content_enc is not None:
+                text_out = decrypt_column(
+                    raw_dek=dek,
+                    ciphertext=msg.masked_content_enc,
+                    tenant_id=tenant_id,
+                    table="messages",
+                    column="masked_content_enc",
+                    row_id=msg.id,
+                ).decode("utf-8")
+                results.append((msg, text_out))
+                continue
+
+            raw_text = decrypt_column(
+                raw_dek=dek,
+                ciphertext=msg.content_enc,
+                tenant_id=tenant_id,
+                table="messages",
+                column="content_enc",
+                row_id=msg.id,
+            ).decode("utf-8")
+            if reveal_pii and msg.masked_content_enc is not None:
+                masked_text = decrypt_column(
+                    raw_dek=dek,
+                    ciphertext=msg.masked_content_enc,
+                    tenant_id=tenant_id,
+                    table="messages",
+                    column="masked_content_enc",
+                    row_id=msg.id,
+                ).decode("utf-8")
+                if masked_text != raw_text:
+                    revealed_turns += 1
+            results.append((msg, raw_text))
+        return results, revealed_turns
+
+    @staticmethod
     async def append_turn(
         session: AsyncSession,
         key_provider: KeyProvider,
@@ -826,6 +926,7 @@ class MessageRepository:
         conversation_id: UUID,
         role: str,
         content: str,
+        masked_content: str | None = None,
         citations: Sequence[dict[str, object]] = (),
         provider: str | None = None,
         model: str | None = None,
@@ -866,6 +967,16 @@ class MessageRepository:
             column="content_enc",
             row_id=msg_id,
         )
+        masked_content_enc: bytes | None = None
+        if masked_content is not None:
+            masked_content_enc = encrypt_column(
+                raw_dek=raw_dek,
+                plaintext=masked_content.encode("utf-8"),
+                tenant_id=tenant_id,
+                table="messages",
+                column="masked_content_enc",
+                row_id=msg_id,
+            )
         record = Message(
             id=msg_id,
             tenant_id=tenant_id,
@@ -874,6 +985,7 @@ class MessageRepository:
             role=role,
             key_version=key_version,
             content_enc=content_enc,
+            masked_content_enc=masked_content_enc,
             citations=list(citations),
             provider=provider,
             model=model,
@@ -943,3 +1055,233 @@ class ApiKeyRepository:
             record.revoked_at = datetime.now(UTC)
             await session.flush()
         return True
+
+
+class PiiVaultRepository:
+    """Repository managing encrypted per-scope PII token mappings and TTL purges."""
+
+    @staticmethod
+    def _compute_value_hash(*, hmac_key: bytes, kind: str, raw_value: str) -> str:
+        canonical = f"{kind}:{raw_value.strip()}".encode()
+        return hmac.new(hmac_key, canonical, hashlib.sha256).hexdigest()
+
+    @staticmethod
+    async def load_scope_vault(
+        session: AsyncSession,
+        key_provider: KeyProvider,
+        *,
+        scope_type: str,
+        scope_id: UUID,
+    ) -> tuple[dict[tuple[str, str], str], dict[str, str], dict[str, int]]:
+        """Load non-expired vault mappings: (kind, value_hash)->token, token->value, kind counts."""
+        tenant_id = require_tenant_id()
+        now = datetime.now(UTC)
+        stmt = select(PiiVault).where(
+            PiiVault.tenant_id == tenant_id,
+            PiiVault.scope_type == scope_type,
+            PiiVault.scope_id == scope_id,
+            PiiVault.expires_at > now,
+        )
+        rows = list((await session.execute(stmt)).scalars().all())
+        dek_cache: dict[int, bytes] = {}
+        hash_to_token: dict[tuple[str, str], str] = {}
+        token_to_value: dict[str, str] = {}
+        kind_counts: dict[str, int] = {}
+
+        for row in rows:
+            dek = dek_cache.get(row.key_version)
+            if dek is None:
+                dek = await TenantKeyRepository.get_dek_for_version(
+                    session,
+                    key_provider,
+                    row.key_version,
+                )
+                dek_cache[row.key_version] = dek
+            value = decrypt_column(
+                raw_dek=dek,
+                ciphertext=row.value_enc,
+                tenant_id=tenant_id,
+                table="pii_vault",
+                column="value_enc",
+                row_id=row.id,
+            ).decode("utf-8")
+            hash_to_token[(row.kind, row.value_hash)] = row.token
+            token_to_value[row.token] = value
+            kind_counts[row.kind] = kind_counts.get(row.kind, 0) + 1
+        return hash_to_token, token_to_value, kind_counts
+
+    @staticmethod
+    async def upsert_tokens(
+        session: AsyncSession,
+        key_provider: KeyProvider,
+        *,
+        scope_type: str,
+        scope_id: UUID,
+        entries: Sequence[tuple[str, str, str]],
+        ttl_seconds: int,
+        conversation_id: UUID | None = None,
+        document_id: UUID | None = None,
+    ) -> list[tuple[str, str, str]]:
+        """Persist new vault rows idempotently under active DEK + HMAC hash, returning items."""
+        if not entries:
+            return []
+        tenant_id = require_tenant_id()
+        await session.execute(
+            select(func.pg_advisory_xact_lock(func.hashtext(f"pii:{tenant_id}:{scope_id}")))
+        )
+        hmac_key = await TenantKeyRepository.get_hmac_key(session, key_provider)
+        key_version, raw_dek = await TenantKeyRepository.get_or_create_active_dek(
+            session,
+            key_provider,
+        )
+        expires_at = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
+
+        existing_stmt = select(PiiVault).where(
+            PiiVault.tenant_id == tenant_id,
+            PiiVault.scope_type == scope_type,
+            PiiVault.scope_id == scope_id,
+        )
+        existing_rows = list((await session.execute(existing_stmt)).scalars().all())
+        existing_by_key = {(r.kind, r.value_hash): r for r in existing_rows}
+
+        stored: list[tuple[str, str, str]] = []
+        for kind, token, raw_value in entries:
+            vhash = PiiVaultRepository._compute_value_hash(
+                hmac_key=hmac_key,
+                kind=kind,
+                raw_value=raw_value,
+            )
+            current = existing_by_key.get((kind, vhash))
+            if current is not None:
+                current.expires_at = expires_at
+                stored.append((kind, current.token, raw_value))
+                continue
+
+            row_id = uuid4()
+            value_enc = encrypt_column(
+                raw_dek=raw_dek,
+                plaintext=raw_value.encode("utf-8"),
+                tenant_id=tenant_id,
+                table="pii_vault",
+                column="value_enc",
+                row_id=row_id,
+            )
+            vault_row = PiiVault(
+                id=row_id,
+                tenant_id=tenant_id,
+                scope_type=scope_type,
+                scope_id=scope_id,
+                conversation_id=conversation_id,
+                document_id=document_id,
+                kind=kind,
+                token=token,
+                value_hash=vhash,
+                key_version=key_version,
+                value_enc=value_enc,
+                expires_at=expires_at,
+            )
+            session.add(vault_row)
+            existing_by_key[(kind, vhash)] = vault_row
+            stored.append((kind, token, raw_value))
+
+        await session.flush()
+        return stored
+
+    @staticmethod
+    async def purge_expired(
+        session: AsyncSession,
+        *,
+        before: datetime | None = None,
+    ) -> int:
+        """Delete expired pii_vault entries for the current TenantContext."""
+        tenant_id = require_tenant_id()
+        cutoff = before or datetime.now(UTC)
+        stmt = select(PiiVault.id).where(
+            PiiVault.tenant_id == tenant_id,
+            PiiVault.expires_at <= cutoff,
+        )
+        expired_ids = list((await session.execute(stmt)).scalars().all())
+        if not expired_ids:
+            return 0
+        await session.execute(
+            delete(PiiVault).where(
+                PiiVault.tenant_id == tenant_id,
+                PiiVault.id.in_(expired_ids),
+            )
+        )
+        await session.flush()
+        return len(expired_ids)
+
+
+class AuditLogRepository:
+    """Append-only hash-chained tenant audit trail without secret/PII plaintext."""
+
+    @staticmethod
+    async def append_event(
+        session: AsyncSession,
+        *,
+        actor: str,
+        action: str,
+        resource: str,
+        trace_id: str | None = None,
+        metadata: dict[str, object] | None = None,
+    ) -> AuditLog:
+        """Append a monotonic hash-chained audit event bound strictly to TenantContext."""
+        tenant_id = require_tenant_id()
+        await session.execute(
+            select(func.pg_advisory_xact_lock(func.hashtext(f"audit:{tenant_id}")))
+        )
+        latest = (
+            await session.execute(
+                select(AuditLog.seq, AuditLog.hash)
+                .where(AuditLog.tenant_id == tenant_id)
+                .order_by(AuditLog.seq.desc())
+                .limit(1)
+            )
+        ).first()
+        next_seq = (int(latest.seq) + 1) if latest is not None else 1
+        prev_hash = str(latest.hash) if latest is not None else ("0" * 64)
+
+        canonical_payload = json.dumps(
+            metadata or {},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        payload_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()
+        chain_input = (
+            f"{tenant_id}|{next_seq}|{actor[:255]}|{action[:128]}|"
+            f"{resource[:255]}|{payload_hash}|{prev_hash}"
+        )
+        entry_hash = hashlib.sha256(chain_input.encode("utf-8")).hexdigest()
+
+        row = AuditLog(
+            id=uuid4(),
+            tenant_id=tenant_id,
+            seq=next_seq,
+            actor=actor[:255],
+            action=action[:128],
+            resource=resource[:255],
+            trace_id=trace_id[:64] if trace_id else None,
+            payload_hash=payload_hash,
+            prev_hash=prev_hash,
+            hash=entry_hash,
+        )
+        session.add(row)
+        await session.flush()
+        return row
+
+    @staticmethod
+    async def list_events(
+        session: AsyncSession,
+        *,
+        action: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[AuditLog]:
+        """List audit events for the current TenantContext ordered newest first."""
+        tenant_id = require_tenant_id()
+        stmt = select(AuditLog).where(AuditLog.tenant_id == tenant_id)
+        if action is not None:
+            stmt = stmt.where(AuditLog.action == action)
+        stmt = stmt.order_by(AuditLog.seq.desc()).limit(limit).offset(offset)
+        return list((await session.execute(stmt)).scalars().all())

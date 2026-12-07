@@ -31,6 +31,7 @@ from aegis.pipeline.runner import (
     default_pre_stream_stages,
     run_stages,
 )
+from aegis.privacy.service import PiiDetectorError
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -45,6 +46,7 @@ class ChatRequest(BaseModel):
     max_tokens: int = Field(default=1024, ge=1, le=8192)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     stream: bool = False
+    format_preserving_pii: bool | None = None
 
 
 class ChatUsageResponse(BaseModel):
@@ -126,14 +128,36 @@ async def chat_endpoint(
                 title="Forbidden",
                 detail="Conversation creation requires a user-bound identity.",
             )
+        try:
+            masked_title_res = await asyncio.wait_for(
+                asyncio.to_thread(
+                    state.pii_engine.mask_batch_ephemeral,
+                    [payload.query.strip()[:80]],
+                    format_preserving=state.settings.pii_format_preserving_default,
+                ),
+                timeout=state.settings.pii_detector_timeout_seconds,
+            )
+        except (TimeoutError, PiiDetectorError) as exc:
+            raise AegisError(
+                status_code=503,
+                code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+                title="Sensitive data protection unavailable",
+                detail="Request refused because sensitive-data inspection failed safely.",
+            ) from exc
+
         conversation = await ConversationRepository.create_conversation(
             session,
             user_id=principal.user_id,
-            title=payload.query.strip()[:80] or "New Conversation",
+            title=masked_title_res.masked_texts[0][:80] or "New Conversation",
             model_alias=payload.model_alias,
         )
 
     req_id = get_request_id()
+    use_format_preserving = (
+        payload.format_preserving_pii
+        if payload.format_preserving_pii is not None
+        else state.settings.pii_format_preserving_default
+    )
     ctx = PipelineContext(
         request_id=req_id,
         principal=principal,
@@ -148,6 +172,7 @@ async def chat_endpoint(
         temperature=payload.temperature,
         top_k=payload.top_k,
         stream=payload.stream,
+        format_preserving_pii=use_format_preserving,
     )
 
     if not payload.stream:
@@ -188,6 +213,8 @@ async def chat_endpoint(
     prompt_citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
     conv_id = conversation.id
     pre_verdicts = list(ctx.verdicts)
+    token_mappings = dict(ctx.pii_token_mappings)
+    can_reveal = Permission.PII_REVEAL in principal.effective_permissions
 
     async def _sse_generator() -> AsyncIterator[str]:
         yield _serialize_sse(
@@ -204,6 +231,8 @@ async def chat_endpoint(
         provider_name: str | None = None
         model_name: str | None = None
         fallback_used = False
+        reveal_buf = ""
+        hold_len = max((len(tok) for tok in token_mappings), default=0) if can_reveal else 0
 
         try:
             async for chunk in upstream:
@@ -217,20 +246,56 @@ async def chat_endpoint(
                     fallback_used = True
                 if chunk.delta:
                     collected.append(chunk.delta)
-                    yield _serialize_sse(
-                        "token",
-                        {
-                            "delta": chunk.delta,
-                            "provider": provider_name,
-                            "model": model_name,
-                            "fallback_used": fallback_used,
-                        },
-                    )
+                    if can_reveal and token_mappings and hold_len > 0:
+                        reveal_buf += chunk.delta
+                        if len(reveal_buf) >= hold_len:
+                            replaced, _ = state.pii_engine.apply_detokenization(
+                                reveal_buf,
+                                token_mappings,
+                            )
+                            keep = hold_len - 1
+                            flush_end = len(replaced) - keep if keep > 0 else len(replaced)
+                            if flush_end > 0:
+                                emit_delta = replaced[:flush_end]
+                                reveal_buf = replaced[flush_end:]
+                                yield _serialize_sse(
+                                    "token",
+                                    {
+                                        "delta": emit_delta,
+                                        "provider": provider_name,
+                                        "model": model_name,
+                                        "fallback_used": fallback_used,
+                                    },
+                                )
+                            else:
+                                reveal_buf = replaced
+                    else:
+                        yield _serialize_sse(
+                            "token",
+                            {
+                                "delta": chunk.delta,
+                                "provider": provider_name,
+                                "model": model_name,
+                                "fallback_used": fallback_used,
+                            },
+                        )
                 if chunk.done:
                     tokens_in = chunk.tokens_in
                     tokens_out = chunk.tokens_out
                     tokens_cached = chunk.tokens_cached
                     estimated = chunk.estimated
+            if reveal_buf:
+                tail_out, _ = state.pii_engine.apply_detokenization(reveal_buf, token_mappings)
+                if tail_out:
+                    yield _serialize_sse(
+                        "token",
+                        {
+                            "delta": tail_out,
+                            "provider": provider_name,
+                            "model": model_name,
+                            "fallback_used": fallback_used,
+                        },
+                    )
         except AllProvidersUnavailableError:
             yield _serialize_sse(
                 "error",
@@ -264,7 +329,13 @@ async def chat_endpoint(
                 query=ctx.query,
                 model_alias=payload.model_alias,
                 stream=True,
+                format_preserving_pii=use_format_preserving,
+                tenant_deny_list=ctx.tenant_deny_list,
+                masked_query=ctx.masked_query,
+                pii_entity_counts=dict(ctx.pii_entity_counts),
+                pii_token_mappings=token_mappings,
                 prompt=ctx.prompt,
+                masked_response_text=full_text,
                 response_text=full_text,
                 tokens_in=tokens_in,
                 tokens_out=tokens_out,
@@ -278,13 +349,14 @@ async def chat_endpoint(
             await run_stages(post_ctx, default_post_stream_stages())
             msg_id = post_ctx.assistant_message_id
             all_verdicts = post_ctx.verdicts
+            final_answer = post_ctx.response_text
 
         yield _serialize_sse(
             "done",
             {
                 "conversation_id": str(conv_id),
                 "message_id": str(msg_id) if msg_id is not None else None,
-                "answer": full_text,
+                "answer": final_answer,
                 "citations": prompt_citations,
                 "provider": provider_name,
                 "model": model_name,

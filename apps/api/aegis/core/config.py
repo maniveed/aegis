@@ -90,6 +90,11 @@ class Settings(BaseSettings):
 
     celery_task_always_eager: bool = False
 
+    pii_vault_ttl_seconds: int = Field(default=86400, ge=60, le=31_536_000)
+    pii_detector_timeout_seconds: float = Field(default=5.0, gt=0.1, le=60.0)
+    pii_format_preserving_default: bool = False
+    pii_spacy_model: str = "en_core_web_sm"
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
         if self.env == "prod" and self.mock_llm_mode == "vulnerable":

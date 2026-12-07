@@ -45,15 +45,22 @@ class PipelineContext:
     top_k: int = 6
     stream: bool = False
     mock_behavior: Literal["echo", "scripted", "vulnerable"] | None = None
+    format_preserving_pii: bool = False
+    tenant_deny_list: tuple[str, ...] = ()
 
-    # Outputs populated as request traverses stages 8..12.
+    # Outputs populated as request traverses stages 7..12.
+    masked_query: str = ""
+    pii_entity_counts: dict[str, int] = field(default_factory=dict)
+    pii_token_mappings: dict[str, str] = field(default_factory=dict)
     history: list[tuple[str, str]] = field(default_factory=list)
     system_canary: str | None = None
     retrieved: list[RetrievedChunk] = field(default_factory=list)
     prompt: SpotlightedPrompt | None = None
     llm_request: LLMRequest | None = None
 
+    masked_response_text: str = ""
     response_text: str = ""
+    pii_revealed_count: int = 0
     tokens_in: int = 0
     tokens_out: int = 0
     tokens_cached: int = 0
