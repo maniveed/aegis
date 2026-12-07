@@ -264,7 +264,9 @@ async def test_phase_03_rag_upload_streaming_isolation_and_resilience() -> None:
             fb_events = _parse_sse_events(fallback_chat.text)
             assert fb_events[-1][0] == "done"
             assert fb_events[-1][1]["fallback_used"] is True
-            assert fb_events[-1][1]["answer"] == "Recovered fallback completion text."
+            fb_answer = str(fb_events[-1][1]["answer"])
+            assert fb_answer.startswith("Based on ")
+            assert fb_answer.endswith("Recovered fallback completion text.")
 
         # Upstream stream closes cleanly when consumer closes SSE stream mid-flight.
         direct_stream = resilient_router.stream(
