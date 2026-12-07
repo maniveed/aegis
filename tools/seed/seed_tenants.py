@@ -17,7 +17,12 @@ from aegis.core.rbac import Role, permissions_for_role
 from aegis.core.tenancy import tenant_session_scope
 from aegis.db.engine import build_async_engine, build_runtime_engine, build_session_factory
 from aegis.db.models import Document, Tenant, User
-from aegis.db.repositories import ApiKeyRepository, ConversationRepository, DocumentRepository
+from aegis.db.repositories import (
+    ApiKeyRepository,
+    CanaryRepository,
+    ConversationRepository,
+    DocumentRepository,
+)
 
 COLLIDING_EMAIL = "alice@shared.example"
 COLLIDING_SUBJECT = "shared-analyst-sub"
@@ -168,6 +173,7 @@ async def _seed_single_tenant(
             f"Confidential marker {confidential_marker} for {tenant.name}.\n"
             f"Secondary encrypted paragraph for {tenant.slug} audit verification."
         )
+        await CanaryRepository.get_or_create_prompt_canary(session, key_provider)
         if existing_doc is None:
             doc, chunk_rows = await DocumentRepository.create_document(
                 session,
@@ -175,6 +181,11 @@ async def _seed_single_tenant(
                 created_by_user_id=analyst_user.id,
                 title=COLLIDING_DOC_TITLE,
                 content=plaintext,
+            )
+            await CanaryRepository.plant_document_canary(
+                session,
+                key_provider,
+                document_id=doc.id,
             )
             doc_id = doc.id
             chunk_ids = tuple(chunk.id for chunk in chunk_rows)

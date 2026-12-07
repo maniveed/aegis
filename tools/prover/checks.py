@@ -28,6 +28,9 @@ _APP_TABLE_COUNT_QUERIES: tuple[tuple[str, str], ...] = (
     ("documents", "SELECT count(*) FROM app.documents"),
     ("chunks", "SELECT count(*) FROM app.chunks"),
     ("conversations", "SELECT count(*) FROM app.conversations"),
+    ("messages", "SELECT count(*) FROM app.messages"),
+    ("canaries", "SELECT count(*) FROM app.canaries"),
+    ("ingest_jobs", "SELECT count(*) FROM app.ingest_jobs"),
 )
 
 
@@ -421,9 +424,52 @@ async def run_attack_matrix(
                     raise AssertionError(
                         "Composite FK allowed Vertex conversation referencing Orbit user"
                     )
+
+            async with conn.begin():
+                try:
+                    await conn.execute(
+                        text(
+                            "INSERT INTO app.messages "
+                            "(id, tenant_id, conversation_id, seq, role, key_version, content_enc) "
+                            "VALUES (:id, :tid, :foreign_conv, 99, 'user', 1, :enc)"
+                        ),
+                        {
+                            "id": uuid4(),
+                            "tid": vertex.tenant_id,
+                            "foreign_conv": orbit.conversation_id,
+                            "enc": b"\x00" * 32,
+                        },
+                    )
+                except IntegrityError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "Composite FK allowed Vertex message referencing Orbit conversation"
+                    )
+
+            async with conn.begin():
+                try:
+                    await conn.execute(
+                        text(
+                            "INSERT INTO app.ingest_jobs "
+                            "(id, tenant_id, document_id, status) "
+                            "VALUES (:id, :tid, :foreign_doc, 'queued')"
+                        ),
+                        {
+                            "id": uuid4(),
+                            "tid": vertex.tenant_id,
+                            "foreign_doc": orbit.doc_id,
+                        },
+                    )
+                except IntegrityError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "Composite FK allowed Vertex ingest_job referencing Orbit document"
+                    )
         return (
-            "Composite FKs rejected cross-tenant Chunk->Document and Conversation->User "
-            "links independently of RLS."
+            "Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, "
+            "Message->Conversation, and IngestJob->Document links independently of RLS."
         )
 
     results.append(

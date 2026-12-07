@@ -112,7 +112,7 @@ def test_every_v1_route_declares_explicit_auth_policy() -> None:
     """Fail CI if any /v1 route omits @requires, @authenticated_route, or @public_route."""
     app = create_app(Settings(env="ci"))
     v1_routes = _iter_v1_endpoints(app)
-    assert len(v1_routes) >= 14, f"Expected registered /v1 routes, found: {v1_routes}"
+    assert len(v1_routes) >= 17, f"Expected registered /v1 routes, found: {v1_routes}"
 
     missing = [
         f"{sorted(methods or ())} {path}"

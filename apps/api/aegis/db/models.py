@@ -3,8 +3,10 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
+    Boolean,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -16,7 +18,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -25,6 +27,7 @@ class Base(DeclarativeBase):
 
 
 _JSON_LIST_TYPE = JSON().with_variant(JSONB(), "postgresql")
+_JSON_CITATIONS_TYPE = JSON().with_variant(JSONB(), "postgresql")
 
 
 class Tenant(Base):
@@ -195,9 +198,11 @@ class Document(Base):
     )
     created_by_user_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
+    filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
     mime_type: Mapped[str] = mapped_column(String(128), nullable=False, default="text/plain")
     key_version: Mapped[int] = mapped_column(Integer, nullable=False)
     content_enc: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    source_enc: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="ready")
     created_at: Mapped[datetime] = mapped_column(
@@ -242,6 +247,9 @@ class Chunk(Base):
     key_version: Mapped[int] = mapped_column(Integer, nullable=False)
     text_enc: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     token_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+    tsv: Mapped[str | None] = mapped_column(TSVECTOR(), nullable=True)
+    quarantined: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -276,6 +284,131 @@ class Conversation(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     model_alias: Mapped[str] = mapped_column(String(128), nullable=False, default="fast")
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class Message(Base):
+    """Encrypted conversation turn enforcing composite tenant FK to parent Conversation."""
+
+    __tablename__ = "messages"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "conversation_id"],
+            ["app.conversations.tenant_id", "app.conversations.id"],
+            name="fk_messages_tenant_conversation",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("tenant_id", "conversation_id", "seq", name="uq_messages_conv_seq"),
+        UniqueConstraint("tenant_id", "id", name="uq_messages_tenant_id"),
+        Index("ix_messages_tenant_id", "tenant_id"),
+        Index("ix_messages_tenant_conv_seq", "tenant_id", "conversation_id", "seq"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[str] = mapped_column(String(32), nullable=False)
+    key_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    content_enc: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    masked_content_enc: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    citations: Mapped[list[dict[str, object]]] = mapped_column(
+        _JSON_CITATIONS_TYPE,
+        nullable=False,
+        default=list,
+    )
+    provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    tokens_in: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    tokens_cached: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    estimated_usage: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    verdict_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class Canary(Base):
+    """Per-tenant hidden canary tripwire hashes planted in system prompts and documents."""
+
+    __tablename__ = "canaries"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["app.documents.tenant_id", "app.documents.id"],
+            name="fk_canaries_tenant_document",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("tenant_id", "id", name="uq_canaries_tenant_id"),
+        UniqueConstraint("token_hash", name="uq_canaries_token_hash"),
+        Index("ix_canaries_tenant_id", "tenant_id"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    token_enc: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    key_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    planted_in: Mapped[str] = mapped_column(String(64), nullable=False)
+    document_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class IngestJob(Base):
+    """Tenant-scoped asynchronous document ingestion job status record."""
+
+    __tablename__ = "ingest_jobs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "document_id"],
+            ["app.documents.tenant_id", "app.documents.id"],
+            name="fk_ingest_jobs_tenant_document",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("tenant_id", "id", name="uq_ingest_jobs_tenant_id"),
+        Index("ix_ingest_jobs_tenant_id", "tenant_id"),
+        Index("ix_ingest_jobs_tenant_document_id", "tenant_id", "document_id"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    document_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
+    chunk_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

@@ -4,15 +4,16 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.rbac import Permission, requires
+from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
-from aegis.db.repositories import ConversationRepository
+from aegis.db.repositories import ConversationRepository, MessageRepository
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -34,6 +35,21 @@ class ConversationResponse(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+
+
+class MessageResponse(BaseModel):
+    """Decrypted turn belonging to a tenant conversation."""
+
+    id: UUID
+    seq: int
+    role: str
+    content: str
+    citations: list[dict[str, object]]
+    provider: str | None
+    model: str | None
+    tokens_in: int
+    tokens_out: int
+    created_at: datetime
 
 
 def _conversation_not_found() -> AegisError:
@@ -129,3 +145,42 @@ async def get_conversation(
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
+
+
+@router.get(
+    "/{conversation_id}/messages",
+    operation_id="listConversationMessages",
+    response_model=list[MessageResponse],
+)
+@requires(Permission.CHAT_USE)
+async def list_conversation_messages(
+    conversation_id: UUID,
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> list[MessageResponse]:
+    """Return decrypted ordered messages for a conversation; foreign IDs return 404."""
+    conv = await ConversationRepository.get_conversation(session, conversation_id)
+    if conv is None:
+        raise _conversation_not_found()
+
+    state: AppState = request.app.state.aegis
+    rows = await MessageRepository.list_messages_decrypted(
+        session,
+        state.key_provider,
+        conversation_id=conv.id,
+    )
+    return [
+        MessageResponse(
+            id=msg.id,
+            seq=msg.seq,
+            role=msg.role,
+            content=text,
+            citations=list(msg.citations),
+            provider=msg.provider,
+            model=msg.model,
+            tokens_in=msg.tokens_in,
+            tokens_out=msg.tokens_out,
+            created_at=msg.created_at,
+        )
+        for msg, text in rows
+    ]

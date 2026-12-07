@@ -1,20 +1,28 @@
-"""Tenant-scoped encrypted document endpoints (/v1/documents)."""
+"""Tenant-scoped encrypted document upload, indexing, listing, and deletion endpoints."""
 
+import asyncio
+import hashlib
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
+from celery import Celery
 from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.datastructures import UploadFile
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.crypto import DecryptionError
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
-from aegis.db.repositories import DocumentRepository
+from aegis.db.repositories import DocumentRepository, IngestJobRepository
+from aegis.rag.ingest import process_document_ingestion
+from aegis.rag.parser import DocumentParseError, resolve_extension_and_mime
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -33,6 +41,7 @@ class DocumentSummary(BaseModel):
 
     id: UUID
     title: str
+    filename: str | None = None
     mime_type: str
     key_version: int
     content_sha256: str
@@ -58,6 +67,31 @@ class DocumentDetailResponse(DocumentSummary):
     chunks: list[ChunkResponse]
 
 
+class DocumentUploadResponse(BaseModel):
+    """Acknowledgement returned for multipart document uploads queued for Celery ingestion."""
+
+    id: UUID
+    job_id: UUID | None
+    title: str
+    filename: str | None
+    mime_type: str
+    content_sha256: str
+    status: str
+    deduplicated: bool
+
+
+class DocumentStatusResponse(BaseModel):
+    """Asynchronous ingestion progress for a tenant document."""
+
+    document_id: UUID
+    job_id: UUID | None
+    document_status: str
+    job_status: str
+    chunk_count: int
+    error_code: str | None
+    updated_at: datetime
+
+
 def _document_not_found() -> AegisError:
     return AegisError(
         status_code=404,
@@ -67,21 +101,79 @@ def _document_not_found() -> AegisError:
     )
 
 
+def _enqueue_ingest_task(
+    *,
+    redis_url: str,
+    tenant_id: UUID,
+    document_id: UUID,
+    job_id: UUID,
+) -> None:
+    dispatcher = Celery("aegis", broker=redis_url, backend=redis_url)
+    dispatcher.send_task(
+        "aegis.ingest_document",
+        kwargs={
+            "tenant_id": str(tenant_id),
+            "document_id": str(document_id),
+            "job_id": str(job_id),
+        },
+    )
+
+
 @router.post(
     "",
     operation_id="createDocument",
-    response_model=DocumentDetailResponse,
+    response_model=DocumentDetailResponse | DocumentUploadResponse,
     status_code=status.HTTP_201_CREATED,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/CreateDocumentRequest"}
+                },
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file"],
+                        "properties": {
+                            "file": {"type": "string", "format": "binary"},
+                            "title": {"type": "string", "maxLength": 255},
+                        },
+                    }
+                },
+            },
+        }
+    },
 )
 @requires(Permission.DOC_WRITE)
 async def create_document(
-    payload: CreateDocumentRequest,
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> DocumentDetailResponse:
-    """Encrypt and store a document and its chunks within the caller's TenantContext."""
+) -> DocumentDetailResponse | JSONResponse:
+    """Create a document via synchronous JSON or queued multipart upload (.txt/.md/.pdf/.docx)."""
     state: AppState = request.app.state.aegis
+    content_type = request.headers.get("content-type", "").lower()
+
+    if content_type.startswith("multipart/form-data"):
+        return await _handle_multipart_upload(
+            request=request,
+            state=state,
+            principal=principal,
+            session=session,
+        )
+
+    try:
+        raw_json = await request.json()
+    except Exception as exc:
+        raise AegisError(
+            status_code=422,
+            code=ErrorCode.VALIDATION_ERROR,
+            title="Invalid request payload",
+            detail="Request body must be valid JSON or multipart/form-data.",
+        ) from exc
+
+    payload = CreateDocumentRequest.model_validate(raw_json)
     if payload.chunks is not None and any(not chunk.strip() for chunk in payload.chunks):
         raise AegisError(
             status_code=422,
@@ -89,6 +181,13 @@ async def create_document(
             title="Invalid document chunks",
             detail="Document chunks must be non-empty strings.",
         )
+
+    chunk_texts = (
+        payload.chunks
+        if payload.chunks is not None
+        else ([line for line in payload.content.splitlines() if line.strip()] or [payload.content])
+    )
+    vectors = await state.llm_router.embed(chunk_texts)
 
     try:
         doc, chunk_rows = await DocumentRepository.create_document(
@@ -98,7 +197,8 @@ async def create_document(
             title=payload.title,
             content=payload.content,
             mime_type=payload.mime_type,
-            chunks=payload.chunks,
+            chunks=chunk_texts,
+            embeddings=vectors,
         )
     except DecryptionError as exc:
         raise AegisError(
@@ -108,14 +208,10 @@ async def create_document(
             detail="Tenant encryption key is shredded or unavailable.",
         ) from exc
 
-    chunk_texts = (
-        payload.chunks
-        if payload.chunks is not None
-        else ([line for line in payload.content.splitlines() if line.strip()] or [payload.content])
-    )
     return DocumentDetailResponse(
         id=doc.id,
         title=doc.title,
+        filename=doc.filename,
         mime_type=doc.mime_type,
         key_version=doc.key_version,
         content_sha256=doc.content_sha256,
@@ -136,6 +232,149 @@ async def create_document(
     )
 
 
+async def _handle_multipart_upload(
+    *,
+    request: Request,
+    state: AppState,
+    principal: Principal,
+    session: AsyncSession,
+) -> JSONResponse:
+    form = await request.form()
+    try:
+        upload = form.get("file")
+        if not isinstance(upload, UploadFile):
+            raise AegisError(
+                status_code=422,
+                code=ErrorCode.VALIDATION_ERROR,
+                title="Missing upload file",
+                detail="Multipart request must include a 'file' field.",
+            )
+        raw_title = form.get("title")
+        filename = upload.filename or "document.txt"
+        raw_bytes = await upload.read()
+    finally:
+        await form.close()
+
+    if not raw_bytes:
+        raise AegisError(
+            status_code=422,
+            code=ErrorCode.VALIDATION_ERROR,
+            title="Empty upload",
+            detail="Uploaded file must not be empty.",
+        )
+    if len(raw_bytes) > state.settings.max_upload_bytes:
+        raise AegisError(
+            status_code=413,
+            code=ErrorCode.BAD_REQUEST,
+            title="Upload too large",
+            detail=(
+                f"Uploaded file exceeds maximum size of {state.settings.max_upload_bytes} bytes."
+            ),
+        )
+
+    try:
+        _, canonical_mime = resolve_extension_and_mime(
+            filename=filename,
+            content_type=upload.content_type,
+        )
+    except DocumentParseError as exc:
+        raise AegisError(
+            status_code=422,
+            code=ErrorCode.VALIDATION_ERROR,
+            title="Unsupported document type",
+            detail=exc.detail,
+        ) from exc
+
+    content_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    existing = await DocumentRepository.find_by_sha256(session, content_sha256)
+    req_id = get_request_id()
+    headers = {"X-Request-ID": req_id} if req_id else None
+
+    if existing is not None:
+        latest_job = await IngestJobRepository.get_latest_for_document(session, existing.id)
+        dedup_body = DocumentUploadResponse(
+            id=existing.id,
+            job_id=latest_job.id if latest_job is not None else None,
+            title=existing.title,
+            filename=existing.filename,
+            mime_type=existing.mime_type,
+            content_sha256=existing.content_sha256,
+            status=existing.status,
+            deduplicated=True,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content=dedup_body.model_dump(mode="json"),
+            headers=headers,
+        )
+
+    resolved_title = (
+        raw_title.strip() if isinstance(raw_title, str) and raw_title.strip() else filename[:255]
+    )
+    try:
+        doc = await DocumentRepository.create_pending_upload(
+            session,
+            state.key_provider,
+            created_by_user_id=principal.user_id,
+            title=resolved_title,
+            filename=filename[:255],
+            mime_type=canonical_mime,
+            raw_bytes=raw_bytes,
+            content_sha256=content_sha256,
+        )
+    except DecryptionError as exc:
+        raise AegisError(
+            status_code=410,
+            code=ErrorCode.KEY_SHREDDED,
+            title="Tenant key unavailable",
+            detail="Tenant encryption key is shredded or unavailable.",
+        ) from exc
+
+    job = await IngestJobRepository.create_job(session, document_id=doc.id)
+    doc_id = doc.id
+    job_id = job.id
+    final_status = doc.status
+
+    if state.settings.celery_task_always_eager:
+        # Commit staged upload so the independent eager task transaction sees it cleanly.
+        await session.commit()
+        processed_chunks = await process_document_ingestion(
+            session_factory=state.session_factory,
+            key_provider=state.key_provider,
+            router=state.llm_router,
+            settings=state.settings,
+            tenant_id=principal.tenant_id,
+            document_id=doc_id,
+            job_id=job_id,
+        )
+        final_status = "ready" if processed_chunks > 0 else "failed"
+    else:
+        await session.commit()
+        await asyncio.to_thread(
+            _enqueue_ingest_task,
+            redis_url=state.settings.redis_url,
+            tenant_id=principal.tenant_id,
+            document_id=doc_id,
+            job_id=job_id,
+        )
+
+    body = DocumentUploadResponse(
+        id=doc_id,
+        job_id=job_id,
+        title=resolved_title,
+        filename=filename[:255],
+        mime_type=canonical_mime,
+        content_sha256=content_sha256,
+        status=final_status,
+        deduplicated=False,
+    )
+    return JSONResponse(
+        status_code=status.HTTP_202_ACCEPTED,
+        content=body.model_dump(mode="json"),
+        headers=headers,
+    )
+
+
 @router.get("", operation_id="listDocuments", response_model=list[DocumentSummary])
 @requires(Permission.DOC_READ)
 async def list_documents(
@@ -149,6 +388,7 @@ async def list_documents(
         DocumentSummary(
             id=row.id,
             title=row.title,
+            filename=row.filename,
             mime_type=row.mime_type,
             key_version=row.key_version,
             content_sha256=row.content_sha256,
@@ -158,6 +398,32 @@ async def list_documents(
         )
         for row in rows
     ]
+
+
+@router.get(
+    "/{document_id}/status",
+    operation_id="getDocumentStatus",
+    response_model=DocumentStatusResponse,
+)
+@requires(Permission.DOC_READ)
+async def get_document_status(
+    document_id: UUID,
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> DocumentStatusResponse:
+    """Return ingestion progress for a tenant document, or uniform 404."""
+    doc = await DocumentRepository.get_document(session, document_id)
+    if doc is None:
+        raise _document_not_found()
+    job = await IngestJobRepository.get_latest_for_document(session, doc.id)
+    return DocumentStatusResponse(
+        document_id=doc.id,
+        job_id=job.id if job is not None else None,
+        document_status=doc.status,
+        job_status=job.status if job is not None else doc.status,
+        chunk_count=job.chunk_count if job is not None else 0,
+        error_code=job.error_code if job is not None else None,
+        updated_at=job.updated_at if job is not None else doc.updated_at,
+    )
 
 
 @router.get(
@@ -194,6 +460,7 @@ async def get_document(
     return DocumentDetailResponse(
         id=doc.id,
         title=doc.title,
+        filename=doc.filename,
         mime_type=doc.mime_type,
         key_version=doc.key_version,
         content_sha256=doc.content_sha256,

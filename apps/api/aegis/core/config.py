@@ -65,8 +65,35 @@ class Settings(BaseSettings):
     aws_kms_key_id: str | None = None
     aws_region: str = "ap-south-1"
 
+    max_upload_bytes: int = Field(default=5_242_880, ge=1024, le=52_428_800)
+    chunk_size_tokens: int = Field(default=180, ge=20, le=2000)
+    chunk_overlap_tokens: int = Field(default=30, ge=0, le=500)
+    rag_top_k: int = Field(default=6, ge=1, le=50)
+
+    llm_default_provider: Literal["mock", "ollama", "gemini", "openai"] = "mock"
+    llm_fallback_provider: Literal["mock", "ollama", "gemini", "openai"] | None = None
+    mock_llm_mode: Literal["echo", "scripted", "vulnerable"] = "echo"
+    llm_timeout_seconds: float = Field(default=30.0, gt=0.5, le=300.0)
+    llm_retry_max_attempts: int = Field(default=2, ge=1, le=6)
+    llm_retry_budget: int = Field(default=10, ge=1, le=100)
+    llm_circuit_failure_threshold: int = Field(default=3, ge=1, le=50)
+    llm_circuit_recovery_seconds: float = Field(default=30.0, gt=1.0, le=600.0)
+
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_default_model: str = "llama3.2:3b"
+    gemini_api_key: SecretStr | None = None
+    gemini_default_model: str = "gemini-4-hydrogen"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    openai_base_url: str = "https://api.openai.com"
+    openai_api_key: SecretStr | None = None
+    openai_default_model: str = "gpt-4o-mini"
+
+    celery_task_always_eager: bool = False
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
+        if self.env == "prod" and self.mock_llm_mode == "vulnerable":
+            raise ValueError("AEGIS_MOCK_LLM_MODE=vulnerable is forbidden in prod.")
         if self.env in {"dev", "demo", "prod"}:
             if self.api_key_pepper.get_secret_value() == _DEFAULT_DEV_PEPPER:
                 raise ValueError("AEGIS_API_KEY_PEPPER must be overridden outside local/ci.")

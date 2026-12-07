@@ -22,6 +22,7 @@ from aegis.db.engine import (
     build_session_factory,
     check_postgres_ready,
 )
+from aegis.llm.router import LLMRouter, build_llm_router
 
 logger = logging.getLogger("aegis.app")
 
@@ -37,6 +38,7 @@ def create_app(
     redis_probe: DependencyProbe | None = None,
     jwk_cache: JwkCache | None = None,
     key_provider: KeyProvider | None = None,
+    llm_router: LLMRouter | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance via factory pattern."""
     resolved_settings = settings or get_settings()
@@ -52,6 +54,7 @@ def create_app(
         session_factory = build_session_factory(db_engine)
         platform_session_factory = build_session_factory(platform_engine)
         resolved_key_provider = key_provider or build_key_provider(resolved_settings)
+        resolved_router = llm_router or build_llm_router(resolved_settings)
 
         if resolved_settings.verify_db_role_on_startup and postgres_probe is None:
             await assert_non_privileged_role(db_engine)
@@ -81,6 +84,7 @@ def create_app(
             platform_engine=platform_engine,
             platform_session_factory=platform_session_factory,
             key_provider=resolved_key_provider,
+            llm_router=resolved_router,
             redis=redis_client,
             jwk_cache=resolved_jwk_cache,
             postgres_probe=postgres_probe or _default_pg_probe,

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from aegis.core.config import Settings
 from aegis.core.crypto import KeyProvider
 from aegis.core.jwks import JwkCache
+from aegis.llm.router import LLMRouter
 
 DependencyProbe = Callable[[], Awaitable[None]]
 
@@ -23,6 +24,7 @@ class AppState:
     platform_engine: AsyncEngine
     platform_session_factory: async_sessionmaker[AsyncSession]
     key_provider: KeyProvider
+    llm_router: LLMRouter
     redis: Redis
     jwk_cache: JwkCache
     postgres_probe: DependencyProbe
