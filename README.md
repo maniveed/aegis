@@ -10,6 +10,10 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
   - Least-privilege Postgres roles (`aegis_migrator`, `aegis_app`, `aegis_platform`) with zero `SUPERUSER` or `BYPASSRLS` runtime privileges and startup verification.
   - `FORCE ROW LEVEL SECURITY` + `tenant_isolation` policy (`NULLIF(current_setting('app.tenant_id', true), '')::uuid`) enforced via `enable_tenant_rls` across all `app.*` tables (`users`, `api_keys`, `tenant_keys`, `documents`, `chunks`, `conversations`), composite `(tenant_id, parent_id)` FKs, and migration catalog lint.
   - Transaction-local `TenantContext` (`ContextVar`), AST-enforced tenant-parameter-free `repositories.py`, per-tenant envelope encryption (`KeyProvider`, AES-256-GCM column encryption with row AAD), key rotation, crypto-shredding, uniform `404` on cross-tenant IDOR, colliding `tools/seed/` generator, and `tools/prover/` (8 Attack Matrix vectors, Hypothesis stateful prover, RLS mutation check, and HTML/JSON reporting).
+- **Phase 03 — LLM Gateway, RAG & Documents (`phase-03-done`)**:
+  - `LLMProvider` Protocol (`MockLLMProvider` with `echo`/`scripted`/`vulnerable`, `GeminiProvider` via `google-genai` 3.7, `OllamaProvider`, `OpenAICompatibleProvider`) and resilient `LLMRouter` (`CircuitBreaker`, jittered retries with budget, mid-stream failover, client-disconnect cancellation).
+  - Migration `0004_rag_chat_and_canaries`: `pgvector` `VECTOR(384)` HNSW cosine index + `TSVECTOR` GIN FTS on `app.chunks`, plus RLS-forced `app.messages`, `app.canaries`, and `app.ingest_jobs` (`9` `app.*` tables total verified by Prover).
+  - JSON + multipart `.txt`/`.md`/`.pdf`/`.docx` upload (`POST /v1/documents`), SHA-256 deduplication, Celery async worker (`apps/worker/`), `GET /v1/documents/{id}/status`, hybrid FTS+vector RRF search (`POST /v1/search`), 12-stage `PipelineRunner`, spotlighted prompts with per-tenant canaries, `POST /v1/chat` (SSE & sync), and `GET /v1/conversations/{id}/messages`.
 
 ## Key Commands
 

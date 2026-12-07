@@ -1,0 +1,525 @@
+Run ruff lint and format checks: ﻿2026-12-07T07:22:49.3148514Z ##[group]Run uv run ruff check .
+Run ruff lint and format checks: 2026-12-07T07:22:49.3149051Z ^[[36;1muv run ruff check .^[[0m
+Run ruff lint and format checks: 2026-12-07T07:22:49.3149497Z ^[[36;1muv run ruff format --check .^[[0m
+Run ruff lint and format checks: 2026-12-07T07:22:49.3192027Z shell: /usr/bin/bash -e {0}
+Run ruff lint and format checks: 2026-12-07T07:22:49.3192464Z env:
+Run ruff lint and format checks: 2026-12-07T07:22:49.3192867Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Run ruff lint and format checks: 2026-12-07T07:22:49.3193384Z ##[endgroup]
+Run ruff lint and format checks: 2026-12-07T07:22:49.4566202Z All checks passed!
+Run ruff lint and format checks: 2026-12-07T07:22:49.5136166Z 95 files already formatted
+Run mypy strict type checks: ﻿2026-12-07T07:22:49.5224977Z ##[group]Run uv run mypy apps tests tools
+Run mypy strict type checks: 2026-12-07T07:22:49.5225584Z ^[[36;1muv run mypy apps tests tools^[[0m
+Run mypy strict type checks: 2026-12-07T07:22:49.5323093Z shell: /usr/bin/bash -e {0}
+Run mypy strict type checks: 2026-12-07T07:22:49.5323555Z env:
+Run mypy strict type checks: 2026-12-07T07:22:49.5323994Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Run mypy strict type checks: 2026-12-07T07:22:49.5337611Z ##[endgroup]
+Run mypy strict type checks: 2026-12-07T07:23:10.7193363Z Success: no issues found in 84 source files
+Run unit tests: ﻿2026-12-07T07:23:10.7686994Z ##[group]Run uv run pytest -v tests/unit
+Run unit tests: 2026-12-07T07:23:10.7687397Z ^[[36;1muv run pytest -v tests/unit^[[0m
+Run unit tests: 2026-12-07T07:23:10.7721706Z shell: /usr/bin/bash -e {0}
+Run unit tests: 2026-12-07T07:23:10.7721991Z env:
+Run unit tests: 2026-12-07T07:23:10.7722251Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Run unit tests: 2026-12-07T07:23:10.7722581Z ##[endgroup]
+Run unit tests: 2026-12-07T07:23:12.4074485Z ============================= test session starts ==============================
+Run unit tests: 2026-12-07T07:23:12.4076042Z platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /home/runner/work/aegis/aegis/.venv/bin/python
+Run unit tests: 2026-12-07T07:23:12.4077182Z cachedir: .pytest_cache
+Run unit tests: 2026-12-07T07:23:12.4078353Z hypothesis profile 'ci' -> database=None, deadline=None, print_blob=True, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+Run unit tests: 2026-12-07T07:23:12.4079659Z rootdir: /home/runner/work/aegis/aegis
+Run unit tests: 2026-12-07T07:23:12.4080387Z configfile: pyproject.toml
+Run unit tests: 2026-12-07T07:23:12.4081170Z plugins: anyio-4.16.0, hypothesis-6.170.29, asyncio-0.26.0, platformdirs-4.14.9
+Run unit tests: 2026-12-07T07:23:12.4083228Z asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+Run unit tests: 2026-12-07T07:23:17.3890773Z collecting ... collected 121 items
+Run unit tests: 2026-12-07T07:23:17.3891875Z 
+Run unit tests: 2026-12-07T07:23:17.5737239Z tests/unit/test_auth_abuse.py::test_jwt_abuse_cases_return_401_or_403_with_no_detail_leakage PASSED [  0%]
+Run unit tests: 2026-12-07T07:23:17.7638544Z tests/unit/test_auth_abuse.py::test_jwks_rotation_refreshes_on_unknown_kid_and_throttles_flood PASSED [  1%]
+Run unit tests: 2026-12-07T07:23:17.7650579Z tests/unit/test_auth_abuse.py::test_api_key_generation_and_hmac_verification PASSED [  2%]
+Run unit tests: 2026-12-07T07:23:17.7700190Z tests/unit/test_config.py::test_settings_defaults_and_env_override PASSED [  3%]
+Run unit tests: 2026-12-07T07:23:17.8459870Z tests/unit/test_config.py::test_no_module_reads_os_environ_directly PASSED [  4%]
+Run unit tests: 2026-12-07T07:23:17.8481454Z tests/unit/test_crypto.py::test_local_key_provider_binds_wrapped_dek_to_tenant_id PASSED [  4%]
+Run unit tests: 2026-12-07T07:23:17.8491632Z tests/unit/test_crypto.py::test_column_ciphertext_rejects_cross_tenant_table_column_or_row_swap PASSED [  5%]
+Run unit tests: 2026-12-07T07:23:17.8570302Z tests/unit/test_crypto.py::test_aws_kms_key_provider_enforces_encryption_context PASSED [  6%]
+Run unit tests: 2026-12-07T07:23:17.8630815Z tests/unit/test_crypto.py::test_hosted_envs_reject_default_db_and_kek_secrets PASSED [  7%]
+Run unit tests: 2026-12-07T07:23:17.8717984Z tests/unit/test_health_and_errors.py::test_healthz_and_readyz_healthy PASSED [  8%]
+Run unit tests: 2026-12-07T07:23:17.8794976Z tests/unit/test_health_and_errors.py::test_readyz_degraded_returns_problem_json_without_secret_leak PASSED [  9%]
+Run unit tests: 2026-12-07T07:23:17.8867054Z tests/unit/test_health_and_errors.py::test_structured_json_logging_contains_request_id PASSED [  9%]
+Run unit tests: 2026-12-07T07:23:17.8940493Z tests/unit/test_health_and_errors.py::test_unsafe_request_id_is_replaced PASSED [ 10%]
+Run unit tests: 2026-12-07T07:23:17.9204991Z tests/unit/test_health_and_errors.py::test_problem_json_for_not_found_validation_and_unhandled_errors PASSED [ 11%]
+Run unit tests: 2026-12-07T07:23:17.9243725Z tests/unit/test_llm_router.py::test_mock_vulnerable_mode_follows_injection_while_rejected_in_prod PASSED [ 12%]
+Run unit tests: 2026-12-07T07:23:17.9261682Z tests/unit/test_llm_router.py::test_router_circuit_breaker_and_midstream_fallback PASSED [ 13%]
+Run unit tests: 2026-12-07T07:23:17.9784649Z tests/unit/test_llm_router.py::test_router_cancellation_propagates_to_upstream_stream PASSED [ 14%]
+Run unit tests: 2026-12-07T07:23:17.9812499Z tests/unit/test_llm_router.py::test_router_raises_all_unavailable_when_all_providers_fail PASSED [ 14%]
+Run unit tests: 2026-12-07T07:23:17.9821244Z tests/unit/test_llm_router.py::test_circuit_breaker_opens_and_recovers PASSED [ 15%]
+Run unit tests: 2026-12-07T07:23:17.9855748Z tests/unit/test_llm_router.py::test_gemini_provider_interactions_and_embeddings_contract PASSED [ 16%]
+Run unit tests: 2026-12-07T07:23:17.9903458Z tests/unit/test_llm_router.py::test_ollama_and_openai_http_adapters PASSED [ 17%]
+Run unit tests: 2026-12-07T07:23:18.0305324Z tests/unit/test_rag_units.py::test_parse_document_formats_and_validation PASSED [ 18%]
+Run unit tests: 2026-12-07T07:23:18.0318418Z tests/unit/test_rag_units.py::test_chunk_text_overlap_and_embeddings_cosine_similarity PASSED [ 19%]
+Run unit tests: 2026-12-07T07:23:18.0328993Z tests/unit/test_rag_units.py::test_prompt_builder_spotlights_untrusted_context_and_canary PASSED [ 19%]
+Run unit tests: 2026-12-07T07:23:18.0339107Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-chat:use-True] PASSED [ 20%]
+Run unit tests: 2026-12-07T07:23:18.0348190Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:read-True] PASSED [ 21%]
+Run unit tests: 2026-12-07T07:23:18.0357112Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:write-False] PASSED [ 22%]
+Run unit tests: 2026-12-07T07:23:18.0365988Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:delete-False] PASSED [ 23%]
+Run unit tests: 2026-12-07T07:23:18.0374474Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-pii:reveal-False] PASSED [ 23%]
+Run unit tests: 2026-12-07T07:23:18.0382836Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-guardrail:edit-False] PASSED [ 24%]
+Run unit tests: 2026-12-07T07:23:18.0391703Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-user:manage-False] PASSED [ 25%]
+Run unit tests: 2026-12-07T07:23:18.0400483Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-apikey:manage-False] PASSED [ 26%]
+Run unit tests: 2026-12-07T07:23:18.0408648Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-audit:read-False] PASSED [ 27%]
+Run unit tests: 2026-12-07T07:23:18.0416990Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-usage:read-False] PASSED [ 28%]
+Run unit tests: 2026-12-07T07:23:18.0425088Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-cost:read-False] PASSED [ 28%]
+Run unit tests: 2026-12-07T07:23:18.0433144Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-tenant:provision-False] PASSED [ 29%]
+Run unit tests: 2026-12-07T07:23:18.0441508Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-key:rotate-False] PASSED [ 30%]
+Run unit tests: 2026-12-07T07:23:18.0450041Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-chat:use-True] PASSED [ 31%]
+Run unit tests: 2026-12-07T07:23:18.0458258Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:read-True] PASSED [ 32%]
+Run unit tests: 2026-12-07T07:23:18.0466770Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:write-True] PASSED [ 33%]
+Run unit tests: 2026-12-07T07:23:18.0475011Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:delete-True] PASSED [ 33%]
+Run unit tests: 2026-12-07T07:23:18.0483217Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-pii:reveal-False] PASSED [ 34%]
+Run unit tests: 2026-12-07T07:23:18.0491594Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-guardrail:edit-False] PASSED [ 35%]
+Run unit tests: 2026-12-07T07:23:18.0499918Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-user:manage-False] PASSED [ 36%]
+Run unit tests: 2026-12-07T07:23:18.0508240Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-apikey:manage-False] PASSED [ 37%]
+Run unit tests: 2026-12-07T07:23:18.0544865Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-audit:read-False] PASSED [ 38%]
+Run unit tests: 2026-12-07T07:23:18.0553093Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-usage:read-True] PASSED [ 38%]
+Run unit tests: 2026-12-07T07:23:18.0561812Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-cost:read-False] PASSED [ 39%]
+Run unit tests: 2026-12-07T07:23:18.0570470Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-tenant:provision-False] PASSED [ 40%]
+Run unit tests: 2026-12-07T07:23:18.0578795Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-key:rotate-False] PASSED [ 41%]
+Run unit tests: 2026-12-07T07:23:18.0587668Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-chat:use-True] PASSED [ 42%]
+Run unit tests: 2026-12-07T07:23:18.0596669Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:read-True] PASSED [ 42%]
+Run unit tests: 2026-12-07T07:23:18.0615159Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:write-True] PASSED [ 43%]
+Run unit tests: 2026-12-07T07:23:18.0622759Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:delete-True] PASSED [ 44%]
+Run unit tests: 2026-12-07T07:23:18.0631718Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-pii:reveal-True] PASSED [ 45%]
+Run unit tests: 2026-12-07T07:23:18.0635803Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-guardrail:edit-True] PASSED [ 46%]
+Run unit tests: 2026-12-07T07:23:18.0645205Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-user:manage-True] PASSED [ 47%]
+Run unit tests: 2026-12-07T07:23:18.0654423Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-apikey:manage-True] PASSED [ 47%]
+Run unit tests: 2026-12-07T07:23:18.0662962Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-audit:read-True] PASSED [ 48%]
+Run unit tests: 2026-12-07T07:23:18.0673770Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-usage:read-True] PASSED [ 49%]
+Run unit tests: 2026-12-07T07:23:18.0681956Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-cost:read-False] PASSED [ 50%]
+Run unit tests: 2026-12-07T07:23:18.0690760Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-tenant:provision-False] PASSED [ 51%]
+Run unit tests: 2026-12-07T07:23:18.0699193Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-key:rotate-False] PASSED [ 52%]
+Run unit tests: 2026-12-07T07:23:18.0707599Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-chat:use-False] PASSED [ 52%]
+Run unit tests: 2026-12-07T07:23:18.0715953Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:read-False] PASSED [ 53%]
+Run unit tests: 2026-12-07T07:23:18.0724400Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:write-False] PASSED [ 54%]
+Run unit tests: 2026-12-07T07:23:18.0732357Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:delete-False] PASSED [ 55%]
+Run unit tests: 2026-12-07T07:23:18.0740640Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-pii:reveal-False] PASSED [ 56%]
+Run unit tests: 2026-12-07T07:23:18.0748914Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-guardrail:edit-False] PASSED [ 57%]
+Run unit tests: 2026-12-07T07:23:18.0757262Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-user:manage-False] PASSED [ 57%]
+Run unit tests: 2026-12-07T07:23:18.0765122Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-apikey:manage-False] PASSED [ 58%]
+Run unit tests: 2026-12-07T07:23:18.0773307Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-audit:read-True] PASSED [ 59%]
+Run unit tests: 2026-12-07T07:23:18.0781753Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-usage:read-False] PASSED [ 60%]
+Run unit tests: 2026-12-07T07:23:18.0790138Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-cost:read-False] PASSED [ 61%]
+Run unit tests: 2026-12-07T07:23:18.0798508Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-tenant:provision-False] PASSED [ 61%]
+Run unit tests: 2026-12-07T07:23:18.0806916Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-key:rotate-False] PASSED [ 62%]
+Run unit tests: 2026-12-07T07:23:18.0815058Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-chat:use-False] PASSED [ 63%]
+Run unit tests: 2026-12-07T07:23:18.0823153Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:read-False] PASSED [ 64%]
+Run unit tests: 2026-12-07T07:23:18.0831504Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:write-False] PASSED [ 65%]
+Run unit tests: 2026-12-07T07:23:18.0839665Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:delete-False] PASSED [ 66%]
+Run unit tests: 2026-12-07T07:23:18.0847814Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-pii:reveal-False] PASSED [ 66%]
+Run unit tests: 2026-12-07T07:23:18.0856230Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-guardrail:edit-False] PASSED [ 67%]
+Run unit tests: 2026-12-07T07:23:18.0864743Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-user:manage-False] PASSED [ 68%]
+Run unit tests: 2026-12-07T07:23:18.0883679Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-apikey:manage-False] PASSED [ 69%]
+Run unit tests: 2026-12-07T07:23:18.0886354Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-audit:read-False] PASSED [ 70%]
+Run unit tests: 2026-12-07T07:23:18.0891517Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-usage:read-False] PASSED [ 71%]
+Run unit tests: 2026-12-07T07:23:18.0900276Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-cost:read-True] PASSED [ 71%]
+Run unit tests: 2026-12-07T07:23:18.0908571Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-tenant:provision-False] PASSED [ 72%]
+Run unit tests: 2026-12-07T07:23:18.0916837Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-key:rotate-False] PASSED [ 73%]
+Run unit tests: 2026-12-07T07:23:18.0925041Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-chat:use-False] PASSED [ 74%]
+Run unit tests: 2026-12-07T07:23:18.0933216Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:read-False] PASSED [ 75%]
+Run unit tests: 2026-12-07T07:23:18.0941361Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:write-False] PASSED [ 76%]
+Run unit tests: 2026-12-07T07:23:18.0949658Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:delete-False] PASSED [ 76%]
+Run unit tests: 2026-12-07T07:23:18.0957842Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-pii:reveal-False] PASSED [ 77%]
+Run unit tests: 2026-12-07T07:23:18.0966123Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-guardrail:edit-False] PASSED [ 78%]
+Run unit tests: 2026-12-07T07:23:18.0974275Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-user:manage-True] PASSED [ 79%]
+Run unit tests: 2026-12-07T07:23:18.0981994Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-apikey:manage-True] PASSED [ 80%]
+Run unit tests: 2026-12-07T07:23:18.0990332Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-audit:read-True] PASSED [ 80%]
+Run unit tests: 2026-12-07T07:23:18.0998498Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-usage:read-True] PASSED [ 81%]
+Run unit tests: 2026-12-07T07:23:18.1006931Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-cost:read-True] PASSED [ 82%]
+Run unit tests: 2026-12-07T07:23:18.1017154Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-tenant:provision-True] PASSED [ 83%]
+Run unit tests: 2026-12-07T07:23:18.1025598Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-key:rotate-True] PASSED [ 84%]
+Run unit tests: 2026-12-07T07:23:18.1033697Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-chat:use-True] PASSED [ 85%]
+Run unit tests: 2026-12-07T07:23:18.1041727Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:read-True] PASSED [ 85%]
+Run unit tests: 2026-12-07T07:23:18.1050056Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:write-False] PASSED [ 86%]
+Run unit tests: 2026-12-07T07:23:18.1058392Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:delete-False] PASSED [ 87%]
+Run unit tests: 2026-12-07T07:23:18.1066463Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-pii:reveal-False] PASSED [ 88%]
+Run unit tests: 2026-12-07T07:23:18.1074629Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-guardrail:edit-False] PASSED [ 89%]
+Run unit tests: 2026-12-07T07:23:18.1082412Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-user:manage-False] PASSED [ 90%]
+Run unit tests: 2026-12-07T07:23:18.1090725Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-apikey:manage-False] PASSED [ 90%]
+Run unit tests: 2026-12-07T07:23:18.1098763Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-audit:read-False] PASSED [ 91%]
+Run unit tests: 2026-12-07T07:23:18.1106998Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-usage:read-False] PASSED [ 92%]
+Run unit tests: 2026-12-07T07:23:18.1115053Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-cost:read-False] PASSED [ 93%]
+Run unit tests: 2026-12-07T07:23:18.1123142Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-tenant:provision-False] PASSED [ 94%]
+Run unit tests: 2026-12-07T07:23:18.1131550Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-key:rotate-False] PASSED [ 95%]
+Run unit tests: 2026-12-07T07:23:18.1139220Z tests/unit/test_rbac_matrix.py::test_api_key_scope_intersection_never_escalates PASSED [ 95%]
+Run unit tests: 2026-12-07T07:23:18.1285685Z tests/unit/test_rbac_matrix.py::test_every_v1_route_declares_explicit_auth_policy PASSED [ 96%]
+Run unit tests: 2026-12-07T07:23:18.1479757Z tests/unit/test_rbac_matrix.py::test_undecorated_route_fails_closed_at_runtime PASSED [ 97%]
+Run unit tests: 2026-12-07T07:23:18.2126093Z tests/unit/test_rbac_matrix.py::test_no_openapi_schema_accepts_tenant_id_input PASSED [ 98%]
+Run unit tests: 2026-12-07T07:23:18.2226328Z tests/unit/test_repositories_ast.py::test_repository_functions_never_accept_tenant_id_parameter PASSED [ 99%]
+Run unit tests: 2026-12-07T07:23:18.8520565Z tests/unit/test_repositories_ast.py::test_require_tenant_id_fails_closed_when_unbound PASSED [100%]
+Run unit tests: 2026-12-07T07:23:18.8521756Z 
+Run unit tests: 2026-12-07T07:23:18.8522300Z ============================= 121 passed in 6.53s ==============================
+Scan git history and workspace with gitleaks: ﻿2026-12-07T07:23:19.5073137Z ##[group]Run curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5075132Z ^[[36;1mcurl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5075801Z ^[[36;1m  | tar -xz -C /tmp gitleaks^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5076168Z ^[[36;1m/tmp/gitleaks git --no-banner --redact --verbose^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5076573Z ^[[36;1m/tmp/gitleaks dir . --no-banner --redact --verbose^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5110628Z shell: /usr/bin/bash -e {0}
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5110923Z env:
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5111194Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:19.5111532Z ##[endgroup]
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:20.5785888Z ^[[90m7:23AM^[[0m ^[[32mINF^[[0m ^[[1m17 commits scanned.^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:20.5787182Z ^[[90m7:23AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~743732 bytes (743.73 KB) in 487ms^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:20.5788080Z ^[[90m7:23AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:21.3565913Z ^[[90m7:23AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~1221123 bytes (1.22 MB) in 271ms^[[0m
+Scan git history and workspace with gitleaks: 2026-12-07T07:23:21.3567155Z ^[[90m7:23AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Run Testcontainers integration tests: ﻿2026-12-07T07:23:33.8811377Z ##[group]Run uv run pytest -v tests/integration
+Run Testcontainers integration tests: 2026-12-07T07:23:33.8811823Z ^[[36;1muv run pytest -v tests/integration^[[0m
+Run Testcontainers integration tests: 2026-12-07T07:23:33.8845051Z shell: /usr/bin/bash -e {0}
+Run Testcontainers integration tests: 2026-12-07T07:23:33.8845322Z env:
+Run Testcontainers integration tests: 2026-12-07T07:23:33.8845580Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Run Testcontainers integration tests: 2026-12-07T07:23:33.8845918Z ##[endgroup]
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2822580Z ============================= test session starts ==============================
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2824035Z platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /home/runner/work/aegis/aegis/.venv/bin/python
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2825150Z cachedir: .pytest_cache
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2826507Z hypothesis profile 'ci' -> database=None, deadline=None, print_blob=True, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2827937Z rootdir: /home/runner/work/aegis/aegis
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2842576Z configfile: pyproject.toml
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2843514Z plugins: anyio-4.16.0, hypothesis-6.170.29, asyncio-0.26.0, platformdirs-4.14.9
+Run Testcontainers integration tests: 2026-12-07T07:23:35.2844988Z asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+Run Testcontainers integration tests: 2026-12-07T07:23:39.0677668Z collecting ... collected 4 items
+Run Testcontainers integration tests: 2026-12-07T07:23:39.0678585Z 
+Run Testcontainers integration tests: 2026-12-07T07:24:38.1575044Z tests/integration/test_keycloak_sso.py::test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning PASSED [ 25%]
+Run Testcontainers integration tests: 2026-12-07T07:24:42.4030890Z tests/integration/test_rag_and_chat.py::test_phase_03_rag_upload_streaming_isolation_and_resilience PASSED [ 50%]
+Run Testcontainers integration tests: 2026-12-07T07:24:45.3383621Z tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [ 75%]
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1081955Z tests/integration/test_rls_isolation_prover.py::test_phase_02_rls_isolation_prover_suite PASSED [100%]
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1083805Z 
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1084606Z =============================== warnings summary ===============================
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1085886Z .venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1089168Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1095214Z     @wait_container_is_ready()
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1095955Z 
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1096479Z .venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1099296Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1101790Z     @wait_container_is_ready()
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1102387Z 
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1102955Z .venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1105515Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1108035Z     @wait_container_is_ready(redis.exceptions.ConnectionError)
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1108624Z 
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1109126Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Run Testcontainers integration tests: 2026-12-07T07:24:49.1110034Z =================== 4 passed, 3 warnings in 73.73s (0:01:13) ===================
+Run Tenant Isolation Prover and generate report artifact: ﻿2026-12-07T07:24:49.6999226Z ##[group]Run uv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:49.7000122Z ^[[36;1muv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json^[[0m
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:49.7033523Z shell: /usr/bin/bash -e {0}
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:49.7033810Z env:
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:49.7034066Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:49.7034388Z ##[endgroup]
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.2616078Z INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.2617378Z INFO  [alembic.runtime.migration] Will assume transactional DDL.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.2715017Z INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.2730749Z INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.2959521Z INFO  [alembic.runtime.migration] Running upgrade 0002_identity_tables -> 0003_tenant_isolation_core, PostgreSQL isolation roles, FORCE RLS, encrypted content tables, and lookup directory.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:53.3928472Z INFO  [alembic.runtime.migration] Running upgrade 0003_tenant_isolation_core -> 0004_rag_chat_and_canaries, Enable pgvector, add HNSW/FTS columns on chunks, and create messages/canaries/ingest_jobs.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7712129Z [PASS] MUTATION_DROP_RLS (CI Guard): caught_by_lint=True, caught_by_query=True, restored_verified=True
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7713944Z [PASS] HYPOTHESIS_STATEFUL (L2 / L3 / L6): Verified 15 randomized traces x 8 steps against strict per-tenant oracle.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7715553Z [PASS] SCHEMA_LINT (Catalog): Verified 9 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7717706Z [PASS] V1_RAW_SQL_NO_TENANT (L1 / L2): 0 rows returned across ['users', 'api_keys', 'tenant_keys', 'documents', 'chunks', 'conversations', 'messages', 'canaries', 'ingest_jobs'] without tenant context; direct platform.tenants SELECT denied.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7719811Z [PASS] V2_POOL_POISONING (L2): Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7721264Z [PASS] V3_CROSS_TENANT_DML_SPOOF (L2 / L3): Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7725618Z [PASS] V4_COMPOSITE_FK_HIJACK (L4): Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, Message->Conversation, and IngestJob->Document links independently of RLS.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7727574Z [PASS] V5_API_IDOR_UNIFORM_404 (L3 / L5): Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7729342Z [PASS] V6_SPOOF_HEADER_BODY_IGNORED (L1 / Rule Zero): Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7731007Z [PASS] V7_CIPHERTEXT_COPY_AAD_FAIL (L6): AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.
+Run Tenant Isolation Prover and generate report artifact: 2026-12-07T07:24:54.7732600Z [PASS] V8_ROTATION_AND_CRYPTO_SHRED (L6): Rotated Orbit DEK v1->v2, crypto-shredded Orbit keys (v1 & v2 unreadable), Vertex unaffected.
+Boot core Compose stack and verify /v1/readyz: ﻿2026-12-07T07:24:56.0484937Z ##[group]Run make up
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0485255Z ^[[36;1mmake up^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0485491Z ^[[36;1mfor i in $(seq 1 30); do^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0485954Z ^[[36;1m  if curl -sf -H "X-Request-ID: ci-readyz-1" http://localhost:8000/v1/readyz; then^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0486418Z ^[[36;1m    echo ""^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0486645Z ^[[36;1m    break^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0486868Z ^[[36;1m  fi^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0487076Z ^[[36;1m  sleep 2^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0487299Z ^[[36;1mdone^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0487754Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0488497Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-healthz-1" http://localhost:8000/v1/healthz | grep '"status":"ok"'^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0489458Z ^[[36;1mstatus_code=$(curl -s -o /tmp/404.json -w "%{http_code}" -H "X-Request-ID: ci-404-1" http://localhost:8000/v1/missing)^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0490002Z ^[[36;1mtest "$status_code" = "404"^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0490344Z ^[[36;1mgrep '"code":"not_found"' /tmp/404.json^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0490898Z ^[[36;1mme_status=$(curl -s -o /tmp/me401.json -w "%{http_code}" -H "X-Request-ID: ci-me-401" http://localhost:8000/v1/me)^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0491430Z ^[[36;1mtest "$me_status" = "401"^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0491757Z ^[[36;1mgrep '"code":"unauthorized"' /tmp/me401.json^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0492681Z ^[[36;1mdocker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'^[[0m
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0525470Z shell: /usr/bin/bash -e {0}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0525739Z env:
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0526001Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0526352Z ##[endgroup]
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.0813126Z docker compose -f ops/compose/compose.yaml --profile core up -d --build
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.6439190Z  Image aegis-migrate Building 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.6440262Z  Image aegis-api Building 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.6440953Z  Image aegis-worker Building 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.7130963Z #1 [internal] load local bake definitions
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.8413080Z #1 reading from stdin 1.37kB done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.8430597Z #1 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.8431211Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.8431730Z #2 [api internal] load build definition from Dockerfile
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:56.8435364Z #2 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0449591Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0450287Z #2 [migrate internal] load build definition from Dockerfile
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0450819Z #2 transferring dockerfile: 1.13kB done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0451653Z #2 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0451891Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0452511Z #3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0453189Z #3 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0453841Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.0461197Z #4 [worker] resolve image config for docker-image://docker.io/docker/dockerfile:1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.3568695Z #4 DONE 0.4s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.3569449Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.3571163Z #5 [migrate] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.3575981Z #5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.3577477Z #5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.5120268Z #5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.5121535Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.5344228Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.6723715Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.6725084Z #5 DONE 0.3s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.6725902Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.6726618Z #6 [api internal] load metadata for docker.io/library/python:3.12-slim
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8381900Z #6 ...
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8382354Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8382718Z #7 [auth] library/python:pull token for registry-1.docker.io
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8383385Z #7 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8383623Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:57.8384062Z #6 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0788150Z #6 DONE 0.3s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0796977Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0797885Z #8 [migrate internal] load .dockerignore
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0801948Z #8 transferring context: 2B done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0803406Z #8 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0803899Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.0809744Z #9 [migrate internal] load build context
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1837231Z #9 transferring context: 873.33kB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1838163Z #9 DONE 0.1s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1838643Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1839713Z #10 [migrate builder 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1843124Z #10 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1845975Z #10 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.1847216Z #10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.3188726Z #10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.3190817Z #10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.3192704Z #10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.2s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.4722509Z #10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.2s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:58.4725209Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.1463506Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.8s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.3816802Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.8s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.3817938Z #10 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.3818752Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.7180130Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.5s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.7181591Z #10 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.9160823Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.5s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.9162727Z #10 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.9163832Z #10 DONE 1.7s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.9164176Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:24:59.9165007Z #11 [migrate runtime 2/6] RUN groupadd --gid 10001 aegis     && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin aegis
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3153642Z #11 DONE 0.5s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3154312Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3154539Z #12 [worker builder 2/6] WORKDIR /app
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3155081Z #12 DONE 0.4s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3155307Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.3155519Z #13 [api runtime 3/6] WORKDIR /app
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.4665889Z #13 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.4666553Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:00.4667408Z #14 [api builder 3/6] RUN pip install --no-cache-dir uv==0.13.12
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:01.9885246Z #14 1.796 Collecting uv==0.13.12
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.2942790Z #14 1.927    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.9/17.9 MB 206.3 MB/s eta 0:00:00
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.2955365Z #14 1.951 Installing collected packages: uv
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.4903728Z #14 2.135 Successfully installed uv-0.13.12
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.4907835Z #14 2.136 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.4911382Z #14 2.198 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.4912528Z #14 2.198 [notice] A new release of pip is available: 25.0.1 -> 26.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.4914289Z #14 2.198 [notice] To update, run: pip install --upgrade pip
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7391596Z #14 DONE 2.3s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7391954Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7392791Z #15 [worker builder 4/6] COPY pyproject.toml uv.lock README.md ./
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7393902Z #15 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7394423Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7395197Z #16 [worker builder 5/6] COPY apps ./apps
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7395867Z #16 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7396260Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.7396768Z #17 [worker builder 6/6] RUN uv sync --frozen --no-dev --no-editable
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.9107756Z #17 0.323 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:02.9109100Z #17 0.323 Creating virtual environment at: .venv
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.0283360Z #17 0.351    Building aegis @ file:///app
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.5245101Z #17 0.810  Downloaded pydantic-core
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.5248764Z #17 0.888  Downloaded asyncpg
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.5250099Z #17 0.895  Downloaded google-genai
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.5251150Z #17 0.936  Downloaded sqlalchemy
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.6821822Z #17 0.940  Downloaded lxml
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.6822828Z #17 0.940  Downloaded uvloop
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:03.6823317Z #17 0.944  Downloaded cryptography
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:04.5233113Z #17 1.776       Built aegis @ file:///app
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:04.5234768Z #17 1.785 Prepared 68 packages in 1.45s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:05.4110110Z #17 2.673 Installed 68 packages in 887ms
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4224433Z #17 8.672 Bytecode compiled 3124 files in 5.99s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4229891Z #17 8.673  + aegis==0.1.0 (from file:///app)
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4235780Z #17 8.673  + alembic==1.20.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4247112Z #17 8.673  + amqp==5.4.2
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4247757Z #17 8.674  + annotated-doc==0.0.7
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4249739Z #17 8.674  + annotated-types==0.8.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4259902Z #17 8.674  + anyio==4.16.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4260652Z #17 8.674  + asyncpg==0.32.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4261379Z #17 8.674  + billiard==4.3.2
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4262138Z #17 8.674  + celery==5.7.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4263882Z #17 8.674  + certifi==2026.11.20
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4264633Z #17 8.674  + cffi==2.1.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4265366Z #17 8.674  + charset-normalizer==3.5.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4266141Z #17 8.674  + click==8.5.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4266812Z #17 8.674  + click-didyoumean==0.3.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4267562Z #17 8.675  + click-plugins==1.1.1.2
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4268295Z #17 8.675  + click-repl==0.4.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4268959Z #17 8.675  + cryptography==51.0.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4269656Z #17 8.677  + distro==1.9.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4270351Z #17 8.677  + fastapi==0.165.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4271049Z #17 8.677  + google-auth==2.63.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4271750Z #17 8.677  + google-genai==3.7.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4272692Z #17 8.677  + greenlet==3.5.6
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4273775Z #17 8.677  + h11==0.16.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4274456Z #17 8.677  + httpcore==1.0.9
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4275444Z #17 8.677  + httpcore2==2.18.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4276164Z #17 8.677  + httptools==0.9.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4276870Z #17 8.677  + httpx==0.29.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4277795Z #17 8.677  + httpx2==2.18.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4278506Z #17 8.677  + idna==3.21
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4279177Z #17 8.677  + kombu==5.7.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4279795Z #17 8.677  + lxml==6.2.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4280440Z #17 8.677  + mako==1.4.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4281031Z #17 8.677  + markupsafe==3.0.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4281673Z #17 8.677  + opentelemetry-api==1.45.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4282867Z #17 8.679  + packaging==26.3
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4283550Z #17 8.679  + pgvector==0.5.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4284242Z #17 8.679  + prompt-toolkit==3.0.53
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4284989Z #17 8.679  + pyasn1==0.6.5
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4285693Z #17 8.679  + pyasn1-modules==0.4.2
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4286467Z #17 8.679  + pycparser==3.12
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4287177Z #17 8.679  + pydantic==2.14.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4287851Z #17 8.680  + pydantic-core==2.50.5
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4288621Z #17 8.680  + pydantic-settings==2.16.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4289450Z #17 8.681  + pyjwt==2.15.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4290209Z #17 8.681  + pypdf==7.3.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4290917Z #17 8.681  + python-dateutil==2.9.0.post0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4291680Z #17 8.681  + python-docx==1.2.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4292598Z #17 8.681  + python-dotenv==1.2.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4293327Z #17 8.681  + python-multipart==0.0.34
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4294063Z #17 8.681  + pyyaml==6.0.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4294734Z #17 8.682  + redis==7.4.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4295497Z #17 8.682  + requests==2.34.2
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4296175Z #17 8.682  + six==1.17.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4296918Z #17 8.682  + sniffio==1.3.1
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4297612Z #17 8.682  + sqlalchemy==2.1.9
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4298296Z #17 8.682  + starlette==1.10.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4299012Z #17 8.682  + tenacity==9.1.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4299694Z #17 8.683  + truststore==0.10.5
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4300414Z #17 8.683  + typing-extensions==4.16.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4301172Z #17 8.683  + typing-inspection==0.4.5
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4301895Z #17 8.683  + tzlocal==5.4.5
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4302723Z #17 8.683  + urllib3==2.8.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4303362Z #17 8.683  + uvicorn==0.55.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4304022Z #17 8.683  + uvloop==0.23.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4304647Z #17 8.684  + vine==5.1.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4305305Z #17 8.684  + watchfiles==1.3.0
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4306003Z #17 8.684  + wcwidth==0.9.6
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.4306679Z #17 8.684  + websockets==17.4
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:11.6444394Z #17 DONE 8.9s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:12.1521842Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:12.1523856Z #18 [worker runtime 4/6] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0727343Z #18 DONE 1.8s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0727801Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0728174Z #19 [migrate runtime 5/6] COPY --chown=10001:10001 alembic.ini ./
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0728889Z #19 DONE 0.1s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0729118Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.0729676Z #20 [migrate runtime 6/6] COPY --chown=10001:10001 apps/api/aegis/db/migrations ./apps/api/aegis/db/migrations
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.2285383Z #20 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.2285711Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.2285884Z #21 [worker] exporting to image
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:14.2286329Z #21 exporting layers
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.4677667Z #21 exporting layers 6.4s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.4679417Z #21 exporting manifest sha256:6ec42d023f6e71bbf64fef31891c91b57a4599b2afc0db84239e4c539c9cc459
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6703076Z #21 exporting manifest sha256:6ec42d023f6e71bbf64fef31891c91b57a4599b2afc0db84239e4c539c9cc459 done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6709023Z #21 exporting config sha256:4df079a28cb8d9c4de2103658c0b237496829a58b612c06c8a1653359c3b403c done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6710772Z #21 exporting attestation manifest sha256:c3223916c6976962185052614b7076b96d25f107aef1ab9cf85980c8905f2464 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6712789Z #21 exporting manifest list sha256:8d2d702e6f4d2dc781a7190f24c26693326b9167d1ab90b2af6fdec100efd377 done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6714137Z #21 naming to docker.io/library/aegis-worker:latest done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:20.6715060Z #21 unpacking to docker.io/library/aegis-worker:latest
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1198188Z #21 ...
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1200229Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1200896Z #22 [migrate] exporting to image
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1204971Z #22 exporting layers 6.4s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1206003Z #22 exporting manifest sha256:809afafc955efddd4575506b6216b4ad92f6c30f009fccf5f562e9de2be2f62a done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1207372Z #22 exporting config sha256:c148c869994f704068e09ffbb25385a820343dcda535ed2a0cb15636706bdefb done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1209475Z #22 exporting attestation manifest sha256:2a6d29d7ff429d3d971520fac71e412a5c247e82d315a576497c2b4c4c006f7f 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1215952Z #22 exporting manifest list sha256:c2bd8c69f2c1119819c6b6296d707d4bdddac641c79795d04282d9516cc3deea done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1218746Z #22 naming to docker.io/library/aegis-migrate:latest done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.1219544Z #22 unpacking to docker.io/library/aegis-migrate:latest
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2708677Z #22 ...
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2709691Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2713236Z #23 [api] exporting to image
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2713765Z #23 exporting layers 6.4s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2714593Z #23 exporting manifest sha256:9ff72b8692dc179cb29d1c2ea10bf5a4ff29a2dbe36ca01173232cb725982207 done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2715838Z #23 exporting config sha256:235a94f86413790ea2920c4b5c21557c895cd17a0241a0230d92cf1b4abc72e3 done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2717195Z #23 exporting attestation manifest sha256:2fc960a19f1f09e2ede7e8793735914ee2481bc65541c01719608f711c0e5b6b 0.0s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2718590Z #23 exporting manifest list sha256:551264e4812e731202b64df2250f974c7cca53e6bfc144d15674102738983d8b done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2719603Z #23 naming to docker.io/library/aegis-api:latest done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:24.2720231Z #23 unpacking to docker.io/library/aegis-api:latest
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.3343372Z #23 unpacking to docker.io/library/aegis-api:latest 4.8s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4427346Z #23 DONE 11.3s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4428583Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4428959Z #22 [migrate] exporting to image
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4429823Z #22 unpacking to docker.io/library/aegis-migrate:latest 4.8s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4430666Z #22 DONE 11.3s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4431033Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4431340Z #21 [worker] exporting to image
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4432569Z #21 unpacking to docker.io/library/aegis-worker:latest 4.9s done
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.4433607Z #21 DONE 11.4s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5456940Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5457585Z #24 [api] resolving provenance for metadata file
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5458272Z #24 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5458517Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5458792Z #25 [migrate] resolving provenance for metadata file
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5463654Z #25 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5463902Z 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5464148Z #26 [worker] resolving provenance for metadata file
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5464726Z #26 DONE 0.0s
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5465127Z  Image aegis-migrate Built 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5465571Z  Image aegis-api Built 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5465988Z  Image aegis-worker Built 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5486583Z  Network aegis_default Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5953298Z  Network aegis_default Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5958319Z  Volume aegis_redisdata Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5983112Z  Volume aegis_redisdata Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5987791Z  Volume aegis_pgdata Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5994499Z  Volume aegis_pgdata Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5998491Z  Container aegis-redis-1 Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:25.5999232Z  Container aegis-postgres-1 Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6074421Z  Container aegis-redis-1 Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6079996Z  Container aegis-postgres-1 Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6080708Z  Container aegis-migrate-1 Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6659310Z  Container aegis-migrate-1 Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6670031Z  Container aegis-api-1 Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.6671378Z  Container aegis-worker-1 Creating 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.7307809Z  Container aegis-api-1 Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.7327253Z  Container aegis-worker-1 Created 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.7783511Z  Container aegis-redis-1 Starting 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:27.7789695Z  Container aegis-postgres-1 Starting 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:28.1055887Z  Container aegis-redis-1 Started 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:28.1521925Z  Container aegis-postgres-1 Started 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:33.6537691Z  Container aegis-postgres-1 Healthy 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:33.6539594Z  Container aegis-migrate-1 Starting 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:33.8064609Z  Container aegis-migrate-1 Started 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:34.3102685Z  Container aegis-redis-1 Healthy 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:34.3103729Z  Container aegis-redis-1 Healthy 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.3085346Z  Container aegis-migrate-1 Exited 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.3089323Z  Container aegis-worker-1 Starting 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.3091527Z  Container aegis-migrate-1 Exited 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.3093379Z  Container aegis-api-1 Starting 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.5493725Z  Container aegis-api-1 Started 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:35.5689186Z  Container aegis-worker-1 Started 
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.6780290Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.6874012Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.6957351Z {"status":"ok"}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.7178223Z {"type":"urn:aegis:error:not_found","title":"Not Found","status":404,"detail":"Not Found","instance":"/v1/missing","code":"not_found","request_id":"ci-404-1"}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.7275850Z {"type":"urn:aegis:error:unauthorized","title":"Authentication failed","status":401,"detail":"Authentication credentials could not be verified.","instance":"/v1/me","code":"unauthorized","request_id":"ci-me-401"}
+Boot core Compose stack and verify /v1/readyz: 2026-12-07T07:25:39.8258931Z api-1  | {"timestamp":"2026-12-07T07:25:39.686254+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":1.85}
