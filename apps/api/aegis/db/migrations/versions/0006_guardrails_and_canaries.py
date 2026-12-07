@@ -1,6 +1,6 @@
 """Add guardrail policies/events tables, chunk quarantine fields, and canary directory.
 
-Revision ID: 0006_guardrails_and_canary_directory
+Revision ID: 0006_guardrails_and_canaries
 Revises: 0005_pii_vault_and_audit_log
 Create Date: 2026-12-07 00:00:00+00:00
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 from aegis.db.rls import disable_tenant_rls, enable_tenant_rls
 
-revision: str = "0006_guardrails_and_canary_directory"
+revision: str = "0006_guardrails_and_canaries"
 down_revision: str | Sequence[str] | None = "0005_pii_vault_and_audit_log"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
