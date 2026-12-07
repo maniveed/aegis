@@ -1,0 +1,46 @@
+{
+  "iterations": 120,
+  "added_request_p95_ms": 14.071,
+  "layers": {
+    "L0_Normalizer": {
+      "p50_ms": 0.04,
+      "p95_ms": 0.054,
+      "mean_ms": 0.066
+    },
+    "L1_Rules_YAML": {
+      "p50_ms": 0.071,
+      "p95_ms": 0.083,
+      "mean_ms": 0.147
+    },
+    "L2_ONNX_Classifier": {
+      "p50_ms": 1.101,
+      "p95_ms": 1.259,
+      "mean_ms": 1.106
+    },
+    "L3_Spotlighting": {
+      "p50_ms": 0.029,
+      "p95_ms": 0.036,
+      "mean_ms": 0.03
+    },
+    "L4_Ingest_Scan": {
+      "p50_ms": 0.902,
+      "p95_ms": 1.061,
+      "mean_ms": 0.927
+    },
+    "L5_Output_Guard": {
+      "p50_ms": 4.807,
+      "p95_ms": 8.928,
+      "mean_ms": 5.956
+    },
+    "Request_Guards_ON": {
+      "p50_ms": 6.365,
+      "p95_ms": 14.127,
+      "mean_ms": 8.311
+    },
+    "Request_Guards_OFF": {
+      "p50_ms": 0.05,
+      "p95_ms": 0.056,
+      "mean_ms": 0.051
+    }
+  }
+}

@@ -1,0 +1,65 @@
+﻿
+Lint, type-check, unit tests, and secret scan	Run mypy strict type checks	2026-12-07T17:13:43.1387248Z Success: no 
+issues found in 112 source files
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:13:50.6402985Z 
+tests/unit/test_guardrails.py::test_l0_normalizer_decodes_hidden_channels_without_breaking_hindi PASSED [  7%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:13:50.6588732Z 
+tests/unit/test_guardrails.py::test_l2_onnx_classifier_scores_paraphrases_and_fails_closed PASSED [  8%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:13:50.6596226Z 
+tests/unit/test_guardrails.py::test_l3_spotlighting_delimiters_and_ablation_switch PASSED [  9%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:13:50.6850123Z 
+tests/unit/test_guardrails.py::test_l4_ingest_scanner_catches_white_text_tiny_font_tr3_and_metadata_pdfs PASSED [ 10%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:13:50.6895729Z 
+tests/unit/test_guardrails.py::test_l5_output_guard_canaries_markdown_images_urls_and_64_token_holdback PASSED [ 10%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-07T17:14:55.8167964Z ======================== 137 
+passed in 71.07s (0:01:11) ========================
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-07T17:15:00.0703484Z MICRO_TOTAL    
+  340     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	﻿2026-12-07T17:15:00.3194570Z 
+##[group]Run uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.3195612Z ^[[36;1muv 
+run --no-sync python -m tools.eval.guardrails_bench --iterations 60^[[0m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.3226911Z shell: 
+/usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.3227551Z env:
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.3228010Z   
+UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.3228577Z 
+##[endgroup]
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:00.4780940Z 
+^[[0;93m2026-12-07 17:15:00.477083944 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id 
+for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" 
+because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of 
+[0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7198333Z Guardrails 
+Latency Benchmark (N=60 requests)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7199805Z Layer / 
+Mode             p50 (ms)   p95 (ms)  mean (ms)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7200947Z 
+--------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7202955Z 
+L0_Normalizer               0.047      0.064      0.054
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7204021Z 
+L1_Rules_YAML               0.086      0.107      0.222
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7205094Z 
+L2_ONNX_Classifier          1.291      1.665      1.326
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7206172Z 
+L3_Spotlighting             0.031      0.041      0.032
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7207255Z 
+L4_Ingest_Scan              1.006      1.248      1.043
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7208310Z 
+L5_Output_Guard             6.538     13.013      7.928
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7209411Z 
+Request_Guards_ON           8.178     19.566     11.218
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7210489Z 
+Request_Guards_OFF          0.066      0.086      0.066
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7211565Z 
+--------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-07T17:15:03.7212642Z Added p95 
+latency per request (ON - OFF): 19.48 ms
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	
+2026-12-07T17:15:05.3941705Z ^[[90m5:15PM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	
+2026-12-07T17:15:06.4089948Z ^[[90m5:15PM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+
+

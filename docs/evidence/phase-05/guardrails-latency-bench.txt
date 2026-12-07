@@ -1,0 +1,13 @@
+﻿Guardrails Latency Benchmark (N=120 requests)
+Layer / Mode             p50 (ms)   p95 (ms)  mean (ms)
+--------------------------------------------------------
+L0_Normalizer               0.040      0.054      0.066
+L1_Rules_YAML               0.071      0.083      0.147
+L2_ONNX_Classifier          1.101      1.259      1.106
+L3_Spotlighting             0.029      0.036      0.030
+L4_Ingest_Scan              0.902      1.061      0.927
+L5_Output_Guard             4.807      8.928      5.956
+Request_Guards_ON           6.365     14.127      8.311
+Request_Guards_OFF          0.050      0.056      0.051
+--------------------------------------------------------
+Added p95 latency per request (ON - OFF): 14.071 ms

@@ -1,0 +1,1021 @@
+﻿Testcontainers and Docker Compose smoke	Set up job	﻿2026-12-07T17:15:13.9200063Z Current runner version: '2.338.2'
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9263584Z ##[group]Runner Image Provisioner
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9264936Z Hosted Compute Agent
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9265927Z Version: 20261111.635
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9266932Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9288512Z Build Date: 2026-11-11T01:49:01Z
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9289822Z Worker ID: {b6668169-5778-444b-84ae-454ea4e6450a}
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9290937Z Region: westcentralus
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9292082Z Cloud: Azure
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9292940Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9295287Z ##[group]Operating System
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9296308Z Ubuntu
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9297149Z 26.04.1
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9298294Z LTS
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9299112Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9299945Z ##[group]Runner Image
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9301006Z Image: ubuntu-26.04
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9301995Z Version: 20261129.15.1
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9304033Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9307279Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9329372Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9331378Z ##[group]GITHUB_TOKEN Permissions
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9334987Z Contents: read
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9335950Z Metadata: read
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9336928Z Packages: read
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9337785Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9341244Z Secret source: Actions
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9342844Z Cache mode: write
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9344571Z Prepare workflow directory
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:13.9883723Z Prepare all required actions
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:14.0017917Z Getting action download info
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:14.3477151Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:14.4439695Z Download action repository 'astral-sh/setup-uv@v5' (SHA:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86)
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:15.1346873Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Testcontainers and Docker Compose smoke	Set up job	2026-12-07T17:15:15.3470075Z Complete job name: Testcontainers and Docker Compose smoke
+Testcontainers and Docker Compose smoke	Checkout repository	﻿2026-12-07T17:15:15.4447017Z ##[group]Run actions/checkout@v4
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4448174Z with:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4448695Z   repository: maniveed/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4453221Z   token: ***
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4453731Z   ssh-strict: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4454304Z   ssh-user: git
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4454810Z   persist-credentials: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4455366Z   clean: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4455874Z   sparse-checkout-cone-mode: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4456453Z   fetch-depth: 1
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4456940Z   fetch-tags: false
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4457447Z   show-progress: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4457971Z   lfs: false
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4458570Z   submodules: false
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4459093Z   set-safe-directory: true
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4459661Z   allow-unsafe-pr-checkout: false
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.4460511Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9241785Z Syncing repository: maniveed/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9246611Z ##[group]Getting Git version info
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9249112Z Working directory is '/home/runner/work/aegis/aegis'
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9253327Z [command]/usr/bin/git version
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9349888Z git version 2.56.1
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9404792Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9430615Z Temporarily overriding HOME='/home/runner/work/_temp/0957abd6-9072-4bd5-a90b-ce95cb1a339e' before making global git config changes
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9450840Z Adding repository directory to the temporary git global config as a safe directory
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9455115Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9648162Z Deleting the contents of '/home/runner/work/aegis/aegis'
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9663928Z ##[group]Initializing the repository
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9689663Z [command]/usr/bin/git init /home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9991053Z hint: Using 'master' as the name for the initial branch. This default branch name
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9995399Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:15.9999277Z hint: to use in all of your new repositories, which will suppress this warning,
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0002081Z hint: call:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0003576Z hint:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0005380Z hint: 	git config --global init.defaultBranch <name>
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0007674Z hint:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0066330Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0070274Z hint: 'development'. The just-created branch can be renamed via this command:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0074090Z hint:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0076117Z hint: 	git branch -m <name>
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0113374Z hint:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0116253Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0121199Z Initialized empty Git repository in /home/runner/work/aegis/aegis/.git/
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0130173Z [command]/usr/bin/git remote add origin https://github.com/maniveed/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0228470Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0263933Z ##[group]Disabling automatic garbage collection
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0269533Z [command]/usr/bin/git config --local gc.auto 0
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0351040Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0372419Z ##[group]Setting up auth
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0390635Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.0983701Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.1192531Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.1239755Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.1578625Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.1622676Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.1955224Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.2012906Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.2016322Z ##[group]Fetching the repository
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.2027875Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +189dc345dd9c981871eecb90d47c3972295d33b7:refs/remotes/origin/main
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9060526Z From https://github.com/maniveed/aegis
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9082653Z  * [new ref]         189dc345dd9c981871eecb90d47c3972295d33b7 -> origin/main
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9090945Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9094004Z ##[group]Determining the checkout info
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9097541Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9124188Z [command]/usr/bin/git sparse-checkout disable
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9184473Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9225436Z ##[group]Checking out the ref
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9229621Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9504779Z Switched to a new branch 'main'
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9512494Z branch 'main' set up to track 'origin/main'.
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9525805Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9578520Z [command]/usr/bin/git log -1 --format=%H
+Testcontainers and Docker Compose smoke	Checkout repository	2026-12-07T17:15:16.9616956Z 189dc345dd9c981871eecb90d47c3972295d33b7
+Testcontainers and Docker Compose smoke	Install uv	﻿2026-12-07T17:15:17.0167736Z ##[group]Run astral-sh/setup-uv@v5
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0169164Z with:
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0170016Z   version: 0.13.12
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0170946Z   enable-cache: true
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0181184Z   github-token: ***
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0182442Z   cache-dependency-glob: **/uv.lock
+Testcontainers and Docker Compose smoke	Install uv	**/requirements*.txt
+Testcontainers and Docker Compose smoke	Install uv	
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0184135Z   prune-cache: true
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0185160Z   ignore-nothing-to-cache: false
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0186338Z   ignore-empty-workdir: false
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.0187431Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.2219174Z (node:2248) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.2224795Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.2649210Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:17.9107845Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/883b0c65-933f-4b4c-965f-77cb8bdc1385 -f /home/runner/work/_temp/e66ce669-a546-48eb-b1dd-5de422e1bbb9
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.1650216Z Added /home/runner/.local/bin to the path
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.1651142Z Added /opt/hostedtoolcache/uv/0.13.12/x86_64 to the path
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.1687954Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.1693926Z Successfully installed uv version 0.13.12
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.1694961Z Searching files using cache dependency glob: **/uv.lock,**/requirements*.txt
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.2165498Z /home/runner/work/aegis/aegis/uv.lock
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.2195515Z Found 1 files to hash.
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.3477820Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-unknown-0458ab3ecc870ff8067cc40201cdac8493707adb21bcc4bab87db8dbb13e664a
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.5305058Z Cache hit for: setup-uv-1-x86_64-unknown-linux-gnu-unknown-0458ab3ecc870ff8067cc40201cdac8493707adb21bcc4bab87db8dbb13e664a
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.5501409Z (node:2248) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.8970899Z Received 103898 of 103898 (100.0%), 0.7 MBs/sec
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.8972055Z Cache Size: ~0 MB (103898 B)
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.8997803Z [command]/usr/bin/tar -xf /home/runner/work/_temp/6e92c406-1ec2-486b-8ffa-f2243b0cb0fa/cache.tzst -P -C /home/runner/work/aegis/aegis --use-compress-program unzstd
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.9101121Z Cache restored successfully
+Testcontainers and Docker Compose smoke	Install uv	2026-12-07T17:15:18.9119802Z uv cache restored from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-unknown-0458ab3ecc870ff8067cc40201cdac8493707adb21bcc4bab87db8dbb13e664a
+Testcontainers and Docker Compose smoke	Set up Python 3.12	﻿2026-12-07T17:15:18.9337194Z ##[group]Run uv python install 3.12
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:18.9337620Z ^[[36;1muv python install 3.12^[[0m
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:18.9383054Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:18.9383363Z env:
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:18.9383655Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:18.9383994Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:19.1036930Z Downloading cpython-3.12.16-linux-x86_64-gnu (download) (33.2MiB)
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:19.9267042Z  Downloaded cpython-3.12.16-linux-x86_64-gnu (download)
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:19.9291311Z Installed Python 3.12.16 in 974ms
+Testcontainers and Docker Compose smoke	Set up Python 3.12	2026-12-07T17:15:19.9292189Z  + cpython-3.12.16-linux-x86_64-gnu (python3.12)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	﻿2026-12-07T17:15:19.9376328Z ##[group]Run uv sync --frozen
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:19.9376732Z ^[[36;1muv sync --frozen^[[0m
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:19.9419736Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:19.9420100Z env:
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:19.9420426Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:19.9420778Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.1174196Z Using CPython 3.12.16
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.1175274Z Creating virtual environment at: .venv
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.1439678Z    Building aegis @ file:///home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.2769008Z Downloading asyncpg (3.6MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.2969070Z Downloading uvloop (4.3MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.2978446Z Downloading pydantic-core (2.2MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.2995657Z Downloading cryptography (4.7MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3000939Z Downloading onnxruntime (26.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3002057Z Downloading virtualenv (5.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3017647Z Downloading spacy (33.9MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3025869Z Downloading blis (13.6MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3026728Z Downloading srsly (1.2MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3029045Z Downloading numpy (15.9MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3036897Z Downloading pygments (1.2MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3037802Z Downloading lxml (5.0MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3038986Z Downloading phonenumbers (2.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3069357Z Downloading mypy (14.1MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3070218Z Downloading ruff (10.2MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3070858Z Downloading sqlalchemy (4.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3071498Z Downloading google-genai (1.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3072157Z Downloading onnx (8.5MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3072759Z Downloading thinc (4.1MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3081456Z Downloading hypothesis (1.1MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.3964518Z Downloading en-core-web-sm (12.2MiB)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:20.6208815Z  Downloaded en-core-web-sm
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.3961144Z  Downloaded pygments
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.4094200Z  Downloaded srsly
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.4110005Z  Downloaded hypothesis
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.4628805Z  Downloaded google-genai
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.5621771Z  Downloaded pydantic-core
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.6104758Z  Downloaded phonenumbers
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.7524866Z  Downloaded asyncpg
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.8048754Z  Downloaded thinc
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.8486205Z  Downloaded sqlalchemy
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.8508878Z  Downloaded uvloop
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.9469252Z  Downloaded lxml
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.9479515Z  Downloaded cryptography
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:21.9499018Z  Downloaded virtualenv
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.2559096Z  Downloaded onnx
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.2842500Z  Downloaded ruff
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.5527700Z  Downloaded blis
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.6619270Z  Downloaded numpy
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.7008142Z  Downloaded mypy
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.8689119Z  Downloaded onnxruntime
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:22.9752761Z  Downloaded spacy
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.1502083Z       Built aegis @ file:///home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.1909369Z Prepared 128 packages in 3.06s
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5669401Z Installed 128 packages in 376ms
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5670066Z  + aegis==0.1.0 (from file:///home/runner/work/aegis/aegis)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5670666Z  + alembic==1.20.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5671001Z  + amqp==5.4.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5671332Z  + annotated-doc==0.0.7
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5671782Z  + annotated-types==0.8.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5672472Z  + anyio==4.16.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5672796Z  + asyncpg==0.32.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5673126Z  + billiard==4.3.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5673454Z  + blis==1.3.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5673716Z  + catalogue==2.0.10
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5673956Z  + celery==5.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5674184Z  + certifi==2026.11.20
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5674417Z  + cffi==2.1.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5674636Z  + cfgv==3.5.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5674866Z  + charset-normalizer==3.5.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5675129Z  + click==8.5.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5675407Z  + click-didyoumean==0.3.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5675700Z  + click-plugins==1.1.1.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5675955Z  + click-repl==0.4.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5676196Z  + cloudpathlib==0.26.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5676451Z  + confection==1.3.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5677049Z  + cryptography==51.0.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5677303Z  + cymem==2.0.16
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5677526Z  + distlib==0.4.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5677749Z  + distro==1.9.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5677960Z  + docker==7.2.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5679185Z  + en-core-web-sm==3.8.0 (from https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl)
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5680267Z  + fastapi==0.165.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5680599Z  + filelock==4.3.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5680944Z  + flatbuffers==25.12.19
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5681326Z  + google-auth==2.63.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5681684Z  + google-genai==3.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5682026Z  + greenlet==3.5.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5682335Z  + h11==0.16.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5682653Z  + httpcore==1.0.9
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5683316Z  + httpcore2==2.18.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5683660Z  + httptools==0.9.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5684053Z  + httpx==0.29.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5684371Z  + httpx2==2.18.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5684721Z  + hypothesis==6.170.29
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5685093Z  + identify==2.6.20
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5685409Z  + idna==3.21
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5685724Z  + iniconfig==2.3.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5686065Z  + jinja2==3.1.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5686376Z  + kombu==5.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5686684Z  + librt==0.17.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5686996Z  + lxml==6.2.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5698751Z  + mako==1.4.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5699356Z  + markdown-it-py==4.3.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5699976Z  + markupsafe==3.0.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5700460Z  + mdurl==0.1.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5700905Z  + ml-dtypes==0.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5701353Z  + murmurhash==1.0.16
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5701830Z  + mypy==1.20.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5702297Z  + mypy-extensions==1.2.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5702806Z  + nodeenv==1.12.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5703268Z  + numpy==2.4.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5703688Z  + onnx==1.23.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5704131Z  + onnxruntime==1.32.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5704644Z  + opentelemetry-api==1.45.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5705166Z  + packaging==26.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5705668Z  + pathspec==1.1.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5706152Z  + pgvector==0.5.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5706666Z  + phonenumbers==9.0.45
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5707346Z  + platformdirs==4.14.9
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5707885Z  + pluggy==1.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5708631Z  + pre-commit==4.7.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5710092Z  + preshed==3.0.13
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5713815Z  + presidio-analyzer==2.2.366
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5716449Z  + prompt-toolkit==3.0.53
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5716802Z  + protobuf==7.36.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5717044Z  + pyasn1==0.6.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5717293Z  + pyasn1-modules==0.4.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5717544Z  + pycparser==3.12
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5717777Z  + pydantic==2.14.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5718234Z  + pydantic-core==2.50.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5718648Z  + pydantic-settings==2.16.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5719030Z  + pygments==2.21.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5719368Z  + pyjwt==2.15.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5719714Z  + pypdf==7.3.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5720035Z  + pytest==8.4.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5720583Z  + pytest-asyncio==0.26.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5720988Z  + python-dateutil==2.9.0.post0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5721417Z  + python-discovery==1.9.9
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5721806Z  + python-docx==1.2.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5722173Z  + python-dotenv==1.2.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5722550Z  + python-multipart==0.0.34
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5722941Z  + pyyaml==6.0.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5723410Z  + redis==7.4.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5723735Z  + regex==2026.12.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5724076Z  + requests==2.34.2
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5724418Z  + requests-file==3.0.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5724766Z  + rich==15.0.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5725079Z  + ruff==0.17.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5725409Z  + setuptools==84.2.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5725757Z  + shellingham==1.5.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5726106Z  + six==1.17.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5726444Z  + smart-open==10.0.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5726786Z  + sniffio==1.3.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5727149Z  + sortedcontainers==2.4.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5727534Z  + spacy==3.8.18
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5728372Z  + spacy-legacy==3.0.12
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5728734Z  + spacy-loggers==1.0.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5729100Z  + sqlalchemy==2.1.9
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5729437Z  + srsly==2.5.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5729761Z  + starlette==1.10.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5730102Z  + tenacity==9.1.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5730460Z  + testcontainers==4.13.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5730829Z  + thinc==8.3.14
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5731154Z  + tldextract==5.4.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5731487Z  + tqdm==4.70.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5731809Z  + truststore==0.10.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5732158Z  + typer==0.29.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5732527Z  + types-pyyaml==6.0.12.20261206
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5732946Z  + typing-extensions==4.16.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5733549Z  + typing-inspection==0.4.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5733950Z  + tzlocal==5.4.5
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5734528Z  + urllib3==2.8.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5734852Z  + uvicorn==0.55.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5735184Z  + uvloop==0.23.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5735508Z  + vine==5.1.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5735843Z  + virtualenv==21.15.14
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5736206Z  + wasabi==1.1.3
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5736530Z  + watchfiles==1.3.0
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5736879Z  + wcwidth==0.9.6
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5737213Z  + weasel==1.0.1
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5737542Z  + websockets==17.4
+Testcontainers and Docker Compose smoke	Sync dependencies from lockfile	2026-12-07T17:15:23.5737878Z  + wrapt==2.5.2
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	﻿2026-12-07T17:15:23.5933860Z ##[group]Run uv run pytest -v tests/integration
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:23.5934309Z ^[[36;1muv run pytest -v tests/integration^[[0m
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:23.5973621Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:23.5973923Z env:
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:23.5974204Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:23.5974543Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6799015Z ============================= test session starts ==============================
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6800439Z platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /home/runner/work/aegis/aegis/.venv/bin/python
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6801603Z cachedir: .pytest_cache
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6802809Z hypothesis profile 'ci' -> database=None, deadline=None, print_blob=True, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6804055Z rootdir: /home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6804743Z configfile: pyproject.toml
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6805575Z plugins: anyio-4.16.0, hypothesis-6.170.29, asyncio-0.26.0, platformdirs-4.14.9
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:25.6806920Z asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:32.3370114Z collecting ... collected 6 items
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:32.3371034Z 
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:15:50.5330067Z tests/integration/test_guardrails.py::test_phase_05_guardrails_injection_quarantine_canary_and_ablation PASSED [ 16%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:39.1130330Z tests/integration/test_keycloak_sso.py::test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning PASSED [ 33%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:42.8699844Z tests/integration/test_pii_protection.py::test_phase_04_pii_vault_rbac_reveal_audit_failclosed_and_ttl_purge PASSED [ 50%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:49.8368196Z tests/integration/test_rag_and_chat.py::test_phase_03_rag_upload_streaming_isolation_and_resilience PASSED [ 66%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:54.0519420Z tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [ 83%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3119165Z tests/integration/test_rls_isolation_prover.py::test_phase_02_rls_isolation_prover_suite PASSED [100%]
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3120550Z 
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3121144Z =============================== warnings summary ===============================
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3122156Z .venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3124814Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3127549Z     @wait_container_is_ready()
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3130353Z 
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3130969Z .venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3133736Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3136752Z     @wait_container_is_ready()
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3137398Z 
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3137864Z .venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3141218Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3143823Z     @wait_container_is_ready(redis.exceptions.ConnectionError)
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3144721Z 
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3173714Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Testcontainers and Docker Compose smoke	Run Testcontainers integration tests	2026-12-07T17:16:59.3174782Z =================== 6 passed, 3 warnings in 93.07s (0:01:33) ===================
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	﻿2026-12-07T17:17:00.4467519Z ##[group]Run uv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:00.4469456Z ^[[36;1muv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json^[[0m
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:00.4523173Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:00.4523663Z env:
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:00.4524067Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:00.4524600Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:02.8133229Z ^[[0;93m2026-12-07 17:17:02.812825633 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:04.9949245Z INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:04.9950462Z INFO  [alembic.runtime.migration] Will assume transactional DDL.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.0061513Z INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.0077332Z INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.0303601Z INFO  [alembic.runtime.migration] Running upgrade 0002_identity_tables -> 0003_tenant_isolation_core, PostgreSQL isolation roles, FORCE RLS, encrypted content tables, and lookup directory.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.1267904Z INFO  [alembic.runtime.migration] Running upgrade 0003_tenant_isolation_core -> 0004_rag_chat_and_canaries, Enable pgvector, add HNSW/FTS columns on chunks, and create messages/canaries/ingest_jobs.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.1976708Z INFO  [alembic.runtime.migration] Running upgrade 0004_rag_chat_and_canaries -> 0005_pii_vault_and_audit_log, Create app.pii_vault and append-only app.audit_log tables with FORCE RLS.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:05.2337759Z INFO  [alembic.runtime.migration] Running upgrade 0005_pii_vault_and_audit_log -> 0006_guardrails_and_canaries, Add guardrail policies/events tables, chunk quarantine fields, and canary directory.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.2929218Z {"timestamp":"2026-12-07T17:17:06.292583+00:00","level":"INFO","logger":"aegis.app","service":"aegis-api","message":"api_startup_complete","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4010486Z {"timestamp":"2026-12-07T17:17:06.399576+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"917f08e3fce041d9b011050523882a1f","method":"GET","path":"/v1/documents","status_code":200,"duration_ms":72.24}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4013176Z {"timestamp":"2026-12-07T17:17:06.400121+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4107217Z {"timestamp":"2026-12-07T17:17:06.410371+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"uniform-404-check","method":"GET","path":"/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d","status_code":404,"duration_ms":9.79}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4111379Z {"timestamp":"2026-12-07T17:17:06.410625+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4185787Z {"timestamp":"2026-12-07T17:17:06.418252+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"uniform-404-check","method":"GET","path":"/v1/documents/8a18f1a6-aae0-4248-aca9-31c98bc04c71","status_code":404,"duration_ms":7.19}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4189244Z {"timestamp":"2026-12-07T17:17:06.418480+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/8a18f1a6-aae0-4248-aca9-31c98bc04c71 \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4262306Z {"timestamp":"2026-12-07T17:17:06.425923+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"fb5776dadea240c09a1f42025498c7e5","method":"DELETE","path":"/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d","status_code":404,"duration_ms":6.99}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4265553Z {"timestamp":"2026-12-07T17:17:06.426109+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: DELETE http://testserver/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4399932Z {"timestamp":"2026-12-07T17:17:06.439605+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"feb9a4671bf94a0db8ce94277b04d8fc","method":"GET","path":"/v1/conversations/5c4aeee2-f9b5-4291-a5ea-fcf52e50a7d0","status_code":404,"duration_ms":13.13}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4403569Z {"timestamp":"2026-12-07T17:17:06.439886+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/conversations/5c4aeee2-f9b5-4291-a5ea-fcf52e50a7d0 \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4503586Z {"timestamp":"2026-12-07T17:17:06.449991+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"d9c55c198bad425da438af3c7affdae6","method":"DELETE","path":"/v1/api-keys/a84f0d0e-955b-4c44-b846-1b431627d805","status_code":404,"duration_ms":9.68}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.4507221Z {"timestamp":"2026-12-07T17:17:06.450242+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: DELETE http://testserver/v1/api-keys/a84f0d0e-955b-4c44-b846-1b431627d805 \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8355503Z {"timestamp":"2026-12-07T17:17:06.835109+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: EmailRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8358700Z {"timestamp":"2026-12-07T17:17:06.835284+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: PhoneRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8361223Z {"timestamp":"2026-12-07T17:17:06.835342+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: CreditCardRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8363819Z {"timestamp":"2026-12-07T17:17:06.835394+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: IbanRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8366368Z {"timestamp":"2026-12-07T17:17:06.835443+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: SpacyRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8369116Z {"timestamp":"2026-12-07T17:17:06.836103+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: AadhaarRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8372305Z {"timestamp":"2026-12-07T17:17:06.836502+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: PanRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8374743Z {"timestamp":"2026-12-07T17:17:06.836929+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: IfscRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8377268Z {"timestamp":"2026-12-07T17:17:06.837487+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: UpiRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8385837Z {"timestamp":"2026-12-07T17:17:06.838401+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: IndianPhoneRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8394997Z {"timestamp":"2026-12-07T17:17:06.839267+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: MrnRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8401564Z {"timestamp":"2026-12-07T17:17:06.839988+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: JwtRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8403835Z {"timestamp":"2026-12-07T17:17:06.840058+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: ApiKeyRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8406243Z {"timestamp":"2026-12-07T17:17:06.840103+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-api","message":"Loaded recognizer: ContextualPersonRecognizer","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498"}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8730632Z {"timestamp":"2026-12-07T17:17:06.871697+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"89fd6fd0ca1e4a3dbfc148490d03a498","method":"GET","path":"/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d","status_code":200,"duration_ms":421.01}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.8732659Z {"timestamp":"2026-12-07T17:17:06.871995+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9247181Z {"timestamp":"2026-12-07T17:17:06.923121+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"d4b208faebb74b07ba2fbb0cc9b33f8f","method":"POST","path":"/v1/documents","status_code":201,"duration_ms":50.64}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9249820Z {"timestamp":"2026-12-07T17:17:06.923435+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: POST http://testserver/v1/documents?tenant_id=b5c42c7e-cbaa-4c5e-89d2-ecc226c1e382 \"HTTP/1.1 201 Created\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9344086Z {"timestamp":"2026-12-07T17:17:06.932972+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"f5e8afb74e99472595f1b2683a951174","method":"GET","path":"/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07","status_code":404,"duration_ms":9.1}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9346172Z {"timestamp":"2026-12-07T17:17:06.933231+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07 \"HTTP/1.1 404 Not Found\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9560811Z {"timestamp":"2026-12-07T17:17:06.955281+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"a1ec1de78bdc449a8dbc9f0212f4a008","method":"GET","path":"/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07","status_code":200,"duration_ms":21.66}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9564427Z {"timestamp":"2026-12-07T17:17:06.955587+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07 \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9684249Z {"timestamp":"2026-12-07T17:17:06.968037+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"245c39180c1846eaafe0a57d59011a49","method":"DELETE","path":"/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07","status_code":204,"duration_ms":11.94}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9688971Z {"timestamp":"2026-12-07T17:17:06.968315+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: DELETE http://testserver/v1/documents/8ce8a3f1-b97d-4dbc-9d95-fb1100ffbf07 \"HTTP/1.1 204 No Content\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9844529Z {"timestamp":"2026-12-07T17:17:06.984049+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"2fd0af944fe34b58ab0c80213be173ce","method":"GET","path":"/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487","status_code":410,"duration_ms":8.78}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:06.9848449Z {"timestamp":"2026-12-07T17:17:06.984319+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487 \"HTTP/1.1 410 Gone\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.0237189Z {"timestamp":"2026-12-07T17:17:07.023311+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"5d57d3b90ba44db1904b52a529ea0f96","method":"GET","path":"/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487","status_code":200,"duration_ms":30.56}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.0241187Z {"timestamp":"2026-12-07T17:17:07.023607+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487 \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.0551226Z {"timestamp":"2026-12-07T17:17:07.053636+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"656c0a13e9ee4f60a713de44a1d37652","method":"POST","path":"/v1/platform/tenants/b5c42c7e-cbaa-4c5e-89d2-ecc226c1e382/keys/rotate","status_code":200,"duration_ms":29.43}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.0554596Z {"timestamp":"2026-12-07T17:17:07.053949+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: POST http://testserver/v1/platform/tenants/b5c42c7e-cbaa-4c5e-89d2-ecc226c1e382/keys/rotate \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1010490Z {"timestamp":"2026-12-07T17:17:07.100568+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"bd1f7bf4f4794b46b8a5452ecfddfac3","method":"POST","path":"/v1/documents","status_code":201,"duration_ms":46.18}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1013755Z {"timestamp":"2026-12-07T17:17:07.100887+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: POST http://testserver/v1/documents \"HTTP/1.1 201 Created\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1297747Z {"timestamp":"2026-12-07T17:17:07.129374+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"8a454465e28f46678bebda18e75085ec","method":"GET","path":"/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d","status_code":200,"duration_ms":27.94}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1301369Z {"timestamp":"2026-12-07T17:17:07.129664+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1513253Z {"timestamp":"2026-12-07T17:17:07.150752+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"18c6f77a130f40cb891f18f67ae6a3b4","method":"DELETE","path":"/v1/platform/tenants/b5c42c7e-cbaa-4c5e-89d2-ecc226c1e382","status_code":200,"duration_ms":20.53}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1517824Z {"timestamp":"2026-12-07T17:17:07.151077+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: DELETE http://testserver/v1/platform/tenants/b5c42c7e-cbaa-4c5e-89d2-ecc226c1e382 \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1565235Z {"timestamp":"2026-12-07T17:17:07.156171+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"276d4156a7ad4353af080a08dc18b548","method":"GET","path":"/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d","status_code":403,"duration_ms":4.13}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1569036Z {"timestamp":"2026-12-07T17:17:07.156407+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/cf74e790-e6bd-423b-9558-cd27b3f6779d \"HTTP/1.1 403 Forbidden\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1959944Z {"timestamp":"2026-12-07T17:17:07.194906+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"bf1cc13c69424e1c832c47af37361079","method":"GET","path":"/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487","status_code":200,"duration_ms":32.36}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1963349Z {"timestamp":"2026-12-07T17:17:07.195189+00:00","level":"INFO","logger":"httpx","service":"aegis-api","message":"HTTP Request: GET http://testserver/v1/documents/2693b574-17a2-4b51-b6ba-7633cbae4487 \"HTTP/1.1 200 OK\"","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.1979938Z {"timestamp":"2026-12-07T17:17:07.195468+00:00","level":"INFO","logger":"aegis.app","service":"aegis-api","message":"api_shutdown_started","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.2040925Z {"timestamp":"2026-12-07T17:17:07.203784+00:00","level":"INFO","logger":"aegis.app","service":"aegis-api","message":"api_shutdown_complete","request_id":null}
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4770071Z [PASS] MUTATION_DROP_RLS (CI Guard): caught_by_lint=True, caught_by_query=True, restored_verified=True
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4771488Z [PASS] HYPOTHESIS_STATEFUL (L2 / L3 / L6): Verified 15 randomized traces x 8 steps against strict per-tenant oracle.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4772944Z [PASS] SCHEMA_LINT (Catalog): Verified 13 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4774562Z [PASS] V1_RAW_SQL_NO_TENANT (L1 / L2): 0 rows returned across ['users', 'api_keys', 'tenant_keys', 'documents', 'chunks', 'conversations', 'messages', 'canaries', 'ingest_jobs', 'pii_vault', 'audit_log', 'guardrail_policies', 'guardrail_events'] without tenant context; direct platform.tenants SELECT denied.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4776070Z [PASS] V2_POOL_POISONING (L2): Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4776954Z [PASS] V3_CROSS_TENANT_DML_SPOOF (L2 / L3): Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4778585Z [PASS] V4_COMPOSITE_FK_HIJACK (L4): Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, Message->Conversation, IngestJob->Document, and PiiVault->Conversation links independently of RLS.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4780476Z [PASS] V5_API_IDOR_UNIFORM_404 (L3 / L5): Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4782131Z [PASS] V6_SPOOF_HEADER_BODY_IGNORED (L1 / Rule Zero): Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4783597Z [PASS] V7_CIPHERTEXT_COPY_AAD_FAIL (L6): AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.
+Testcontainers and Docker Compose smoke	Run Tenant Isolation Prover and generate report artifact	2026-12-07T17:17:07.4784850Z [PASS] V8_ROTATION_AND_CRYPTO_SHRED (L6): Rotated Orbit DEK v1->v2, crypto-shredded Orbit keys (v1 & v2 unreadable), Vertex unaffected.
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	﻿2026-12-07T17:17:08.4240224Z ##[group]Run actions/upload-artifact@v4
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4240566Z with:
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4240802Z   name: phase-02-prover-report
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4241142Z   path: /tmp/prover-report.html
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	/tmp/prover-report.json
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4241820Z   if-no-files-found: ignore
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4242087Z   compression-level: 6
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4242337Z   overwrite: false
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4242570Z   include-hidden-files: false
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4242818Z env:
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4243068Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.4243390Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6250328Z (node:5501) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6273021Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6542662Z Multiple search paths detected. Calculating the least common ancestor of all paths
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6609639Z The least common ancestor is /tmp. This will be the root directory of the artifact
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6619675Z With the provided path, there will be 2 files uploaded
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6649751Z Artifact name is valid!
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:08.6669108Z Root directory input is valid!
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.0203653Z Beginning upload of artifact content to blob storage
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.0454345Z (node:5501) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.2407212Z Uploaded bytes 4388
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.2992351Z Finished uploading artifact content to blob storage!
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.2994028Z SHA256 digest of uploaded artifact zip is 0e98602583510700ded55111ce2f6d2abdf03b1c64dce54a91e5a338396e7bb0
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.2995295Z Finalizing artifact upload
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.7433734Z Artifact phase-02-prover-report.zip successfully finalized. Artifact ID 16084794618
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.7435298Z Artifact phase-02-prover-report has been successfully uploaded! Final size is 4388 bytes. Artifact ID is 16084794618
+Testcontainers and Docker Compose smoke	Upload Prover evidence artifact	2026-12-07T17:17:09.7436712Z Artifact download URL: https://github.com/maniveed/aegis/actions/runs/47876032071/artifacts/16084794618
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	﻿2026-12-07T17:17:09.7619958Z ##[group]Run make up
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7620480Z ^[[36;1mmake up^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7620849Z ^[[36;1mfor i in $(seq 1 30); do^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7621589Z ^[[36;1m  if curl -sf -H "X-Request-ID: ci-readyz-1" http://localhost:8000/v1/readyz; then^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7622296Z ^[[36;1m    echo ""^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7622674Z ^[[36;1m    break^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7623027Z ^[[36;1m  fi^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7623359Z ^[[36;1m  sleep 2^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7623701Z ^[[36;1mdone^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7624396Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7625574Z ^[[36;1mcurl -sf -H "X-Request-ID: ci-healthz-1" http://localhost:8000/v1/healthz | grep '"status":"ok"'^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7626797Z ^[[36;1mstatus_code=$(curl -s -o /tmp/404.json -w "%{http_code}" -H "X-Request-ID: ci-404-1" http://localhost:8000/v1/missing)^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7627725Z ^[[36;1mtest "$status_code" = "404"^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7628507Z ^[[36;1mgrep '"code":"not_found"' /tmp/404.json^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7629411Z ^[[36;1mme_status=$(curl -s -o /tmp/me401.json -w "%{http_code}" -H "X-Request-ID: ci-me-401" http://localhost:8000/v1/me)^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7630270Z ^[[36;1mtest "$me_status" = "401"^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7630772Z ^[[36;1mgrep '"code":"unauthorized"' /tmp/me401.json^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7631707Z ^[[36;1mdocker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'^[[0m
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7677140Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7677434Z env:
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7677722Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7678291Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:09.7792760Z docker compose -f ops/compose/compose.yaml --profile core up -d --build
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.1856241Z  Image aegis-api Building 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.1857310Z  Image aegis-worker Building 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.1864465Z  Image aegis-migrate Building 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.3438949Z #1 [internal] load local bake definitions
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.4746811Z #1 reading from stdin 1.37kB done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.4747784Z #1 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6267118Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6268467Z #2 [worker internal] load build definition from Dockerfile
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6269116Z #2 transferring dockerfile: 1.13kB done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6269430Z #2 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6269563Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.6269765Z #3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.7774177Z #3 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.7776260Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:10.7777637Z #4 [worker] resolve image config for docker-image://docker.io/docker/dockerfile:1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.3930240Z #4 DONE 0.7s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.3930545Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.3931241Z #5 [api] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.3932631Z #5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.3978658Z #5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0B / 15.19MB 0.2s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.5070273Z #5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.3s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.6616328Z #5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.3s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.6617800Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.6942281Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.8463191Z #5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.8464011Z #5 DONE 0.5s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.8526187Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:11.8527208Z #6 [api internal] load metadata for docker.io/library/python:3.12-slim
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.1381485Z #6 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.1382780Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.1383452Z #7 [auth] library/python:pull token for registry-1.docker.io
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.1384036Z #7 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.2888761Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.2890139Z #6 [worker internal] load metadata for docker.io/library/python:3.12-slim
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6322106Z #6 DONE 0.7s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6327165Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6334859Z #8 [api internal] load .dockerignore
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6335433Z #8 transferring context: 2B done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6335898Z #8 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6336095Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.6336286Z #9 [migrate internal] load build context
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8509320Z #9 transferring context: 2.28MB 0.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8510154Z #9 DONE 0.1s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8512739Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8513939Z #10 [worker builder 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8516324Z #10 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8575381Z #10 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0B / 248B 0.2s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:12.8578259Z #10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.2s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.0111084Z #10 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.2s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.0123361Z #10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.2s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.0149594Z #10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 3.15MB / 12.12MB 0.3s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.0158372Z #10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.2s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.2316419Z #10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.4s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.2318672Z #10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.4s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.2320738Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:13.9021583Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.8s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.1344013Z #10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.8s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.1347669Z #10 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.1350695Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.3961663Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.4s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.5557807Z #10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.4s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.5559286Z #10 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.5560265Z #10 DONE 1.8s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.5560454Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.5561161Z #11 [worker runtime 2/6] RUN groupadd --gid 10001 aegis     && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin aegis
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9565611Z #11 DONE 0.5s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9566832Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9567498Z #12 [worker builder 2/6] WORKDIR /app
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9570777Z #12 DONE 0.4s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9578377Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:14.9580080Z #13 [api runtime 3/6] WORKDIR /app
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:15.1072743Z #13 DONE 0.1s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:15.1074268Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:15.1074961Z #14 [migrate builder 3/6] RUN pip install --no-cache-dir uv==0.13.12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:16.7850606Z #14 1.952 Collecting uv==0.13.12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:16.8853106Z #14 2.030   Downloading uv-0.13.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (11 kB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.0339958Z #14 2.053 Downloading uv-0.13.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (17.9 MB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.2101328Z #14 2.202    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.9/17.9 MB 170.4 MB/s eta 0:00:00
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.2103003Z #14 2.227 Installing collected packages: uv
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.3774433Z #14 2.430 Successfully installed uv-0.13.12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.3776890Z #14 2.431 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.3779436Z #14 2.545 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.3779906Z #14 2.545 [notice] A new release of pip is available: 25.0.1 -> 26.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.3780565Z #14 2.545 [notice] To update, run: pip install --upgrade pip
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6425124Z #14 DONE 2.7s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6425650Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6430235Z #15 [api builder 4/6] COPY pyproject.toml uv.lock README.md ./
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6430953Z #15 DONE 0.1s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6431156Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.6431345Z #16 [api builder 5/6] COPY apps ./apps
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.7952984Z #16 DONE 0.1s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.7953310Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:17.7953683Z #17 [migrate builder 6/6] RUN uv sync --frozen --no-dev --no-editable
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.0144515Z #17 0.370 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.0145371Z #17 0.370 Creating virtual environment at: .venv
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.2053925Z #17 0.410    Building aegis @ file:///app
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3975205Z #17 0.566 Downloading phonenumbers (2.5MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3975840Z #17 0.568 Downloading spacy (33.9MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3976321Z #17 0.569 Downloading onnxruntime (26.5MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3976918Z #17 0.571 Downloading pygments (1.2MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3979803Z #17 0.571 Downloading asyncpg (3.6MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3981164Z #17 0.573 Downloading srsly (1.2MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3981607Z #17 0.573 Downloading numpy (15.9MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3994747Z #17 0.574 Downloading cryptography (4.7MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3995512Z #17 0.576 Downloading google-genai (1.5MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3996231Z #17 0.577 Downloading sqlalchemy (4.5MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3997016Z #17 0.579 Downloading lxml (5.0MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3997660Z #17 0.579 Downloading uvloop (4.3MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3998525Z #17 0.596 Downloading thinc (4.1MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3999241Z #17 0.599 Downloading pydantic-core (2.2MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.3999929Z #17 0.601 Downloading blis (13.6MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.5913213Z #17 0.796 Downloading en-core-web-sm (12.2MiB)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:18.9106909Z #17 1.267  Downloaded srsly
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.0304541Z #17 1.268  Downloaded pygments
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.0305712Z #17 1.302  Downloaded google-genai
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.1792813Z #17 1.386  Downloaded pydantic-core
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.1795240Z #17 1.435  Downloaded phonenumbers
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.1798867Z #17 1.533  Downloaded asyncpg
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.3099765Z #17 1.600  Downloaded thinc
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.3100906Z #17 1.620  Downloaded uvloop
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.3101611Z #17 1.625  Downloaded cryptography
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.3102254Z #17 1.633  Downloaded sqlalchemy
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.3102894Z #17 1.665  Downloaded lxml
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.5871881Z #17 1.792  Downloaded en-core-web-sm
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.9128794Z #17 2.022  Downloaded blis
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:19.9129594Z #17 2.115  Downloaded numpy
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:20.0765953Z #17 2.295  Downloaded onnxruntime
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:20.2273413Z #17 2.432  Downloaded spacy
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:20.7285889Z #17 3.084       Built aegis @ file:///app
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:20.8951398Z #17 3.098 Prepared 104 packages in 2.72s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:23.4750886Z #17 5.830 Installed 104 packages in 2.73s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:35.8921207Z #17 18.25 Bytecode compiled 6951 files in 12.41s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0584673Z #17 18.25  + aegis==0.1.0 (from file:///app)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0585956Z #17 18.25  + alembic==1.20.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0586349Z #17 18.25  + amqp==5.4.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0586723Z #17 18.25  + annotated-doc==0.0.7
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0587127Z #17 18.25  + annotated-types==0.8.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0587539Z #17 18.25  + anyio==4.16.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0587896Z #17 18.25  + asyncpg==0.32.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0588435Z #17 18.25  + billiard==4.3.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0588788Z #17 18.25  + blis==1.3.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0589133Z #17 18.25  + catalogue==2.0.10
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0589501Z #17 18.25  + celery==5.7.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0589858Z #17 18.25  + certifi==2026.11.20
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0590225Z #17 18.25  + cffi==2.1.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0590586Z #17 18.25  + charset-normalizer==3.5.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0590990Z #17 18.25  + click==8.5.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0591355Z #17 18.25  + click-didyoumean==0.3.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0591772Z #17 18.25  + click-plugins==1.1.1.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0592185Z #17 18.25  + click-repl==0.4.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0592558Z #17 18.25  + cloudpathlib==0.26.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0592950Z #17 18.25  + confection==1.3.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0593311Z #17 18.25  + cryptography==51.0.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0593701Z #17 18.25  + cymem==2.0.16
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0594037Z #17 18.25  + distro==1.9.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0595045Z #17 18.25  + en-core-web-sm==3.8.0 (from https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl)
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0596064Z #17 18.25  + fastapi==0.165.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0596428Z #17 18.25  + filelock==4.3.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0596799Z #17 18.25  + flatbuffers==25.12.19
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0597190Z #17 18.25  + google-auth==2.63.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0597574Z #17 18.25  + google-genai==3.7.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0597942Z #17 18.25  + greenlet==3.5.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0599540Z #17 18.25  + h11==0.16.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0599884Z #17 18.25  + httpcore==1.0.9
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0600503Z #17 18.25  + httpcore2==2.18.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0600858Z #17 18.25  + httptools==0.9.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0601219Z #17 18.25  + httpx==0.29.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0602190Z #17 18.25  + httpx2==2.18.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0602699Z #17 18.25  + idna==3.21
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0603152Z #17 18.25  + jinja2==3.1.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0603893Z #17 18.25  + kombu==5.7.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0604378Z #17 18.25  + lxml==6.2.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0604966Z #17 18.25  + mako==1.4.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0605449Z #17 18.25  + markdown-it-py==4.3.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0606011Z #17 18.25  + markupsafe==3.0.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0606624Z #17 18.25  + mdurl==0.1.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0607098Z #17 18.25  + murmurhash==1.0.16
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0622636Z #17 18.25  + numpy==2.4.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0623088Z #17 18.25  + onnxruntime==1.32.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0623509Z #17 18.25  + opentelemetry-api==1.45.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0623929Z #17 18.25  + packaging==26.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0624294Z #17 18.25  + pgvector==0.5.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0624695Z #17 18.25  + phonenumbers==9.0.45
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0625084Z #17 18.25  + preshed==3.0.13
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0625458Z #17 18.25  + presidio-analyzer==2.2.366
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0625891Z #17 18.25  + prompt-toolkit==3.0.53
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0626283Z #17 18.25  + protobuf==7.36.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0626666Z #17 18.25  + pyasn1==0.6.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0627037Z #17 18.25  + pyasn1-modules==0.4.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0627431Z #17 18.25  + pycparser==3.12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0627805Z #17 18.26  + pydantic==2.14.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0628345Z #17 18.26  + pydantic-core==2.50.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0628798Z #17 18.26  + pydantic-settings==2.16.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0629215Z #17 18.26  + pygments==2.21.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0629577Z #17 18.26  + pyjwt==2.15.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0632361Z #17 18.26  + pypdf==7.3.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0632717Z #17 18.26  + python-dateutil==2.9.0.post0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0633129Z #17 18.26  + python-docx==1.2.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0633508Z #17 18.26  + python-dotenv==1.2.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0633935Z #17 18.26  + python-multipart==0.0.34
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0634610Z #17 18.26  + pyyaml==6.0.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0634977Z #17 18.26  + redis==7.4.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0635331Z #17 18.26  + regex==2026.12.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0635694Z #17 18.26  + requests==2.34.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0636063Z #17 18.26  + requests-file==3.0.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0636440Z #17 18.26  + rich==15.0.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0636785Z #17 18.26  + setuptools==84.2.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0637165Z #17 18.26  + shellingham==1.5.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0637521Z #17 18.26  + six==1.17.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0637874Z #17 18.26  + smart-open==10.0.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0638401Z #17 18.26  + sniffio==1.3.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0638755Z #17 18.26  + spacy==3.8.18
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0639119Z #17 18.26  + spacy-legacy==3.0.12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0639513Z #17 18.26  + spacy-loggers==1.0.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0639890Z #17 18.26  + sqlalchemy==2.1.9
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0640263Z #17 18.26  + srsly==2.5.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0640613Z #17 18.26  + starlette==1.10.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0640991Z #17 18.26  + tenacity==9.1.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0641345Z #17 18.26  + thinc==8.3.14
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0641690Z #17 18.26  + tldextract==5.4.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0642052Z #17 18.26  + tqdm==4.70.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0642399Z #17 18.26  + truststore==0.10.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0642757Z #17 18.26  + typer==0.29.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0643131Z #17 18.26  + typing-extensions==4.16.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0643554Z #17 18.26  + typing-inspection==0.4.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0643972Z #17 18.26  + tzlocal==5.4.5
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0644316Z #17 18.26  + urllib3==2.8.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0644660Z #17 18.26  + uvicorn==0.55.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0645023Z #17 18.26  + uvloop==0.23.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0645368Z #17 18.26  + vine==5.1.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0645706Z #17 18.26  + wasabi==1.1.3
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0646062Z #17 18.26  + watchfiles==1.3.0
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0646418Z #17 18.26  + wcwidth==0.9.6
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0648236Z #17 18.26  + weasel==1.0.1
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0648619Z #17 18.26  + websockets==17.4
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:36.0649020Z #17 18.26  + wrapt==2.5.2
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:38.8864297Z #17 DONE 21.1s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:40.4725891Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:40.4728635Z #18 [migrate runtime 4/6] COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:45.9903403Z #18 DONE 5.4s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:45.9903961Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:45.9905220Z #19 [migrate runtime 5/6] COPY --chown=10001:10001 alembic.ini ./
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1726961Z #19 DONE 0.2s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1727743Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1729103Z #20 [migrate runtime 6/6] COPY --chown=10001:10001 apps/api/aegis/db/migrations ./apps/api/aegis/db/migrations
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1730486Z #20 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1731145Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1731648Z #21 [migrate] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:46.1732447Z #21 exporting layers
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.0729906Z #21 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.0731222Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.0731577Z #22 [worker] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.2226457Z #22 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.2227172Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:17:56.2227461Z #23 [api] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.1119477Z #23 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.1119939Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.1120107Z #22 [worker] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.1120556Z #22 exporting layers 24.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.1121262Z #22 exporting manifest sha256:e4b02e6502ab58b5e4cedabd9f2afeddcee811d301ac3a314081252c276fdf12
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3189964Z #22 exporting manifest sha256:e4b02e6502ab58b5e4cedabd9f2afeddcee811d301ac3a314081252c276fdf12 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3191377Z #22 exporting config sha256:15a2c37b30e48e874fa21740c00deb49735555757daf73bdf2aa15c3489ffd7d done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3192737Z #22 exporting attestation manifest sha256:5802796cde99f5301549b88ecd449ff55f2ade997764e72a93352a7a747a1e86 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3194144Z #22 exporting manifest list sha256:7e2cd9f728884636a0efbfe76125631eb0e643a67ad07214cc81f437b4b69e0e done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3195403Z #22 naming to docker.io/library/aegis-worker:latest done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:10.3196676Z #22 unpacking to docker.io/library/aegis-worker:latest
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6691497Z #22 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6692668Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6693371Z #23 [api] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6710830Z #23 exporting layers 24.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6711978Z #23 exporting manifest sha256:c6840b0c48b1d2dd3a3218ae87981a214d3ee899e9b7ec1419cc1334acfc901f done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6713600Z #23 exporting config sha256:da22352e62c4e600330041193a6d06065de2e97df21699fd7ec2940d43c27f7d 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6716225Z #23 exporting attestation manifest sha256:5284e4f7351a4f3081916c2cead399dc0301340bed5a8b43e4c8fa7b4f7ac79b 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6717860Z #23 exporting manifest list sha256:8515efdb1dfcf71898b945081d63e47b4e71b10d1a3231f230f7cd117b493e01 done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6721479Z #23 naming to docker.io/library/aegis-api:latest done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:17.6722501Z #23 unpacking to docker.io/library/aegis-api:latest
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2187655Z #23 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2189916Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2190695Z #21 [migrate] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2191414Z #21 exporting layers 24.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2192456Z #21 exporting manifest sha256:82dd311add089a25b81f521954bf9c43f16bf16c7d9bfe8883444aa5d4e6aa18 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2194571Z #21 exporting config sha256:4dc669e855a9ddcbb5f9907773a39954b8a7de5bfc5fead4dbbaa8c2c0308c41 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2198266Z #21 exporting attestation manifest sha256:e41f45201ac3006695b7c95ef64f62d8f576d1d81aa07364908751936e105ad6 0.0s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2200001Z #21 exporting manifest list sha256:65ccde00dcf166ca91a4e95fb6bc42ccfd03aaf6a7c593cf1a7a764ef97bd303 done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2202430Z #21 naming to docker.io/library/aegis-migrate:latest done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:20.2204686Z #21 unpacking to docker.io/library/aegis-migrate:latest
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.3161068Z #21 ...
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.3163710Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.3164485Z #23 [api] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.3165508Z #23 unpacking to docker.io/library/aegis-api:latest 14.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5008669Z #23 DONE 38.4s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5013136Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5014140Z #22 [worker] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5014829Z #22 unpacking to docker.io/library/aegis-worker:latest 14.1s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5015723Z #22 DONE 38.4s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5015929Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.5016154Z #24 [api] resolving provenance for metadata file
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6162672Z #24 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6164922Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6165832Z #25 [worker] resolving provenance for metadata file
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6167000Z #25 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6167498Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6167874Z #21 [migrate] exporting to image
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.6169058Z #21 unpacking to docker.io/library/aegis-migrate:latest 14.4s done
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7073577Z #21 DONE 38.6s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7074371Z 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7074952Z #26 [migrate] resolving provenance for metadata file
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7075726Z #26 DONE 0.0s
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7076215Z  Image aegis-migrate Built 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7076627Z  Image aegis-worker Built 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7081928Z  Image aegis-api Built 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7096172Z  Network aegis_default Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7670991Z  Network aegis_default Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7681051Z  Volume aegis_pgdata Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7697002Z  Volume aegis_pgdata Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7702274Z  Volume aegis_redisdata Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7710030Z  Volume aegis_redisdata Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7716888Z  Container aegis-postgres-1 Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:24.7717455Z  Container aegis-redis-1 Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5091900Z  Container aegis-postgres-1 Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5094686Z  Container aegis-migrate-1 Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5098606Z  Container aegis-redis-1 Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5577341Z  Container aegis-migrate-1 Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5592521Z  Container aegis-worker-1 Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.5593847Z  Container aegis-api-1 Creating 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.6211304Z  Container aegis-api-1 Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.6224537Z  Container aegis-worker-1 Created 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.6706876Z  Container aegis-postgres-1 Starting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:26.6709534Z  Container aegis-redis-1 Starting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:27.0071324Z  Container aegis-redis-1 Started 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:27.0592006Z  Container aegis-postgres-1 Started 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:27.0594028Z  Container aegis-postgres-1 Waiting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.5610973Z  Container aegis-postgres-1 Healthy 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.5614974Z  Container aegis-migrate-1 Starting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.7362677Z  Container aegis-migrate-1 Started 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.7363449Z  Container aegis-redis-1 Waiting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.7364000Z  Container aegis-migrate-1 Waiting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.7364517Z  Container aegis-migrate-1 Waiting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:32.7364964Z  Container aegis-redis-1 Waiting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:33.2402540Z  Container aegis-redis-1 Healthy 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:33.2411328Z  Container aegis-redis-1 Healthy 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:34.7378851Z  Container aegis-migrate-1 Exited 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:34.7379643Z  Container aegis-api-1 Starting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:34.7380215Z  Container aegis-migrate-1 Exited 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:34.7380744Z  Container aegis-worker-1 Starting 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:35.0082103Z  Container aegis-api-1 Started 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:35.0234450Z  Container aegis-worker-1 Started 
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.1822797Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.1931292Z {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.2027721Z {"status":"ok"}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.2312785Z {"type":"urn:aegis:error:not_found","title":"Not Found","status":404,"detail":"Not Found","instance":"/v1/missing","code":"not_found","request_id":"ci-404-1"}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.2427181Z {"type":"urn:aegis:error:unauthorized","title":"Authentication failed","status":401,"detail":"Authentication credentials could not be verified.","instance":"/v1/me","code":"unauthorized","request_id":"ci-me-401"}
+Testcontainers and Docker Compose smoke	Boot core Compose stack and verify /v1/readyz	2026-12-07T17:18:41.3385072Z api-1  | {"timestamp":"2026-12-07T17:18:41.191767+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":2.09}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	﻿2026-12-07T17:18:41.3444179Z ##[group]Run docker compose -f ops/compose/compose.yaml --profile core logs --tail=50 || true
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3445349Z ^[[36;1mdocker compose -f ops/compose/compose.yaml --profile core logs --tail=50 || true^[[0m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3446116Z ^[[36;1mmake down^[[0m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3523143Z shell: /usr/bin/bash -e {0}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3523611Z env:
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3524062Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.3524606Z ##[endgroup]
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4686879Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4689752Z postgres-1  | Data page checksums are disabled.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4693980Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4695303Z postgres-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4708752Z postgres-1  | creating subdirectories ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4709591Z postgres-1  | selecting dynamic shared memory implementation ... posix
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4710565Z postgres-1  | selecting default max_connections ... 100
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4711587Z postgres-1  | selecting default shared_buffers ... 128MB
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4716434Z postgres-1  | selecting default time zone ... Etc/UTC
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4717221Z postgres-1  | creating configuration files ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4717932Z postgres-1  | running bootstrap script ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4718915Z postgres-1  | performing post-bootstrap initialization ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4719686Z postgres-1  | syncing data to disk ... ok
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4720314Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4720838Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4721508Z postgres-1  | Success. You can now start the database server using:
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4722290Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4722993Z postgres-1  |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4723790Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4724562Z postgres-1  | initdb: warning: enabling "trust" authentication for local connections
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4726086Z postgres-1  | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4732692Z postgres-1  | waiting for server to start....2026-12-07 17:18:28.235 UTC [47] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4734466Z postgres-1  | 2026-12-07 17:18:28.236 UTC [47] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4735601Z postgres-1  | 2026-12-07 17:18:28.242 UTC [50] LOG:  database system was shut down at 2026-12-07 17:18:28 UTC
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4736634Z postgres-1  | 2026-12-07 17:18:28.250 UTC [47] LOG:  database system is ready to accept connections
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4737411Z postgres-1  |  done
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4737865Z postgres-1  | server started
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4738647Z postgres-1  | CREATE DATABASE
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4739120Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4739569Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4740243Z postgres-1  | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4741057Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4741821Z postgres-1  | waiting for server to shut down...2026-12-07 17:18:28.582 UTC [47] LOG:  received fast shutdown request
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4742905Z postgres-1  | .2026-12-07 17:18:28.583 UTC [47] LOG:  aborting any active transactions
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4744032Z postgres-1  | 2026-12-07 17:18:28.591 UTC [47] LOG:  background worker "logical replication launcher" (PID 53) exited with exit code 1
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4745741Z postgres-1  | 2026-12-07 17:18:28.593 UTC [48] LOG:  shutting down
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4746600Z postgres-1  | 2026-12-07 17:18:28.594 UTC [48] LOG:  checkpoint starting: shutdown immediate
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4751136Z postgres-1  | 2026-12-07 17:18:28.615 UTC [48] LOG:  checkpoint complete: wrote 931 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.002 s, total=0.022 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4328 kB, estimate=4328 kB; lsn=0/1935FD8, redo lsn=0/1935FD8
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4753664Z postgres-1  | 2026-12-07 17:18:28.626 UTC [47] LOG:  database system is shut down
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4754321Z postgres-1  |  done
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4754673Z postgres-1  | server stopped
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4755059Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4755524Z postgres-1  | PostgreSQL init process complete; ready for start up.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4756067Z postgres-1  | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4757071Z postgres-1  | 2026-12-07 17:18:28.724 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4758931Z postgres-1  | 2026-12-07 17:18:28.724 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4759895Z postgres-1  | 2026-12-07 17:18:28.724 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4760945Z postgres-1  | 2026-12-07 17:18:28.726 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4762044Z postgres-1  | 2026-12-07 17:18:28.734 UTC [63] LOG:  database system was shut down at 2026-12-07 17:18:28 UTC
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4763008Z postgres-1  | 2026-12-07 17:18:28.746 UTC [1] LOG:  database system is ready to accept connections
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4764775Z api-1       | ^[[0;93m2026-12-07 17:18:39.367142697 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier^[[m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4773922Z api-1       | ^[[0;93m2026-12-07 17:18:39.368564621 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4776638Z api-1       | {"timestamp":"2026-12-07T17:18:39.658720+00:00","level":"INFO","logger":"uvicorn.error","service":"aegis-api","message":"Started server process [1]","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4778808Z api-1       | {"timestamp":"2026-12-07T17:18:39.659070+00:00","level":"INFO","logger":"uvicorn.error","service":"aegis-api","message":"Waiting for application startup.","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4780471Z api-1       | {"timestamp":"2026-12-07T17:18:39.909336+00:00","level":"INFO","logger":"aegis.app","service":"aegis-api","message":"api_startup_complete","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4782206Z api-1       | {"timestamp":"2026-12-07T17:18:39.909617+00:00","level":"INFO","logger":"uvicorn.error","service":"aegis-api","message":"Application startup complete.","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4784158Z api-1       | {"timestamp":"2026-12-07T17:18:39.910136+00:00","level":"INFO","logger":"uvicorn.error","service":"aegis-api","message":"Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4786573Z api-1       | {"timestamp":"2026-12-07T17:18:40.493785+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"824932d1a59b48b08fd3933c1863a4bc","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":18.34}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4789905Z api-1       | {"timestamp":"2026-12-07T17:18:41.180602+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-1","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":2.28}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4792322Z api-1       | {"timestamp":"2026-12-07T17:18:41.191767+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-readyz-final","method":"GET","path":"/v1/readyz","status_code":200,"duration_ms":2.09}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4794869Z api-1       | {"timestamp":"2026-12-07T17:18:41.201467+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-healthz-1","method":"GET","path":"/v1/healthz","status_code":200,"duration_ms":0.68}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4797495Z api-1       | {"timestamp":"2026-12-07T17:18:41.227372+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-404-1","method":"GET","path":"/v1/missing","status_code":404,"duration_ms":17.62}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4800087Z api-1       | {"timestamp":"2026-12-07T17:18:41.239580+00:00","level":"INFO","logger":"aegis.http","service":"aegis-api","message":"http_request","request_id":"ci-me-401","method":"GET","path":"/v1/me","status_code":401,"duration_ms":1.04}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4801566Z migrate-1   | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4802476Z migrate-1   | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4803836Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4805564Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4807652Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0002_identity_tables -> 0003_tenant_isolation_core, PostgreSQL isolation roles, FORCE RLS, encrypted content tables, and lookup directory.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4810175Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0003_tenant_isolation_core -> 0004_rag_chat_and_canaries, Enable pgvector, add HNSW/FTS columns on chunks, and create messages/canaries/ingest_jobs.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4812441Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0004_rag_chat_and_canaries -> 0005_pii_vault_and_audit_log, Create app.pii_vault and append-only app.audit_log tables with FORCE RLS.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4814696Z migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0005_pii_vault_and_audit_log -> 0006_guardrails_and_canaries, Add guardrail policies/events tables, chunk quarantine fields, and canary directory.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4818697Z redis-1     | 1:C 07 Dec 2026 17:18:27.013 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4821609Z redis-1     | 1:C 07 Dec 2026 17:18:27.014 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4822637Z redis-1     | 1:C 07 Dec 2026 17:18:27.014 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4824129Z redis-1     | 1:C 07 Dec 2026 17:18:27.014 # Warning: no config file specified, using the default config. In order to specify a config file use redis-server /path/to/redis.conf
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4825435Z redis-1     | 1:M 07 Dec 2026 17:18:27.014 * monotonic clock: POSIX clock_gettime
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4826220Z redis-1     | 1:M 07 Dec 2026 17:18:27.015 * Running mode=standalone, port=6379.
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4826936Z redis-1     | 1:M 07 Dec 2026 17:18:27.016 * Server initialized
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4827614Z redis-1     | 1:M 07 Dec 2026 17:18:27.016 * Ready to accept connections tcp
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4829177Z worker-1    | {"timestamp":"2026-12-07T17:18:36.290766+00:00","level":"INFO","logger":"aegis.worker","service":"aegis-worker","message":"worker_startup_complete","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4831452Z worker-1    | {"timestamp":"2026-12-07T17:18:37.427721+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.schemas","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4833614Z worker-1    | {"timestamp":"2026-12-07T17:18:37.428212+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.tables","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4836046Z worker-1    | {"timestamp":"2026-12-07T17:18:37.428382+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.types","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4838436Z worker-1    | {"timestamp":"2026-12-07T17:18:37.428590+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.constraints","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4840594Z worker-1    | {"timestamp":"2026-12-07T17:18:37.428787+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.defaults","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4842771Z worker-1    | {"timestamp":"2026-12-07T17:18:37.428995+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.autogenerate.comments","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4844928Z worker-1    | {"timestamp":"2026-12-07T17:18:37.429182+00:00","level":"INFO","logger":"alembic.runtime.plugins","service":"aegis-worker","message":"setup plugin alembic.ext.checkconstraint_byname","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4847508Z worker-1    | ^[[0;93m2026-12-07 17:18:38.250171068 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier^[[m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4853499Z worker-1    | ^[[0;93m2026-12-07 17:18:38.251694822 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4856514Z worker-1    | {"timestamp":"2026-12-07T17:18:38.373295+00:00","level":"INFO","logger":"presidio-analyzer","service":"aegis-worker","message":"Using device of type: cpu","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4857684Z worker-1    |  
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4858375Z worker-1    |  -------------- celery@9ef1843a9b52 v5.7.0 (collider)
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4858958Z worker-1    | --- ***** ----- 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4859605Z worker-1    | -- ******* ---- Linux-7.0.0-1020-azure-x86_64-with-glibc2.41 2026-12-07 17:18:39
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4860307Z worker-1    | - *** --- * --- 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4860724Z worker-1    | - ** ---------- [config]
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4861283Z worker-1    | - ** ---------- .> app:         aegis:0x7644654fd640
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4861916Z worker-1    | - ** ---------- .> transport:   redis://:**@redis:6379/0
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4862588Z worker-1    | - ** ---------- .> results:     redis://redis:6379/0
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4863248Z worker-1    | - *** --- * --- .> concurrency: 2 (prefork)
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4863971Z worker-1    | -- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4864651Z worker-1    | --- ***** ----- 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4865080Z worker-1    |  -------------- [queues]
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4865635Z worker-1    |                 .> celery           exchange=celery(direct) key=celery
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4866210Z worker-1    |                 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4866571Z worker-1    | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4866888Z worker-1    | [tasks]
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4867249Z worker-1    |   . aegis.ingest_document
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4867734Z worker-1    |   . aegis.purge_expired_pii_vault
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4869809Z worker-1    | 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4871345Z worker-1    | {"timestamp":"2026-12-07T17:18:40.701284+00:00","level":"INFO","logger":"celery.worker.consumer.connection","service":"aegis-worker","message":"Connected to redis://:**@redis:6379/0","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4873866Z worker-1    | {"timestamp":"2026-12-07T17:18:40.748734+00:00","level":"INFO","logger":"celery.apps.worker","service":"aegis-worker","message":"celery@9ef1843a9b52 ready.","request_id":null}
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.4876456Z docker compose -f ops/compose/compose.yaml --profile full down -v
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.5947653Z  Container aegis-api-1 Stopping 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:41.5948586Z  Container aegis-worker-1 Stopping 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:42.6321500Z  Container aegis-api-1 Stopped 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:42.6322253Z  Container aegis-api-1 Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:42.6437518Z  Container aegis-api-1 Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0500384Z  Container aegis-worker-1 Stopped 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0501377Z  Container aegis-worker-1 Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0592161Z  Container aegis-worker-1 Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0602876Z  Container aegis-redis-1 Stopping 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0604404Z  Container aegis-migrate-1 Stopping 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0604894Z  Container aegis-migrate-1 Stopped 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0605330Z  Container aegis-migrate-1 Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0729507Z  Container aegis-migrate-1 Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.0731932Z  Container aegis-postgres-1 Stopping 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.2295699Z  Container aegis-postgres-1 Stopped 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.2296809Z  Container aegis-postgres-1 Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.2539205Z  Container aegis-postgres-1 Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3241003Z  Container aegis-redis-1 Stopped 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3241807Z  Container aegis-redis-1 Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3369313Z  Container aegis-redis-1 Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3379941Z  Volume aegis_pgdata Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3381057Z  Network aegis_default Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3381889Z  Volume aegis_redisdata Removing 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.3895716Z  Network aegis_default Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.4492743Z  Volume aegis_pgdata Removed 
+Testcontainers and Docker Compose smoke	Tear down Compose stack	2026-12-07T17:18:44.4497522Z  Volume aegis_redisdata Removed 
+Testcontainers and Docker Compose smoke	Post Install uv	﻿2026-12-07T17:18:44.4655188Z Post job cleanup.
+Testcontainers and Docker Compose smoke	Post Install uv	2026-12-07T17:18:44.6067380Z Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-unknown-0458ab3ecc870ff8067cc40201cdac8493707adb21bcc4bab87db8dbb13e664a, not saving cache.
+Testcontainers and Docker Compose smoke	Post Install uv	2026-12-07T17:18:44.6070050Z (node:7162) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Testcontainers and Docker Compose smoke	Post Install uv	2026-12-07T17:18:44.6073310Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Testcontainers and Docker Compose smoke	Post Checkout repository	﻿2026-12-07T17:18:44.6244846Z Post job cleanup.
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7276626Z [command]/usr/bin/git version
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7368977Z git version 2.56.1
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7430083Z Temporarily overriding HOME='/home/runner/work/_temp/e06f86d5-e806-4fa3-9728-ee8588e28a07' before making global git config changes
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7431873Z Adding repository directory to the temporary git global config as a safe directory
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7433168Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/aegis/aegis
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7499043Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.7583948Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.8519017Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.8558818Z http.https://github.com/.extraheader
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.8623213Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.8690986Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.9418828Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Testcontainers and Docker Compose smoke	Post Checkout repository	2026-12-07T17:18:44.9462067Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Testcontainers and Docker Compose smoke	Complete job	﻿2026-12-07T17:18:44.9953829Z Cleaning up orphan processes
+Testcontainers and Docker Compose smoke	Complete job	2026-12-07T17:18:45.0383834Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
