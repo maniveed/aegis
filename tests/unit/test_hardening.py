@@ -86,7 +86,7 @@ async def test_wfq_scheduler_prevents_noisy_tenant_starvation_and_bulkhead_isola
     """Tenant B jumps ahead of Tenant A's deep queue under WFQ; bulkheads stay isolated."""
     metrics = MetricsRegistry()
     scheduler = WeightedFairScheduler(
-        max_concurrency=2,
+        max_concurrency=1,
         max_queue_size=64,
         default_wait_timeout_seconds=5.0,
         per_tenant_soft_cap=1,
@@ -94,29 +94,31 @@ async def test_wfq_scheduler_prevents_noisy_tenant_starvation_and_bulkhead_isola
     )
     tenant_a = uuid4()
     tenant_b = uuid4()
-    gate = asyncio.Event()
+    entered_initial = asyncio.Event()
+    release_initial = asyncio.Event()
     completion_order: list[str] = []
 
     async def _run_job(tid: Any, label: str, weight: int) -> None:
         async with scheduler.schedule(tenant_id=tid, weight=weight, cost=1):
-            if label.startswith("A-initial"):
-                await gate.wait()
-            await asyncio.sleep(0.01)
+            if label == "A-initial":
+                entered_initial.set()
+                await release_initial.wait()
             completion_order.append(label)
 
-    # Occupy slot with one Tenant A job and queue 6 backlogged Tenant A jobs.
+    # Occupy the single active slot cleanly before queueing 6 backlogged Tenant A jobs.
     initial_a = asyncio.create_task(_run_job(tenant_a, "A-initial", weight=100))
-    await asyncio.sleep(0.01)
+    await entered_initial.wait()
     flood_tasks = [asyncio.create_task(_run_job(tenant_a, f"A-{i}", weight=100)) for i in range(6)]
-    await asyncio.sleep(0.01)
+    await asyncio.sleep(0)
 
-    # Enqueue Tenant B: must overtake Tenant A's deep queue via virtual finish time!
+    # Enqueue Tenant B: virtual finish time must put B ahead of all 6 queued Tenant A tasks!
     task_b = asyncio.create_task(_run_job(tenant_b, "B-priority", weight=100))
-    await asyncio.sleep(0.01)
-    gate.set()
+    await asyncio.sleep(0)
+    release_initial.set()
     await asyncio.gather(initial_a, task_b, *flood_tasks)
 
     assert completion_order.index("B-priority") <= 2
+    assert completion_order.index("B-priority") < completion_order.index("A-1")
 
     llm_pool = BulkheadPool(name="llm", max_concurrency=1, wait_timeout_seconds=0.05)
     ingest_pool = BulkheadPool(name="ingest", max_concurrency=1, wait_timeout_seconds=0.05)
