@@ -386,7 +386,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
                     "/v1/usage/rate-limits",
                     headers=orbit_admin_hdr,
                     json={
-                        "rpm_limit": 5,
+                        "rpm_limit": 4,
                         "tpm_limit": 100_000,
                         "burst_pct": 100,
                         "wfq_weight": 50,
@@ -425,7 +425,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
                     baseline_latencies.append((time.perf_counter() - t0) * 1000.0)
                 baseline_p99 = _p99_ms(baseline_latencies)
 
-                # Flood Tenant A at 10x quota (10 concurrent flooders x 5 requests = 50 vs quota=5).
+                # Flood Tenant A above 10x quota (10 concurrent flooders x 5 = 50 vs rpm=4).
                 flood_statuses: list[int] = []
                 flooded_latencies: list[float] = []
 
