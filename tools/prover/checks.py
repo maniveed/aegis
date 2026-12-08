@@ -1,7 +1,9 @@
 """Deterministic Prover checks covering DB lint, 8-vector Attack Matrix, and RLS mutation."""
 
+import asyncio
 import contextlib
 import hashlib
+import json
 import time
 from collections.abc import Awaitable, Callable
 from uuid import UUID, uuid4
@@ -715,6 +717,71 @@ async def run_attack_matrix(
             layer="L6",
             title="Copying encrypted column bytes between tenants fails GCM authentication",
             fn=_vec7_ciphertext_transplant,
+        )
+    )
+
+    async def _vec9_events_sse_isolation() -> str:
+        orbit_hdr = {"Authorization": f"Bearer {orbit.analyst_api_key}"}
+        vertex_hdr = {"Authorization": f"Bearer {vertex.analyst_api_key}"}
+        ready_event = asyncio.Event()
+        received_events: list[dict[str, object]] = []
+
+        async def _consume_vertex_stream() -> None:
+            async with client.stream(
+                "GET",
+                "/v1/events?max_events=1",
+                headers=vertex_hdr,
+            ) as stream_resp:
+                if stream_resp.status_code != 200:
+                    raise AssertionError(
+                        f"Expected 200 on /v1/events, got {stream_resp.status_code}"
+                    )
+                cur_event = ""
+                async for line in stream_resp.aiter_lines():
+                    if line.startswith("event:"):
+                        cur_event = line[6:].strip()
+                    elif line.startswith("data:"):
+                        payload = json.loads(line[5:].strip())
+                        if cur_event == "ready":
+                            ready_event.set()
+                        elif cur_event == "telemetry":
+                            received_events.append(payload)
+
+        consumer = asyncio.create_task(_consume_vertex_stream())
+        await asyncio.wait_for(ready_event.wait(), timeout=5.0)
+
+        orbit_chat = await client.post(
+            "/v1/chat",
+            headers={**orbit_hdr, "X-Request-ID": "prover-events-orbit"},
+            json={"query": "List clinic check-in steps.", "model_alias": "fast"},
+        )
+        if orbit_chat.status_code != 200:
+            raise AssertionError(f"Orbit chat failed during SSE test: {orbit_chat.text}")
+
+        vertex_chat = await client.post(
+            "/v1/chat",
+            headers={**vertex_hdr, "X-Request-ID": "prover-events-vertex"},
+            json={"query": "List clinic check-in steps.", "model_alias": "fast"},
+        )
+        if vertex_chat.status_code != 200:
+            raise AssertionError(f"Vertex chat failed during SSE test: {vertex_chat.text}")
+
+        await asyncio.wait_for(consumer, timeout=5.0)
+        if not received_events:
+            raise AssertionError("Vertex /v1/events received zero telemetry events")
+        foreign = [ev for ev in received_events if ev.get("tenant_id") != str(vertex.tenant_id)]
+        if foreign:
+            raise AssertionError(f"Cross-tenant SSE event leaked to Vertex: {foreign}")
+        return (
+            f"/v1/events SSE delivered {len(received_events)} Vertex event(s) and 0 Orbit event(s)."
+        )
+
+    results.append(
+        await _timed_check(
+            vector_id="V9_EVENTS_SSE_ISOLATION",
+            layer="L3 / Telemetry",
+            title="Live /v1/events SSE stream delivers strictly caller tenant telemetry",
+            fn=_vec9_events_sse_isolation,
         )
     )
 

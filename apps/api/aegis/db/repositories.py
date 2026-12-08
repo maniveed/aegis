@@ -624,7 +624,12 @@ class IngestJobRepository:
     """Repository for tracking asynchronous Celery document ingestion jobs."""
 
     @staticmethod
-    async def create_job(session: AsyncSession, *, document_id: UUID) -> IngestJob:
+    async def create_job(
+        session: AsyncSession,
+        *,
+        document_id: UUID,
+        traceparent: str | None = None,
+    ) -> IngestJob:
         """Create a queued ingestion job record bound to the current TenantContext."""
         tenant_id = require_tenant_id()
         job = IngestJob(
@@ -633,6 +638,7 @@ class IngestJobRepository:
             document_id=document_id,
             status="queued",
             chunk_count=0,
+            traceparent=traceparent[:128] if traceparent else None,
         )
         session.add(job)
         await session.flush()

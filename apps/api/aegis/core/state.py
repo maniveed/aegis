@@ -12,7 +12,10 @@ if TYPE_CHECKING:
 
     from aegis.core.config import Settings
     from aegis.core.crypto import KeyProvider
+    from aegis.core.events import TenantEventBus
     from aegis.core.jwks import JwkCache
+    from aegis.core.metrics import MetricsRegistry
+    from aegis.core.telemetry import TelemetryHandle
     from aegis.guard.service import GuardrailEngine
     from aegis.llm.router import LLMRouter
     from aegis.privacy.service import PiiEngine
@@ -37,3 +40,6 @@ class AppState:
     jwk_cache: JwkCache
     postgres_probe: DependencyProbe
     redis_probe: DependencyProbe
+    metrics: MetricsRegistry
+    telemetry: TelemetryHandle
+    event_bus: TenantEventBus

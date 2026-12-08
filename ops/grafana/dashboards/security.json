@@ -1,0 +1,88 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (layer, reason_code) (rate(aegis_guardrail_blocks_total[5m]))",
+          "legendFormat": "{{layer}}: {{reason_code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Guardrail Blocks by Layer & Reason Code",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum by (entity_type) (aegis_pii_entities_masked_total)",
+          "legendFormat": "{{entity_type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "PII Entities Masked by Type",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "aegis_canary_leak_total",
+          "legendFormat": "canary_leaks",
+          "refId": "A"
+        }
+      ],
+      "title": "Canary Leak Detections (Target: 0)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum by (status_code) (increase(aegis_http_requests_total{status_code=~\"401|403|402\"}[1h]))",
+          "legendFormat": "HTTP {{status_code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Auth Failures & Budget Blocks (1h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, layer) (rate(aegis_guardrail_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{layer}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Guardrail Latency Budget per Layer (p95)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "security", "guardrails"],
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "AEGIS Security & Guardrails",
+  "uid": "aegis-security",
+  "version": 1
+}

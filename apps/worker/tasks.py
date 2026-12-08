@@ -13,6 +13,7 @@ from sqlalchemy import select
 from aegis.core.config import Settings, get_settings
 from aegis.core.crypto import build_key_provider
 from aegis.core.logging import configure_logging
+from aegis.core.telemetry import TelemetryHandle, setup_telemetry
 from aegis.core.tenancy import tenant_session_scope
 from aegis.cost.allocator import allocate_shared_pool_platform, post_shared_allocations_to_ledgers
 from aegis.cost.anomaly import detect_tenant_hourly_anomaly
@@ -30,6 +31,23 @@ from aegis.rag.ingest import process_document_ingestion
 from worker.celery_app import celery_app
 
 logger = logging.getLogger("aegis.worker.tasks")
+_WORKER_TELEMETRY: TelemetryHandle | None = None
+
+
+def _ensure_worker_telemetry(settings: Settings) -> TelemetryHandle:
+    global _WORKER_TELEMETRY
+    if _WORKER_TELEMETRY is None:
+        _WORKER_TELEMETRY = setup_telemetry(
+            service_name=settings.otel_service_name or "aegis-worker",
+            service_version=settings.service_version,
+            environment=settings.env,
+            exporter_endpoint=(
+                settings.otel_exporter_endpoint if settings.telemetry_enabled else None
+            ),
+            capture_in_memory=False,
+            instrument_libraries=settings.telemetry_enabled,
+        )
+    return _WORKER_TELEMETRY
 
 
 async def _ingest_document_async(
@@ -40,6 +58,7 @@ async def _ingest_document_async(
 ) -> int:
     settings = get_settings()
     configure_logging(level=settings.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(settings)
     engine = build_runtime_engine(settings)
     session_factory = build_session_factory(engine)
     key_provider = build_key_provider(settings)
@@ -112,6 +131,7 @@ async def _purge_expired_pii_vault_async(
 ) -> int:
     resolved_settings = settings or get_settings()
     configure_logging(level=resolved_settings.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(resolved_settings)
     engine = build_runtime_engine(resolved_settings)
     platform_engine = build_platform_engine(resolved_settings)
     session_factory = build_session_factory(engine)
@@ -170,6 +190,7 @@ async def _rate_usage_events_async(
 ) -> int:
     resolved = settings or get_settings()
     configure_logging(level=resolved.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(resolved)
     engine = build_runtime_engine(resolved)
     platform_engine = build_platform_engine(resolved)
     session_factory = build_session_factory(engine)
@@ -224,6 +245,7 @@ async def _check_spend_anomalies_async(
 ) -> int:
     resolved = settings or get_settings()
     configure_logging(level=resolved.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(resolved)
     engine = build_runtime_engine(resolved)
     platform_engine = build_platform_engine(resolved)
     session_factory = build_session_factory(engine)

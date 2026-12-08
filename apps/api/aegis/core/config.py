@@ -114,6 +114,12 @@ class Settings(BaseSettings):
     guardrail_onnx_config_path: str | None = None
     guardrail_policy_cache_ttl_seconds: float = Field(default=30.0, ge=0.0, le=3600.0)
 
+    telemetry_enabled: bool = True
+    otel_exporter_endpoint: str | None = None
+    otel_service_name: str | None = None
+    telemetry_max_tenant_label_cardinality: int = Field(default=50, ge=1, le=5000)
+    alert_webhook_url: str | None = None
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
         if self.env == "prod" and self.mock_llm_mode == "vulnerable":

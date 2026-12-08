@@ -87,10 +87,14 @@ services:
       AEGIS_LLM_DEFAULT_PROVIDER: ${AEGIS_LLM_DEFAULT_PROVIDER:-mock}
       AEGIS_MOCK_LLM_MODE: ${AEGIS_MOCK_LLM_MODE:-echo}
       AEGIS_REDIS_URL: redis://redis:6379/0
+      AEGIS_OTEL_EXPORTER_ENDPOINT: ${AEGIS_OTEL_EXPORTER_ENDPOINT:-}
+      AEGIS_OTEL_SERVICE_NAME: aegis-worker
       AEGIS_OIDC_ISSUER: ${AEGIS_OIDC_ISSUER:-http://localhost:8080/realms/aegis}
       AEGIS_OIDC_JWKS_URL: ${AEGIS_OIDC_JWKS_URL:-http://keycloak:8080/realms/aegis/protocol/openid-connect/certs}
       AEGIS_OIDC_AUDIENCE: ${AEGIS_OIDC_AUDIENCE:-aegis-api}
       AEGIS_API_KEY_PEPPER: ${AEGIS_API_KEY_PEPPER:-aegis-local-dev-pepper-not-for-prod}
+      AEGIS_OTEL_EXPORTER_ENDPOINT: ${AEGIS_OTEL_EXPORTER_ENDPOINT:-}
+      AEGIS_OTEL_SERVICE_NAME: aegis-api
     ports:
       - "8000:8000"
     depends_on:
@@ -121,6 +125,8 @@ services:
       AEGIS_LLM_DEFAULT_PROVIDER: ${AEGIS_LLM_DEFAULT_PROVIDER:-mock}
       AEGIS_MOCK_LLM_MODE: ${AEGIS_MOCK_LLM_MODE:-echo}
       AEGIS_REDIS_URL: redis://redis:6379/0
+      AEGIS_OTEL_EXPORTER_ENDPOINT: ${AEGIS_OTEL_EXPORTER_ENDPOINT:-}
+      AEGIS_OTEL_SERVICE_NAME: aegis-worker
     command: ["python", "-m", "worker.main"]
     depends_on:
       migrate:
@@ -133,6 +139,106 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  tempo:
+    image: grafana/tempo:2.6.1
+    profiles: ["obs", "full"]
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ../tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempodata:/tmp/tempo
+    ports:
+      - "3200:3200"
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: ["obs", "full"]
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ../loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - lokidata:/tmp/loki
+    ports:
+      - "3100:3100"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    profiles: ["obs", "full"]
+    command: ["--config=/etc/otelcol-contrib/collector.yaml"]
+    volumes:
+      - ../otel/collector.yaml:/etc/otelcol-contrib/collector.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8889:8889"
+    depends_on:
+      - tempo
+      - loki
+
+  alert-webhook:
+    build:
+      context: ../..
+      dockerfile: ops/compose/Dockerfile
+    profiles: ["obs", "full"]
+    command: ["python", "-m", "tools.alert_webhook", "--port", "9095"]
+    ports:
+      - "9095:9095"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    profiles: ["obs", "full"]
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+    volumes:
+      - ../alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+    depends_on:
+      - alert-webhook
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["obs", "full"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--enable-feature=exemplar-storage"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../alerts:/etc/prometheus/alerts:ro
+      - promdata:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - alertmanager
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: ["obs", "full"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${AEGIS_GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${AEGIS_GRAFANA_PASSWORD:-admin}
+      AEGIS_PLATFORM_DB_PASSWORD: ${AEGIS_PLATFORM_DB_PASSWORD:-aegis-platform-local}
+      AEGIS_PG_DB: ${AEGIS_PG_DB:-aegis}
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - tempo
+      - loki
+
 volumes:
   pgdata:
   redisdata:
+  promdata:
+  tempodata:
+  lokidata:
+  grafanadata:

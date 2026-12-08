@@ -1,0 +1,73 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "aegis_rls_violation_total",
+          "legendFormat": "rls_violations",
+          "refId": "A"
+        }
+      ],
+      "title": "Cross-Tenant RLS Violations (Must Remain 0)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "aegis_canary_leak_total",
+          "legendFormat": "canary_trips",
+          "refId": "A"
+        }
+      ],
+      "title": "Cross-Tenant Canary Leak Trips (Must Remain 0)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "aegis_audit_verify_failures_total",
+          "legendFormat": "audit_chain_failures",
+          "refId": "A"
+        }
+      ],
+      "title": "Audit Hash-Chain Failures (Must Remain 0)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "aegis-postgres" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT id, slug, status, plan, region, created_at FROM platform.tenants ORDER BY slug ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "Registered Tenants (Platform Control Plane)",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "isolation", "prover"],
+  "time": { "from": "now-24h", "to": "now" },
+  "title": "AEGIS Isolation Proof Status",
+  "uid": "aegis-isolation-proof",
+  "version": 1
+}

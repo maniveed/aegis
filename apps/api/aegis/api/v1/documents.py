@@ -20,6 +20,7 @@ from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
+from aegis.core.telemetry import current_traceparent
 from aegis.core.tenancy import get_tenant_session
 from aegis.cost.budgets import apply_budget_post_call
 from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
@@ -324,6 +325,29 @@ async def create_document(
         delta_micros=total_delta,
         trace_id=req_id,
     )
+    metrics = getattr(state, "metrics", None)
+    if metrics is not None:
+        metrics.record_usage_metrics(
+            tenant_id=principal.tenant_id,
+            feature="ingest",
+            provider="internal",
+            model="ingest-pipeline",
+            tokens_in=ingest_tokens,
+            tokens_out=0,
+            tokens_cached=0,
+            cost_micros=ingest_delta,
+        )
+        if embed_res is not None:
+            metrics.record_usage_metrics(
+                tenant_id=principal.tenant_id,
+                feature="embed",
+                provider=embed_res.provider,
+                model=embed_res.model,
+                tokens_in=embed_res.tokens_in,
+                tokens_out=0,
+                tokens_cached=0,
+                cost_micros=max(0, total_delta - ingest_delta),
+            )
 
     if quarantined_map:
         actor = (
@@ -528,7 +552,11 @@ async def _handle_multipart_upload(
             detail="Tenant encryption key is shredded or unavailable.",
         ) from exc
 
-    job = await IngestJobRepository.create_job(session, document_id=doc.id)
+    job = await IngestJobRepository.create_job(
+        session,
+        document_id=doc.id,
+        traceparent=current_traceparent(),
+    )
     doc_id = doc.id
     job_id = job.id
     final_status = doc.status

@@ -1,0 +1,151 @@
+{
+  "generated_at_utc": "2026-12-08T15:02:53.753448+00:00",
+  "rules_file": "ops\\alerts\\aegis-alerts.yaml",
+  "total_alerts_proven": 8,
+  "alerts": [
+    {
+      "alert_name": "CanaryTripped",
+      "severity": "critical",
+      "expr": "increase(aegis_canary_leak_total[5m]) > 0",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "critical",
+          "alertname": "CanaryTripped",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "AEGIS canary tripwire fired",
+          "description": "Output guard detected leaked tenant or cross-tenant canary token hash."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "CrossTenantRlsViolation",
+      "severity": "critical",
+      "expr": "increase(aegis_rls_violation_total[5m]) > 0",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "critical",
+          "alertname": "CrossTenantRlsViolation",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "Cross-tenant isolation violation detected",
+          "description": "RLS or isolation invariant violation counter incremented."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "AuditChainBroken",
+      "severity": "critical",
+      "expr": "increase(aegis_audit_verify_failures_total[5m]) > 0",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "critical",
+          "alertname": "AuditChainBroken",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "Audit hash chain verification failed",
+          "description": "Tamper verification reported broken hash chain sequence."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "SloFastBurn",
+      "severity": "high",
+      "expr": "(aegis:http_errors:ratio_rate5m > (14.4 * 0.005))\nand (aegis:http_errors:ratio_rate1h > (14.4 * 0.005))",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "high",
+          "alertname": "SloFastBurn",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "SLO 99.5% fast error-budget burn (14.4x)",
+          "description": "5m and 1h 5xx error ratio exceeds 14.4x burn rate on 99.5% availability SLO."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "InjectionSurge",
+      "severity": "medium",
+      "expr": "sum by (tenant_id) (rate(aegis_guardrail_blocks_total[5m]))\n> 5 * clamp_min(sum by (tenant_id) (rate(aegis_guardrail_blocks_total[1h] offset 5m)), 0.001)",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "medium",
+          "alertname": "InjectionSurge",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "Prompt injection block surge (>= 5x baseline)",
+          "description": "Tenant {{ $labels.tenant_id }} guardrail blocks exceeded 5x hourly baseline."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "SpendAnomalyOrBudget80",
+      "severity": "medium",
+      "expr": "(aegis_budget_utilization_pct >= 80)\nor (increase(aegis_spend_anomaly_alerts_total[15m]) > 0)",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "medium",
+          "alertname": "SpendAnomalyOrBudget80",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "Tenant budget >= 80% or EWMA spend anomaly (z > 3)",
+          "description": "Tenant {{ $labels.tenant_id }} crossed 80% monthly budget or triggered spend spike alert."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "ProviderDegraded",
+      "severity": "medium",
+      "expr": "(aegis_llm_breaker_state == 2)\nor (\n  sum(rate(aegis_llm_provider_calls_total{outcome!=\"ok\"}[5m]))\n  / clamp_min(sum(rate(aegis_llm_provider_calls_total[5m])), 1e-9)\n) > 0.10",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "medium",
+          "alertname": "ProviderDegraded",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "LLM provider circuit breaker open or fallback rate > 10%",
+          "description": "Upstream LLM provider degraded or failing over cleanly."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    },
+    {
+      "alert_name": "ReconciliationVarianceHigh",
+      "severity": "medium",
+      "expr": "aegis_reconciliation_variance_bps > 100",
+      "metric_snapshot": "verified_openmetrics_bytes=5159",
+      "notification_payload": {
+        "labels": {
+          "severity": "medium",
+          "alertname": "ReconciliationVarianceHigh",
+          "service": "aegis-api"
+        },
+        "annotations": {
+          "summary": "Provider ledger reconciliation variance exceeds 1%",
+          "description": "Provider {{ $labels.provider }} ledger variance exceeded 100 bps (1%)."
+        },
+        "startsAt": "2026-12-08T15:02:53.753448+00:00"
+      }
+    }
+  ]
+}

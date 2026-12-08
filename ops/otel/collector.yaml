@@ -1,0 +1,86 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 256
+
+  attributes/scrub:
+    actions:
+      - key: prompt
+        action: delete
+      - key: query
+        action: delete
+      - key: content
+        action: delete
+      - key: authorization
+        action: delete
+      - key: cookie
+        action: delete
+      - key: api_key
+        action: delete
+      - key: secret
+        action: delete
+      - key: password
+        action: delete
+      - key: payload
+        action: delete
+      - key: messages
+        action: delete
+      - key: body
+        action: delete
+
+  tail_sampling:
+    decision_wait: 2s
+    num_traces: 50000
+    expected_new_traces_per_sec: 100
+    policies:
+      - name: errors-policy
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow-traces-policy
+        type: latency
+        latency: { threshold_ms: 500 }
+      - name: guardrail-or-block-policy
+        type: string_attribute
+        string_attribute:
+          key: stage.outcome
+          values: [blocked, error]
+      - name: baseline-sample
+        type: probabilistic
+        probabilistic: { sampling_percentage: 20 }
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+  prometheus:
+    endpoint: 0.0.0.0:8889
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [attributes/scrub, tail_sampling, batch]
+      exporters: [otlp/tempo]
+    logs:
+      receivers: [otlp]
+      processors: [attributes/scrub, batch]
+      exporters: [otlphttp/loki]
+    metrics:
+      receivers: [otlp]
+      processors: [attributes/scrub, batch]
+      exporters: [prometheus]

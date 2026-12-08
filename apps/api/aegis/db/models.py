@@ -441,6 +441,7 @@ class IngestJob(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
     chunk_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    traceparent: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -822,6 +823,7 @@ class UsageEvent(Base):
     cpu_ms: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     stored_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     estimated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    traceparent: Mapped[str | None] = mapped_column(String(128), nullable=True)
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

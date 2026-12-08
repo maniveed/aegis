@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from aegis.core.auth import Principal, get_current_principal
+from aegis.core.logging import reset_log_tenant_id, set_log_tenant_id
 from aegis.db.rls import TENANT_SETTING_KEY
 
 _tenant_id_ctx: ContextVar[UUID | None] = ContextVar("aegis_tenant_id", default=None)
@@ -33,6 +34,7 @@ class TenantScopeTokens:
 
     tenant_token: Token[UUID | None]
     principal_token: Token[Principal | None]
+    log_tenant_token: Token[str | None]
 
 
 def bind_tenant_context(
@@ -44,6 +46,7 @@ def bind_tenant_context(
     return TenantScopeTokens(
         tenant_token=_tenant_id_ctx.set(tenant_id),
         principal_token=_principal_ctx.set(principal),
+        log_tenant_token=set_log_tenant_id(str(tenant_id)),
     )
 
 
@@ -51,6 +54,12 @@ def reset_tenant_context(tokens: TenantScopeTokens) -> None:
     """Restore previous ContextVar state when leaving a tenant execution scope."""
     _tenant_id_ctx.reset(tokens.tenant_token)
     _principal_ctx.reset(tokens.principal_token)
+    reset_log_tenant_id(tokens.log_tenant_token)
+
+
+def get_optional_tenant_id() -> UUID | None:
+    """Return active tenant_id UUID if bound in current context, else None."""
+    return _tenant_id_ctx.get()
 
 
 def require_tenant_id() -> UUID:

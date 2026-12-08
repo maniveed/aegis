@@ -8,6 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from aegis.core.telemetry import current_traceparent, start_safe_span
 from aegis.core.tenancy import require_tenant_id
 from aegis.db.models import CostLedger, UsageEvent
 
@@ -128,10 +129,12 @@ async def record_usage_event(
     stored_bytes: int = 0,
     estimated: bool = False,
     occurred_at: datetime | None = None,
+    traceparent: str | None = None,
 ) -> UUID | None:
     """Append an idempotent usage_events outbox row inside the active TenantContext."""
     tenant_id = require_tenant_id()
     ts = occurred_at or datetime.now(UTC)
+    resolved_traceparent = traceparent if traceparent is not None else current_traceparent()
     event_id = uuid4()
     stmt = (
         pg_insert(UsageEvent)
@@ -152,6 +155,7 @@ async def record_usage_event(
             cpu_ms=max(0, cpu_ms),
             stored_bytes=max(0, stored_bytes),
             estimated=estimated,
+            traceparent=resolved_traceparent[:128] if resolved_traceparent else None,
             occurred_at=ts,
         )
         .on_conflict_do_nothing(index_elements=["tenant_id", "request_id"])
@@ -188,52 +192,64 @@ async def rate_pending_usage_events(
 
     inserted = 0
     for ev in pending_events:
-        rate = await lookup_effective_rate(
-            session,
-            provider=ev.provider,
-            model=ev.model,
-            feature=ev.feature,
-            occurred_at=ev.occurred_at,
-        )
-        if rate is None:
-            amount_micros = 0
-            price_book_id: UUID | None = None
-        else:
-            amount_micros = compute_token_cost_micros(
-                tokens_in=int(ev.tokens_in),
-                tokens_out=int(ev.tokens_out),
-                tokens_cached=int(ev.tokens_cached),
-                rate=rate,
-            )
-            price_book_id = rate.price_book_id
-
-        period = ev.occurred_at.astimezone(UTC).strftime("%Y-%m")
-        charge_stmt = (
-            pg_insert(CostLedger)
-            .values(
-                id=uuid4(),
-                tenant_id=tenant_id,
-                usage_event_id=ev.id,
-                entry_kind="charge",
-                feature=ev.feature,
-                period=period,
+        with start_safe_span(
+            "cost.rate_usage_event",
+            parent_traceparent=ev.traceparent,
+            attributes={
+                "tenant.id": str(tenant_id),
+                "request.id": ev.request_id,
+                "cost.feature": ev.feature,
+                "llm.provider": ev.provider,
+                "llm.model": ev.model,
+            },
+        ) as span:
+            rate = await lookup_effective_rate(
+                session,
                 provider=ev.provider,
                 model=ev.model,
-                price_book_id=price_book_id,
-                amount_micros=amount_micros,
-                currency="USD",
-                reason="usage_rated",
-                posted_at=ev.occurred_at,
+                feature=ev.feature,
+                occurred_at=ev.occurred_at,
             )
-            .on_conflict_do_nothing(
-                index_elements=["tenant_id", "usage_event_id"],
-                index_where=text("usage_event_id IS NOT NULL AND entry_kind = 'charge'"),
+            if rate is None:
+                amount_micros = 0
+                price_book_id: UUID | None = None
+            else:
+                amount_micros = compute_token_cost_micros(
+                    tokens_in=int(ev.tokens_in),
+                    tokens_out=int(ev.tokens_out),
+                    tokens_cached=int(ev.tokens_cached),
+                    rate=rate,
+                )
+                price_book_id = rate.price_book_id
+
+            span.set_attribute("cost.micros", amount_micros)
+            period = ev.occurred_at.astimezone(UTC).strftime("%Y-%m")
+            charge_stmt = (
+                pg_insert(CostLedger)
+                .values(
+                    id=uuid4(),
+                    tenant_id=tenant_id,
+                    usage_event_id=ev.id,
+                    entry_kind="charge",
+                    feature=ev.feature,
+                    period=period,
+                    provider=ev.provider,
+                    model=ev.model,
+                    price_book_id=price_book_id,
+                    amount_micros=amount_micros,
+                    currency="USD",
+                    reason="usage_rated",
+                    posted_at=ev.occurred_at,
+                )
+                .on_conflict_do_nothing(
+                    index_elements=["tenant_id", "usage_event_id"],
+                    index_where=text("usage_event_id IS NOT NULL AND entry_kind = 'charge'"),
+                )
+                .returning(CostLedger.id)
             )
-            .returning(CostLedger.id)
-        )
-        row_id = (await session.execute(charge_stmt)).scalar_one_or_none()
-        if row_id is not None:
-            inserted += 1
+            row_id = (await session.execute(charge_stmt)).scalar_one_or_none()
+            if row_id is not None:
+                inserted += 1
     return inserted
 
 

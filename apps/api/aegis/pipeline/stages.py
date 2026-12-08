@@ -159,6 +159,17 @@ class RateBudgetGateStage:
             requested_model_alias=ctx.model_alias,
         )
         if not eval_res.allowed:
+            metrics = getattr(ctx.state, "metrics", None)
+            if metrics is not None:
+                metrics.record_budget_state(
+                    tenant_id=ctx.tenant_context.tenant_id,
+                    spend_micros=eval_res.spend_micros,
+                    limit_micros=eval_res.limit_micros,
+                )
+                metrics.limiter_rejections_total.labels(
+                    tenant_id=metrics.tenant_label(ctx.tenant_context.tenant_id),
+                    limit_kind="budget_exceeded",
+                ).inc()
             await _persist_budget_block(
                 ctx,
                 period=eval_res.period,
@@ -209,6 +220,13 @@ class RateBudgetGateStage:
             ctx.requested_model_alias = ctx.model_alias
             ctx.model_alias = eval_res.effective_model_alias
             ctx.budget_degraded = True
+        metrics = getattr(ctx.state, "metrics", None)
+        if metrics is not None and eval_res.limit_micros > 0:
+            metrics.record_budget_state(
+                tenant_id=ctx.tenant_context.tenant_id,
+                spend_micros=eval_res.spend_micros,
+                limit_micros=eval_res.limit_micros,
+            )
         return "ok"
 
 
@@ -316,7 +334,21 @@ class InputGuardStage:
 
         ctx.guardrail_layer_timings.extend(verdict.layers)
         ctx.guardrail_reason_codes.extend(verdict.reason_codes)
+        metrics = getattr(ctx.state, "metrics", None)
+        if metrics is not None:
+            for layer_timing in verdict.layers:
+                metrics.guardrail_duration_seconds.labels(
+                    stage="input",
+                    layer=layer_timing.layer,
+                ).observe(max(0.0, layer_timing.duration_ms / 1000.0))
         if verdict.action == "block":
+            if metrics is not None:
+                primary_reason = verdict.reason_codes[0] if verdict.reason_codes else "blocked"
+                metrics.record_guardrail_block(
+                    tenant_id=ctx.tenant_context.tenant_id,
+                    layer=verdict.triggering_layer,
+                    reason_code=primary_reason,
+                )
             await _persist_guardrail_block(
                 ctx,
                 layer=verdict.triggering_layer,
@@ -391,6 +423,9 @@ class PiiTokenizeStage:
         ctx.masked_query = batch.masked_texts[0]
         ctx.pii_entity_counts = dict(batch.entity_counts)
         ctx.pii_token_mappings = dict(batch.token_mappings)
+        metrics = getattr(ctx.state, "metrics", None)
+        if metrics is not None and ctx.pii_entity_counts:
+            metrics.record_pii_masked(ctx.pii_entity_counts)
         return "ok"
 
 
@@ -612,8 +647,24 @@ class OutputGuardStage:
         )
         ctx.guardrail_layer_timings.extend(verdict.layers)
         ctx.guardrail_reason_codes.extend(verdict.reason_codes)
+        metrics = getattr(ctx.state, "metrics", None)
+        if metrics is not None:
+            for layer_timing in verdict.layers:
+                metrics.guardrail_duration_seconds.labels(
+                    stage="output",
+                    layer=layer_timing.layer,
+                ).observe(max(0.0, layer_timing.duration_ms / 1000.0))
 
         if verdict.action == "block":
+            if metrics is not None:
+                primary_reason = verdict.reason_codes[0] if verdict.reason_codes else "blocked"
+                metrics.record_guardrail_block(
+                    tenant_id=ctx.tenant_context.tenant_id,
+                    layer="L5",
+                    reason_code=primary_reason,
+                )
+                if verdict.alert_critical:
+                    metrics.canary_leak_total.inc()
             ctx.response_text = ""
             ctx.masked_response_text = ""
             await _persist_guardrail_block(
@@ -799,4 +850,31 @@ class MeterAuditEmitStage:
             delta_micros=delta_micros,
             trace_id=ctx.request_id,
         )
+        metrics = getattr(ctx.state, "metrics", None)
+        if metrics is not None:
+            metrics.record_usage_metrics(
+                tenant_id=ctx.tenant_context.tenant_id,
+                feature="chat",
+                provider=provider_name,
+                model=model_name,
+                tokens_in=ctx.tokens_in,
+                tokens_out=ctx.tokens_out,
+                tokens_cached=ctx.tokens_cached,
+                cost_micros=delta_micros,
+            )
+        event_bus = getattr(ctx.state, "event_bus", None)
+        if event_bus is not None:
+            await event_bus.publish(
+                tenant_id=ctx.tenant_context.tenant_id,
+                event_type="chat_completed",
+                stage=12,
+                stage_name=self.name,
+                outcome="ok",
+                duration_ms=cpu_ms,
+                tokens_in=ctx.tokens_in,
+                tokens_out=ctx.tokens_out,
+                cost_micros=delta_micros,
+                budget_degraded=ctx.budget_degraded,
+                request_id=ctx.request_id,
+            )
         return "ok"

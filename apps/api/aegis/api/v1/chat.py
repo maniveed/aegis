@@ -320,11 +320,25 @@ async def chat_endpoint(
                     collected.append(chunk.delta)
                     hold_res = await holdback.feed(chunk.delta)
                     if hold_res.blocked:
+                        metrics = getattr(state, "metrics", None)
+                        if metrics is not None:
+                            reason = (
+                                hold_res.reason_codes[0]
+                                if hold_res.reason_codes
+                                else "stream_block"
+                            )
+                            metrics.record_guardrail_block(
+                                tenant_id=principal.tenant_id,
+                                layer="L5",
+                                reason_code=reason,
+                            )
                         if hold_res.verdict is not None and hold_res.verdict.alert_critical:
                             state.guardrail_engine.record_critical_alert(
                                 foreign_canary=hold_res.verdict.foreign_canary_detected,
                                 reason_codes=hold_res.reason_codes,
                             )
+                            if metrics is not None:
+                                metrics.canary_leak_total.inc()
                         await _persist_stream_block(
                             severity=(
                                 hold_res.verdict.severity
@@ -414,11 +428,23 @@ async def chat_endpoint(
         full_text = "".join(collected)
         tail_hold = await holdback.finalize(full_text)
         if tail_hold.blocked:
+            metrics = getattr(state, "metrics", None)
+            if metrics is not None:
+                reason = (
+                    tail_hold.reason_codes[0] if tail_hold.reason_codes else "stream_tail_block"
+                )
+                metrics.record_guardrail_block(
+                    tenant_id=principal.tenant_id,
+                    layer="L5",
+                    reason_code=reason,
+                )
             if tail_hold.verdict is not None and tail_hold.verdict.alert_critical:
                 state.guardrail_engine.record_critical_alert(
                     foreign_canary=tail_hold.verdict.foreign_canary_detected,
                     reason_codes=tail_hold.reason_codes,
                 )
+                if metrics is not None:
+                    metrics.canary_leak_total.inc()
             await _persist_stream_block(
                 severity=(
                     tail_hold.verdict.severity if tail_hold.verdict is not None else "critical"

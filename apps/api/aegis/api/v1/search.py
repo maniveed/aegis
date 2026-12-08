@@ -14,6 +14,7 @@ from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
+from aegis.core.telemetry import start_safe_span
 from aegis.core.tenancy import get_tenant_session
 from aegis.cost.budgets import apply_budget_post_call
 from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
@@ -100,18 +101,28 @@ async def search_documents(
             if principal.user_id is not None
             else f"subject:{principal.subject}"
         )
-        await record_usage_event(
-            session,
-            request_id=f"search:{req_id}",
-            feature="embed",
-            provider=embed_meta.provider,
-            model=embed_meta.model,
-            model_alias="embed",
-            tokens_in=embed_meta.tokens_in,
-            requests_count=1,
-            cpu_ms=cpu_ms,
-            estimated=embed_meta.estimated,
-        )
+        with start_safe_span(
+            "search.embed",
+            attributes={
+                "tenant.id": str(principal.tenant_id),
+                "request.id": req_id or "",
+                "llm.provider": embed_meta.provider,
+                "llm.model": embed_meta.model,
+                "tokens.in": embed_meta.tokens_in,
+            },
+        ):
+            await record_usage_event(
+                session,
+                request_id=f"search:{req_id}",
+                feature="embed",
+                provider=embed_meta.provider,
+                model=embed_meta.model,
+                model_alias="embed",
+                tokens_in=embed_meta.tokens_in,
+                requests_count=1,
+                cpu_ms=cpu_ms,
+                estimated=embed_meta.estimated,
+            )
         delta_micros, _ = await estimate_event_cost_micros(
             session,
             provider=embed_meta.provider,
@@ -128,6 +139,18 @@ async def search_documents(
             delta_micros=delta_micros,
             trace_id=req_id,
         )
+        metrics = getattr(state, "metrics", None)
+        if metrics is not None:
+            metrics.record_usage_metrics(
+                tenant_id=principal.tenant_id,
+                feature="embed",
+                provider=embed_meta.provider,
+                model=embed_meta.model,
+                tokens_in=embed_meta.tokens_in,
+                tokens_out=0,
+                tokens_cached=0,
+                cost_micros=delta_micros,
+            )
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
     results_out: list[SearchHitResponse] = []
     revealed_hits = 0

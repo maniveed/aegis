@@ -5,9 +5,10 @@ import re
 import time
 from uuid import uuid4
 
+from opentelemetry import trace
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from aegis.core.logging import reset_request_id, set_request_id
+from aegis.core.logging import get_log_tenant_id, reset_request_id, set_request_id
 
 logger = logging.getLogger("aegis.http")
 
@@ -62,12 +63,35 @@ class RequestIdMiddleware:
         try:
             await self._app(scope, receive, send_with_request_id)
         finally:
-            duration_ms = round((time.perf_counter() - started) * 1000.0, 2)
+            elapsed_seconds = max(0.0, time.perf_counter() - started)
+            duration_ms = round(elapsed_seconds * 1000.0, 2)
+            route_obj = scope.get("route")
+            route_path = str(getattr(route_obj, "path", scope.get("path", "")))
+            method_name = str(scope.get("method", ""))
+            tid_str = get_log_tenant_id()
+            span = trace.get_current_span()
+            if span.is_recording():
+                span.set_attribute("request.id", request_id)
+                if tid_str is not None:
+                    span.set_attribute("tenant.id", tid_str)
+
+            app_obj = scope.get("app")
+            app_state = getattr(app_obj, "state", None)
+            aegis_state = getattr(app_state, "aegis", None)
+            metrics = getattr(aegis_state, "metrics", None)
+            if metrics is not None and route_path != "/metrics":
+                metrics.record_http_request(
+                    method=method_name,
+                    route=route_path,
+                    status_code=status_code,
+                    duration_seconds=elapsed_seconds,
+                )
+
             logger.info(
                 "http_request",
                 extra={
-                    "method": scope.get("method", ""),
-                    "path": scope.get("path", ""),
+                    "method": method_name,
+                    "path": str(scope.get("path", "")),
                     "status_code": status_code,
                     "duration_ms": duration_ms,
                 },

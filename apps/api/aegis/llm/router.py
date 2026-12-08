@@ -6,6 +6,8 @@ import time
 from collections.abc import AsyncGenerator, Mapping, Sequence
 
 from aegis.core.config import Settings
+from aegis.core.metrics import MetricsRegistry
+from aegis.core.telemetry import start_safe_span
 from aegis.llm.adapters import GeminiProvider, OllamaProvider, OpenAICompatibleProvider
 from aegis.llm.mock import MockLLMProvider
 from aegis.llm.types import (
@@ -91,6 +93,13 @@ class LLMRouter:
             )
             for name in providers
         }
+        self._metrics: MetricsRegistry | None = None
+
+    def attach_metrics(self, metrics: MetricsRegistry) -> None:
+        """Bind application MetricsRegistry and publish initial closed breaker states."""
+        self._metrics = metrics
+        for prov_name, brk in self._breakers.items():
+            metrics.record_breaker_state(provider=prov_name, state_name=brk.state)
 
     def get_breaker(self, provider_name: str) -> CircuitBreaker:
         """Expose breaker state for inspection in tests and telemetry."""
@@ -159,31 +168,62 @@ class LLMRouter:
             breaker = self._breakers[name]
             used_fallback = name != preferred
             for attempt in range(self._max_attempts):
-                try:
-                    response = await asyncio.wait_for(
-                        provider.complete(req),
-                        timeout=self._timeout,
-                    )
-                    breaker.record_success()
-                    if used_fallback:
-                        return LLMResponse(
-                            text=response.text,
-                            tokens_in=response.tokens_in,
-                            tokens_out=response.tokens_out,
-                            tokens_cached=response.tokens_cached,
-                            provider_request_id=response.provider_request_id,
-                            estimated=response.estimated,
-                            provider=response.provider,
-                            model=response.model,
-                            fallback_used=True,
+                with start_safe_span(
+                    "llm.complete",
+                    attributes={
+                        "llm.provider": name,
+                        "llm.model_alias": req.model_alias,
+                        "llm.attempt": attempt + 1,
+                        "llm.fallback": used_fallback,
+                    },
+                ) as span:
+                    try:
+                        response = await asyncio.wait_for(
+                            provider.complete(req),
+                            timeout=self._timeout,
                         )
-                    return response
-                except TimeoutError as exc:
-                    last_exc = exc
-                    breaker.record_failure()
-                except ProviderError as exc:
-                    last_exc = exc
-                    breaker.record_failure()
+                        breaker.record_success()
+                        span.set_attribute("llm.model", response.model)
+                        span.set_attribute("tokens.in", response.tokens_in)
+                        span.set_attribute("tokens.out", response.tokens_out)
+                        if self._metrics is not None:
+                            outcome_lbl = "fallback" if used_fallback else "ok"
+                            self._metrics.llm_provider_calls_total.labels(
+                                provider=name,
+                                outcome=outcome_lbl,
+                            ).inc()
+                            self._metrics.record_breaker_state(
+                                provider=name,
+                                state_name=breaker.state,
+                            )
+                        if used_fallback:
+                            return LLMResponse(
+                                text=response.text,
+                                tokens_in=response.tokens_in,
+                                tokens_out=response.tokens_out,
+                                tokens_cached=response.tokens_cached,
+                                provider_request_id=response.provider_request_id,
+                                estimated=response.estimated,
+                                provider=response.provider,
+                                model=response.model,
+                                fallback_used=True,
+                            )
+                        return response
+                    except TimeoutError as exc:
+                        last_exc = exc
+                        breaker.record_failure()
+                        span.set_attribute("error.type", "TimeoutError")
+                    except ProviderError as exc:
+                        last_exc = exc
+                        breaker.record_failure()
+                        span.set_attribute("error.type", type(exc).__name__)
+
+                if self._metrics is not None:
+                    self._metrics.llm_provider_calls_total.labels(
+                        provider=name,
+                        outcome="error",
+                    ).inc()
+                    self._metrics.record_breaker_state(provider=name, state_name=breaker.state)
 
                 if attempt + 1 < self._max_attempts and budget_remaining > 0:
                     budget_remaining -= 1
@@ -236,6 +276,16 @@ class LLMRouter:
                         yield chunk
                     breaker.record_success()
                     completed_cleanly = True
+                    if self._metrics is not None:
+                        outcome_lbl = "fallback" if used_fallback else "ok"
+                        self._metrics.llm_provider_calls_total.labels(
+                            provider=name,
+                            outcome=outcome_lbl,
+                        ).inc()
+                        self._metrics.record_breaker_state(
+                            provider=name,
+                            state_name=breaker.state,
+                        )
                     return
                 except TimeoutError as exc:
                     last_exc = exc
@@ -250,6 +300,12 @@ class LLMRouter:
 
                 if completed_cleanly:
                     return
+                if self._metrics is not None:
+                    self._metrics.llm_provider_calls_total.labels(
+                        provider=name,
+                        outcome="error",
+                    ).inc()
+                    self._metrics.record_breaker_state(provider=name, state_name=breaker.state)
                 if not emitted_any and attempt + 1 < self._max_attempts and budget_remaining > 0:
                     budget_remaining -= 1
                     await asyncio.sleep(self._compute_backoff(attempt))

@@ -6,6 +6,7 @@ from aegis.api.v1.api_keys import router as api_keys_router
 from aegis.api.v1.chat import router as chat_router
 from aegis.api.v1.conversations import router as conversations_router
 from aegis.api.v1.documents import router as documents_router
+from aegis.api.v1.events import router as events_router
 from aegis.api.v1.guardrails import router as guardrails_router
 from aegis.api.v1.health import router as health_router
 from aegis.api.v1.me import router as me_router
@@ -28,5 +29,6 @@ v1_router.include_router(conversations_router)
 v1_router.include_router(chat_router)
 v1_router.include_router(guardrails_router)
 v1_router.include_router(usage_router)
+v1_router.include_router(events_router)
 v1_router.include_router(platform_tenants_router)
 v1_router.include_router(platform_costs_router)

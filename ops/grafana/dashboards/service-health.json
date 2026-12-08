@@ -1,0 +1,103 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (route, status_code) (rate(aegis_http_requests_total[5m]))",
+          "legendFormat": "{{route}} [{{status_code}}]",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP Request Rate by Route & Status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(aegis_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{route}}",
+          "refId": "A"
+        },
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(aegis_chat_pipeline_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 chat_pipeline (non-LLM)",
+          "refId": "B"
+        }
+      ],
+      "title": "API & Chat Pipeline Latency p95 (with TraceID Exemplars)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "aegis:http_errors:ratio_rate5m",
+          "legendFormat": "5m 5xx ratio",
+          "refId": "A"
+        },
+        {
+          "expr": "aegis:http_errors:ratio_rate1h",
+          "legendFormat": "1h 5xx ratio",
+          "refId": "B"
+        }
+      ],
+      "title": "Availability SLO Error Burn Ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "aegis_llm_breaker_state",
+          "legendFormat": "{{provider}} breaker (0=closed,2=open)",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (provider, outcome) (rate(aegis_llm_provider_calls_total[5m]))",
+          "legendFormat": "{{provider}} ({{outcome}})",
+          "refId": "B"
+        }
+      ],
+      "title": "LLM Provider Health & Circuit Breakers",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "aegis-loki" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "{service=\"aegis-api\"} | json",
+          "refId": "A"
+        }
+      ],
+      "title": "Correlated Structured API Logs (by trace_id)",
+      "type": "logs"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "sre", "slo", "traces"],
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "AEGIS Service Health & SLO Burn",
+  "uid": "aegis-service-health",
+  "version": 1
+}

@@ -5,17 +5,20 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from redis.asyncio import Redis
 
 from aegis.api.v1.router import v1_router
 from aegis.core.config import Settings, get_settings
 from aegis.core.crypto import KeyProvider, build_key_provider
 from aegis.core.errors import register_exception_handlers
+from aegis.core.events import TenantEventBus
 from aegis.core.jwks import JwkCache
 from aegis.core.logging import configure_logging
+from aegis.core.metrics import MetricsRegistry
 from aegis.core.middleware import RequestIdMiddleware
 from aegis.core.state import AppState, DependencyProbe
+from aegis.core.telemetry import setup_telemetry
 from aegis.db.engine import (
     assert_non_privileged_role,
     build_platform_engine,
@@ -46,6 +49,7 @@ def create_app(
     llm_router: LLMRouter | None = None,
     pii_engine: PiiEngine | None = None,
     guardrail_engine: GuardrailEngine | None = None,
+    capture_telemetry_in_memory: bool = False,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance via factory pattern."""
     resolved_settings = settings or get_settings()
@@ -92,6 +96,26 @@ def create_app(
         async def _default_redis_probe() -> None:
             await _check_redis(redis_client)
 
+        metrics = MetricsRegistry(
+            max_tenant_cardinality=resolved_settings.telemetry_max_tenant_label_cardinality,
+        )
+        resolved_router.attach_metrics(metrics)
+        event_bus = TenantEventBus(redis=redis_client)
+        telemetry_handle = setup_telemetry(
+            service_name=resolved_settings.otel_service_name or resolved_settings.service_name,
+            service_version=resolved_settings.service_version,
+            environment=resolved_settings.env,
+            exporter_endpoint=(
+                resolved_settings.otel_exporter_endpoint
+                if resolved_settings.telemetry_enabled
+                else None
+            ),
+            capture_in_memory=capture_telemetry_in_memory,
+            fastapi_app=app,
+            db_engine=db_engine,
+            instrument_libraries=resolved_settings.telemetry_enabled,
+        )
+
         app.state.aegis = AppState(
             settings=resolved_settings,
             db_engine=db_engine,
@@ -106,12 +130,16 @@ def create_app(
             jwk_cache=resolved_jwk_cache,
             postgres_probe=postgres_probe or _default_pg_probe,
             redis_probe=redis_probe or _default_redis_probe,
+            metrics=metrics,
+            telemetry=telemetry_handle,
+            event_bus=event_bus,
         )
         logger.info("api_startup_complete")
         try:
             yield
         finally:
             logger.info("api_shutdown_started")
+            telemetry_handle.shutdown()
             if guardrail_engine is None:
                 resolved_guardrail_engine.close()
             await redis_client.aclose()
@@ -130,5 +158,13 @@ def create_app(
     )
     register_exception_handlers(app)
     app.add_middleware(RequestIdMiddleware)
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics_endpoint(request: Request) -> Response:
+        """Serve OpenMetrics text exposition carrying TraceID exemplars for Prometheus."""
+        state: AppState = request.app.state.aegis
+        payload, content_type = state.metrics.render_openmetrics()
+        return Response(content=payload, media_type=content_type)
+
     app.include_router(v1_router)
     return app

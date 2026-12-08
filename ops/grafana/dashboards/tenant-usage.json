@@ -1,0 +1,73 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, direction) (rate(aegis_tokens_total[5m]))",
+          "legendFormat": "{{tenant_id}} ({{direction}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Token Throughput per Tenant",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "aegis_budget_utilization_pct",
+          "legendFormat": "{{tenant_id}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Monthly Budget Utilization %",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, feature) (aegis_cost_micros_total)",
+          "legendFormat": "{{tenant_id}} ({{feature}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Live Cumulative Spend (Micro-USD)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, layer) (increase(aegis_guardrail_blocks_total[1h]))",
+          "legendFormat": "{{tenant_id}} {{layer}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Hourly Guardrail Blocks by Tenant",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "tenant"],
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "AEGIS Tenant Usage & Budgets",
+  "uid": "aegis-tenant-usage",
+  "version": 1
+}

@@ -1,0 +1,122 @@
+groups:
+  - name: aegis.critical
+    interval: 15s
+    rules:
+      - alert: CanaryTripped
+        expr: increase(aegis_canary_leak_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AEGIS canary tripwire fired"
+          description: "Output guard detected leaked tenant or cross-tenant canary token hash."
+
+      - alert: CrossTenantRlsViolation
+        expr: increase(aegis_rls_violation_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cross-tenant isolation violation detected"
+          description: "RLS or isolation invariant violation counter incremented."
+
+      - alert: AuditChainBroken
+        expr: increase(aegis_audit_verify_failures_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Audit hash chain verification failed"
+          description: "Tamper verification reported broken hash chain sequence."
+
+  - name: aegis.slo
+    interval: 15s
+    rules:
+      - record: aegis:http_errors:ratio_rate5m
+        expr: |
+          sum(rate(aegis_http_requests_total{status_code=~"5.."}[5m]))
+          / clamp_min(sum(rate(aegis_http_requests_total[5m])), 1e-9)
+
+      - record: aegis:http_errors:ratio_rate1h
+        expr: |
+          sum(rate(aegis_http_requests_total{status_code=~"5.."}[1h]))
+          / clamp_min(sum(rate(aegis_http_requests_total[1h])), 1e-9)
+
+      - alert: SloFastBurn
+        expr: |
+          (aegis:http_errors:ratio_rate5m > (14.4 * 0.005))
+          and (aegis:http_errors:ratio_rate1h > (14.4 * 0.005))
+        for: 1m
+        labels:
+          severity: high
+        annotations:
+          summary: "SLO 99.5% fast error-budget burn (14.4x)"
+          description: "5m and 1h 5xx error ratio exceeds 14.4x burn rate on 99.5% availability SLO."
+
+      - alert: SloChatLatencyP95Breach
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(aegis_chat_pipeline_duration_seconds_bucket[5m]))) > 0.25
+        for: 2m
+        labels:
+          severity: high
+        annotations:
+          summary: "Chat pipeline non-provider p95 exceeds 250ms SLO"
+          description: "95th percentile gateway pipeline latency exceeded 250ms target."
+
+      - alert: SloGuardrailLatencyP95Breach
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(aegis_guardrail_duration_seconds_bucket[5m]))) > 0.10
+        for: 2m
+        labels:
+          severity: high
+        annotations:
+          summary: "Guardrails p95 exceeds 100ms budget"
+          description: "Guardrail classification/output evaluation exceeded 100ms p95 latency budget."
+
+  - name: aegis.security_and_finops
+    interval: 15s
+    rules:
+      - alert: InjectionSurge
+        expr: |
+          sum by (tenant_id) (rate(aegis_guardrail_blocks_total[5m]))
+          > 5 * clamp_min(sum by (tenant_id) (rate(aegis_guardrail_blocks_total[1h] offset 5m)), 0.001)
+        for: 1m
+        labels:
+          severity: medium
+        annotations:
+          summary: "Prompt injection block surge (>= 5x baseline)"
+          description: "Tenant {{ $labels.tenant_id }} guardrail blocks exceeded 5x hourly baseline."
+
+      - alert: SpendAnomalyOrBudget80
+        expr: |
+          (aegis_budget_utilization_pct >= 80)
+          or (increase(aegis_spend_anomaly_alerts_total[15m]) > 0)
+        for: 0m
+        labels:
+          severity: medium
+        annotations:
+          summary: "Tenant budget >= 80% or EWMA spend anomaly (z > 3)"
+          description: "Tenant {{ $labels.tenant_id }} crossed 80% monthly budget or triggered spend spike alert."
+
+      - alert: ProviderDegraded
+        expr: |
+          (aegis_llm_breaker_state == 2)
+          or (
+            sum(rate(aegis_llm_provider_calls_total{outcome!="ok"}[5m]))
+            / clamp_min(sum(rate(aegis_llm_provider_calls_total[5m])), 1e-9)
+          ) > 0.10
+        for: 1m
+        labels:
+          severity: medium
+        annotations:
+          summary: "LLM provider circuit breaker open or fallback rate > 10%"
+          description: "Upstream LLM provider degraded or failing over cleanly."
+
+      - alert: ReconciliationVarianceHigh
+        expr: aegis_reconciliation_variance_bps > 100
+        for: 0m
+        labels:
+          severity: medium
+        annotations:
+          summary: "Provider ledger reconciliation variance exceeds 1%"
+          description: "Provider {{ $labels.provider }} ledger variance exceeded 100 bps (1%)."
