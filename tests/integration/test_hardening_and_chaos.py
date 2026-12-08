@@ -371,7 +371,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
             vertex_hdr = {"Authorization": f"Bearer {seeded.vertex.analyst_api_key}"}
 
             latency_router = LLMRouter(
-                providers={"mock": _LatencyMockProvider(latency_seconds=1.0)},
+                providers={"mock": _LatencyMockProvider(latency_seconds=2.5)},
                 default_provider="mock",
             )
             app = create_app(settings, llm_router=latency_router)
