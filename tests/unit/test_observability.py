@@ -1,21 +1,31 @@
 """Unit tests verifying telemetry scrubbing, exemplars, cardinality bounds, and obs configs."""
 
+import asyncio
 import json
 import logging
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
+import httpx
 import yaml
+from fastapi import FastAPI
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from tools.prove_alerts import REQUIRED_ALERT_NAMES, load_alert_rules, prove_alerts
+from tools.prover.transport import StreamingASGITransport
 
+from aegis.api.v1.events import router as events_router
+from aegis.core.auth import Principal
+from aegis.core.events import TenantEventBus
 from aegis.core.logging import JsonLogFormatter, reset_request_id, set_request_id
 from aegis.core.metrics import MetricsRegistry
+from aegis.core.middleware import RequestIdMiddleware
+from aegis.core.rbac import Role, permissions_for_role
 from aegis.core.telemetry import RedactingSpanExporter, current_traceparent, start_safe_span
-from aegis.core.tenancy import bind_tenant_context, reset_tenant_context
+from aegis.core.tenancy import TenantContext, bind_tenant_context, reset_tenant_context
 
 
 def test_telemetry_and_log_scrub_rejects_pii_and_secrets() -> None:
@@ -164,8 +174,51 @@ def test_traceparent_outbox_propagation() -> None:
     provider.shutdown()
 
 
+class _StrictUniqueKeyLoader(yaml.SafeLoader):
+    """YAML loader raising ConstructorError on duplicate mapping keys like compose parsers."""
+
+
+def _construct_unique_mapping(
+    loader: yaml.SafeLoader,
+    node: yaml.nodes.MappingNode,
+    deep: bool = False,
+) -> dict[object, object]:
+    mapping: dict[object, object] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in mapping:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"found duplicate key {key!r}",
+                key_node.start_mark,
+            )
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_StrictUniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_unique_mapping,
+)
+
+
 def test_observability_configs_dashboards_and_alert_prover() -> None:
-    """All collector, Alertmanager, alert rules, 5 dashboards, and alert prover validate."""
+    """All collector, Alertmanager, alert rules, compose, 5 dashboards, and alert prover pass."""
+    for yml_path in (
+        "ops/compose/compose.yaml",
+        "ops/otel/collector.yaml",
+        "ops/prometheus/prometheus.yml",
+        "ops/alertmanager/alertmanager.yml",
+        "ops/alerts/aegis-alerts.yaml",
+        "ops/tempo/tempo.yaml",
+        "ops/loki/loki.yaml",
+        "ops/grafana/provisioning/datasources/datasources.yaml",
+        "ops/grafana/provisioning/dashboards/dashboards.yaml",
+    ):
+        raw_yaml = Path(yml_path).read_text(encoding="utf-8")
+        _StrictUniqueKeyLoader(raw_yaml).get_single_data()
+
     collector = yaml.safe_load(Path("ops/otel/collector.yaml").read_text(encoding="utf-8"))
     assert "attributes/scrub" in collector["processors"]
     assert "tail_sampling" in collector["processors"]
@@ -205,3 +258,74 @@ def test_observability_configs_dashboards_and_alert_prover() -> None:
 
     records = prove_alerts(json_out=None)
     assert len(records) == len(REQUIRED_ALERT_NAMES)
+
+
+async def test_streaming_asgi_transport_sse_isolation() -> None:
+    """SSE /events streams live chunks incrementally and stays isolated per tenant_id."""
+    orbit_id = uuid4()
+    vertex_id = uuid4()
+    bus = TenantEventBus()
+
+    principal = Principal(
+        subject="sub-orbit",
+        user_id=uuid4(),
+        tenant_id=orbit_id,
+        tenant_slug="orbit",
+        role=Role.ANALYST,
+        auth_method="api_key",
+        scopes=None,
+        effective_permissions=permissions_for_role(Role.ANALYST),
+        api_key_id=uuid4(),
+    )
+    tenant_ctx = TenantContext(tenant_id=orbit_id, tenant_slug="orbit", principal=principal)
+    tok = bind_tenant_context(orbit_id, principal=principal)
+
+    mini_app = FastAPI()
+    mini_app.add_middleware(RequestIdMiddleware)
+    mini_app.include_router(events_router)
+    mini_app.state.aegis = SimpleNamespace(event_bus=bus, metrics=MetricsRegistry())
+
+    from aegis.core.tenancy import get_tenant_context
+
+    mini_app.dependency_overrides[get_tenant_context] = lambda: tenant_ctx
+
+    ready = asyncio.Event()
+    received: list[dict[str, object]] = []
+
+    try:
+        async with httpx.AsyncClient(
+            transport=StreamingASGITransport(app=mini_app),
+            base_url="http://testserver",
+        ) as client:
+
+            async def _consume() -> None:
+                async with client.stream("GET", "/events?max_events=1") as resp:
+                    assert resp.status_code == 200
+                    ev_name = ""
+                    async for line in resp.aiter_lines():
+                        if line.startswith("event:"):
+                            ev_name = line[6:].strip()
+                        elif line.startswith("data:"):
+                            payload = json.loads(line[5:].strip())
+                            if ev_name == "ready":
+                                ready.set()
+                            elif ev_name == "telemetry":
+                                received.append(payload)
+
+            consumer = asyncio.create_task(_consume())
+            await asyncio.wait_for(ready.wait(), timeout=2.0)
+            await bus.publish(tenant_id=vertex_id, event_type="stage_exited", stage=1)
+            await bus.publish(
+                tenant_id=orbit_id,
+                event_type="stage_exited",
+                stage=6,
+                outcome="ok",
+                duration_ms=5,
+            )
+            await asyncio.wait_for(consumer, timeout=2.0)
+
+        assert len(received) == 1
+        assert received[0]["tenant_id"] == str(orbit_id)
+        assert received[0]["stage"] == 6
+    finally:
+        reset_tenant_context(tok)

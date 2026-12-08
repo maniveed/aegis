@@ -22,6 +22,7 @@ from tools.prover.report import (
     write_report_artifacts,
 )
 from tools.prover.stateful import run_hypothesis_stateful_prover
+from tools.prover.transport import StreamingASGITransport
 from tools.seed.seed_tenants import seed_colliding_tenants
 
 
@@ -78,7 +79,7 @@ async def execute_prover_suite(
         async with (
             app.router.lifespan_context(app),
             httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app),
+                transport=StreamingASGITransport(app=app),
                 base_url="http://testserver",
             ) as client,
         ):

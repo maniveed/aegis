@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import tempfile
 from collections.abc import Sequence
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -39,7 +40,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Serve Alertmanager webhook receiver on configured port cleanly."""
     parser = argparse.ArgumentParser(description="AEGIS Alertmanager webhook receiver.")
     parser.add_argument("--port", type=int, default=9095)
-    parser.add_argument("--out", default="alert-webhooks.jsonl")
+    parser.add_argument(
+        "--out",
+        default=str(Path(tempfile.gettempdir()) / "alert-webhooks.jsonl"),
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
     captured: list[dict[str, Any]] = []
     server = HTTPServer(("0.0.0.0", args.port), make_handler(Path(args.out), captured))  # noqa: S104

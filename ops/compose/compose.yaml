@@ -87,8 +87,6 @@ services:
       AEGIS_LLM_DEFAULT_PROVIDER: ${AEGIS_LLM_DEFAULT_PROVIDER:-mock}
       AEGIS_MOCK_LLM_MODE: ${AEGIS_MOCK_LLM_MODE:-echo}
       AEGIS_REDIS_URL: redis://redis:6379/0
-      AEGIS_OTEL_EXPORTER_ENDPOINT: ${AEGIS_OTEL_EXPORTER_ENDPOINT:-}
-      AEGIS_OTEL_SERVICE_NAME: aegis-worker
       AEGIS_OIDC_ISSUER: ${AEGIS_OIDC_ISSUER:-http://localhost:8080/realms/aegis}
       AEGIS_OIDC_JWKS_URL: ${AEGIS_OIDC_JWKS_URL:-http://keycloak:8080/realms/aegis/protocol/openid-connect/certs}
       AEGIS_OIDC_AUDIENCE: ${AEGIS_OIDC_AUDIENCE:-aegis-api}

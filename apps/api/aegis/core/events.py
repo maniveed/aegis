@@ -143,17 +143,20 @@ class TenantEventBus:
                 async def _pump_redis() -> None:
                     if pubsub is None:
                         return
-                    async for msg in pubsub.listen():
-                        if msg.get("type") != "message":
-                            continue
-                        data = msg.get("data")
-                        if not isinstance(data, str):
-                            continue
-                        if queue.full():
-                            with contextlib.suppress(asyncio.QueueEmpty):
-                                queue.get_nowait()
-                        with contextlib.suppress(asyncio.QueueFull):
-                            queue.put_nowait(data)
+                    try:
+                        async for msg in pubsub.listen():
+                            if msg.get("type") != "message":
+                                continue
+                            data = msg.get("data")
+                            if not isinstance(data, str):
+                                continue
+                            if queue.full():
+                                with contextlib.suppress(asyncio.QueueEmpty):
+                                    queue.get_nowait()
+                            with contextlib.suppress(asyncio.QueueFull):
+                                queue.put_nowait(data)
+                    except (asyncio.CancelledError, RedisError):
+                        return
 
                 redis_task = asyncio.create_task(_pump_redis())
             except RedisError:

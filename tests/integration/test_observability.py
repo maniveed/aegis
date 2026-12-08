@@ -19,6 +19,7 @@ from testcontainers.core.wait_strategies import HttpWaitStrategy
 from testcontainers.postgres import PostgresContainer
 from testcontainers.redis import RedisContainer
 from tools.prove_alerts import REQUIRED_ALERT_NAMES, prove_alerts
+from tools.prover.transport import StreamingASGITransport
 from tools.seed.seed_tenants import seed_colliding_tenants
 
 from aegis.core.config import Settings
@@ -76,7 +77,7 @@ async def test_phase_07_otel_exemplars_scrub_worker_and_sse_events() -> None:
             async with (
                 app.router.lifespan_context(app),
                 httpx.AsyncClient(
-                    transport=httpx.ASGITransport(app=app),
+                    transport=StreamingASGITransport(app=app),
                     base_url="http://testserver",
                 ) as api,
             ):
