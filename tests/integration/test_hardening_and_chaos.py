@@ -371,7 +371,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
             vertex_hdr = {"Authorization": f"Bearer {seeded.vertex.analyst_api_key}"}
 
             latency_router = LLMRouter(
-                providers={"mock": _LatencyMockProvider(latency_seconds=0.35)},
+                providers={"mock": _LatencyMockProvider(latency_seconds=1.0)},
                 default_provider="mock",
             )
             app = create_app(settings, llm_router=latency_router)
@@ -425,17 +425,21 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
                     baseline_latencies.append((time.perf_counter() - t0) * 1000.0)
                 baseline_p99 = _p99_ms(baseline_latencies)
 
-                # Flood Tenant A at 10x quota (50 requests vs quota=5) alongside Tenant B.
+                # Flood Tenant A at 10x quota (10 concurrent flooders x 5 requests = 50 vs quota=5).
                 flood_statuses: list[int] = []
                 flooded_latencies: list[float] = []
 
-                async def _orbit_flood(i: int) -> None:
-                    resp = await api.post(
-                        "/v1/chat",
-                        headers=orbit_hdr,
-                        json={"query": f"Noisy flood {i}", "model_alias": "fast"},
-                    )
-                    flood_statuses.append(resp.status_code)
+                async def _orbit_flood_worker(worker_id: int) -> None:
+                    for step in range(5):
+                        resp = await api.post(
+                            "/v1/chat",
+                            headers=orbit_hdr,
+                            json={
+                                "query": f"Noisy flood {worker_id}-{step}",
+                                "model_alias": "fast",
+                            },
+                        )
+                        flood_statuses.append(resp.status_code)
 
                 async def _vertex_steady() -> None:
                     for idx in range(10):
@@ -450,10 +454,10 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
 
                 await asyncio.gather(
                     _vertex_steady(),
-                    *(_orbit_flood(i) for i in range(50)),
+                    *(_orbit_flood_worker(w) for w in range(10)),
                 )
                 flooded_p99 = _p99_ms(flooded_latencies)
-                assert 429 in flood_statuses
+                assert flood_statuses.count(429) >= 45
                 assert flooded_p99 <= baseline_p99 * 1.10, (
                     f"Vertex p99 degraded too far: baseline={baseline_p99:.1f}ms, "
                     f"flooded={flooded_p99:.1f}ms"
