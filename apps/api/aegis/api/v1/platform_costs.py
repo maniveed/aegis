@@ -5,10 +5,17 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_platform_idempotency,
+    store_platform_idempotency,
+)
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import tenant_session_scope
@@ -296,9 +303,26 @@ async def allocate_pool(
     payload: AllocatePoolRequest,
     request: Request,
     platform_session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> AllocatePoolResponse:
+) -> AllocatePoolResponse | JSONResponse:
     """Allocate a shared infra cost pool via largest-remainder and write tenant ledger entries."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/pools",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     pool, shares = await allocate_shared_pool_platform(
         platform_session,
         period=payload.period,
@@ -321,7 +345,7 @@ async def allocate_pool(
             period=pool.period,
             shares=shares,
         )
-    return AllocatePoolResponse(
+    resp = AllocatePoolResponse(
         pool_id=pool.id,
         period=pool.period,
         pool_name=pool.pool_name,
@@ -333,6 +357,18 @@ async def allocate_pool(
             for tid, amt in sorted(shares.items(), key=lambda kv: str(kv[0]))
         ],
     )
+    if idem_key is not None:
+        await store_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/pools",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_body=resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp
 
 
 @router.post(
@@ -343,9 +379,28 @@ async def allocate_pool(
 @requires(Permission.TENANT_PROVISION)
 async def reconcile_costs(
     payload: ReconcileRequest,
+    request: Request,
     platform_session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> list[ReconciliationSummaryResponse]:
+) -> list[ReconciliationSummaryResponse] | JSONResponse:
     """Reconcile direct ledger totals against provider export rows (>1% alerts)."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/reconcile",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     if payload.export_rows is not None:
         exports = [
             ProviderExportRow(
@@ -369,7 +424,7 @@ async def reconcile_costs(
         export_rows=exports,
     )
     await platform_session.commit()
-    return [
+    resp_list = [
         ReconciliationSummaryResponse(
             provider=res.provider,
             period=res.period,
@@ -381,6 +436,18 @@ async def reconcile_costs(
         )
         for res in results
     ]
+    if idem_key is not None:
+        await store_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/reconcile",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_body=[item.model_dump(mode="json") for item in resp_list],
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp_list
 
 
 @router.post(
@@ -393,9 +460,26 @@ async def run_platform_close(
     payload: ClosePeriodRequest,
     request: Request,
     platform_session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> list[ClosedTenantChecksum]:
+) -> list[ClosedTenantChecksum] | JSONResponse:
     """Rate pending events and freeze monthly statements deterministically for all tenants."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/close",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     tenants = list(
         (
             await platform_session.execute(
@@ -425,4 +509,15 @@ async def run_platform_close(
                     pdf_sha256=stmt.pdf_sha256,
                 )
             )
+    if idem_key is not None:
+        await store_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/costs/close",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_body=[item.model_dump(mode="json") for item in checksums],
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
     return checksums

@@ -6,7 +6,9 @@ reads process environment variables directly.
 
 import hashlib
 import hmac
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
@@ -120,6 +122,38 @@ class Settings(BaseSettings):
     telemetry_max_tenant_label_cardinality: int = Field(default=50, ge=1, le=5000)
     alert_webhook_url: str | None = None
 
+    rate_limit_enabled: bool = True
+    rate_limit_tenant_rpm: int = Field(default=120, ge=1, le=100_000)
+    rate_limit_user_rpm: int = Field(default=60, ge=1, le=100_000)
+    rate_limit_api_key_rpm: int = Field(default=120, ge=1, le=100_000)
+    rate_limit_tenant_tpm: int = Field(default=200_000, ge=100, le=100_000_000)
+    rate_limit_user_tpm: int = Field(default=100_000, ge=100, le=100_000_000)
+    rate_limit_api_key_tpm: int = Field(default=200_000, ge=100, le=100_000_000)
+    rate_limit_burst_multiplier: float = Field(default=1.5, ge=1.0, le=10.0)
+    rate_limit_local_fallback_factor: float = Field(default=0.5, gt=0.05, le=1.0)
+
+    llm_bulkhead_max_concurrency: int = Field(default=16, ge=1, le=512)
+    ingest_bulkhead_max_concurrency: int = Field(default=8, ge=1, le=256)
+    db_bulkhead_max_concurrency: int = Field(default=32, ge=1, le=512)
+    wfq_max_queue_size: int = Field(default=256, ge=8, le=4096)
+    wfq_wait_timeout_seconds: float = Field(default=15.0, gt=0.1, le=300.0)
+
+    cors_allowed_origins: tuple[str, ...] = ()
+    max_json_depth: int = Field(default=32, ge=4, le=256)
+    request_timeout_seconds: float = Field(default=60.0, gt=0.5, le=600.0)
+    idempotency_ttl_seconds: int = Field(default=86400, ge=60, le=604800)
+    csp_policy: str = (
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+        "frame-ancestors 'none'; base-uri 'self'"
+    )
+
+    audit_worm_backend: Literal["local", "s3_object_lock"] = "local"
+    audit_worm_local_dir: str | None = None
+    audit_worm_s3_bucket: str | None = None
+    audit_worm_s3_prefix: str = "audit-anchors/"
+    audit_worm_retention_days: int = Field(default=365, ge=1, le=3650)
+    audit_worm_endpoint_url: str | None = None
+
     @model_validator(mode="after")
     def _reject_default_secrets_in_hosted_envs(self) -> "Settings":
         if self.env == "prod" and self.mock_llm_mode == "vulnerable":
@@ -165,6 +199,14 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "AEGIS_VERIFY_DB_ROLE_ON_STARTUP cannot be false outside local/ci."
                 )
+            if (
+                self.env == "prod"
+                and self.audit_worm_backend == "s3_object_lock"
+                and not (self.audit_worm_s3_bucket and self.audit_worm_s3_bucket.strip())
+            ):
+                raise ValueError(
+                    "AEGIS_AUDIT_WORM_S3_BUCKET is required for s3_object_lock in prod."
+                )
         return self
 
     def effective_runtime_database_url(self) -> str:
@@ -186,6 +228,12 @@ class Settings(BaseSettings):
             username="aegis_platform",
             password=self.platform_db_password.get_secret_value(),
         ).render_as_string(hide_password=False)
+
+    def effective_audit_worm_dir(self) -> Path:
+        """Return writable WORM directory used by the offline local audit anchor store."""
+        if self.audit_worm_local_dir and self.audit_worm_local_dir.strip():
+            return Path(self.audit_worm_local_dir.strip())
+        return Path(tempfile.gettempdir()) / "aegis_worm_anchors"
 
     def effective_guardrail_signing_secret(self) -> str:
         """Return explicit policy signing secret or HMAC-derived key bound to local KEK."""

@@ -7,12 +7,18 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
@@ -112,9 +118,26 @@ async def chat_endpoint(
     principal: Annotated[Principal, Depends(get_current_principal)],
     tenant_context: Annotated[TenantContext, Depends(get_tenant_context)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> ChatResponse | StreamingResponse:
+) -> ChatResponse | StreamingResponse | JSONResponse:
     """Execute stages 1..12 over tenant-scoped RAG retrieval in sync or SSE mode."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/chat",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None and not payload.stream:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
+
     if payload.conversation_id is not None:
         conversation = await ConversationRepository.get_conversation(
             session,
@@ -159,7 +182,7 @@ async def chat_endpoint(
             model_alias=payload.model_alias,
         )
 
-    req_id = get_request_id()
+    req_id = f"idem:{idem_key[:58]}" if idem_key is not None else get_request_id()
     use_format_preserving = (
         payload.format_preserving_pii
         if payload.format_preserving_pii is not None
@@ -185,7 +208,7 @@ async def chat_endpoint(
     if not payload.stream:
         await run_stages(ctx, default_full_stages())
         citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
-        return ChatResponse(
+        chat_resp = ChatResponse(
             conversation_id=conversation.id,
             message_id=ctx.assistant_message_id,
             answer=ctx.response_text,
@@ -210,6 +233,28 @@ async def chat_endpoint(
             ],
             reason_codes=list(dict.fromkeys(ctx.guardrail_reason_codes)),
             budget_degraded=ctx.budget_degraded,
+        )
+        if idem_key is not None:
+            await store_idempotent_response(
+                session,
+                endpoint="POST:/v1/chat",
+                idempotency_key=idem_key,
+                request_hash=req_hash,
+                status_code=200,
+                response_json=chat_resp.model_dump(mode="json"),
+                ttl_seconds=state.settings.idempotency_ttl_seconds,
+            )
+        return chat_resp
+
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/chat",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json={"streamed": True, "request_id": req_id},
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
         )
 
     # Pre-stream phase: run stages 1..8 and release request DB transaction cleanly before streaming.
@@ -278,152 +323,160 @@ async def chat_endpoint(
             {"conversation_id": str(conv_id), "verdicts": _verdict_dicts(pre_verdicts)},
         )
 
-        upstream = state.llm_router.stream(llm_request, tenant_plan=ctx.tenant_plan)
-        holdback = state.guardrail_engine.create_streaming_holdback(
-            system_prompt=system_prompt_text,
-            own_system_canary=own_canary,
-            canary_index=canary_index,
-            policy=active_policy,
-            layer_override=ctx.guardrail_layers,
-            known_vault_tokens=tuple(token_mappings.keys()),
-            tenant_deny_list=ctx.tenant_deny_list,
-        )
-        collected: list[str] = []
-        emitted_parts: list[str] = []
-        tokens_in = 0
-        tokens_out = 0
-        tokens_cached = 0
-        estimated = False
-        provider_name: str | None = None
-        model_name: str | None = None
-        fallback_used = False
-        reveal_buf = ""
-        hold_len = max((len(tok) for tok in token_mappings), default=0) if can_reveal else 0
+        async with (
+            state.wfq_scheduler.schedule(
+                tenant_id=principal.tenant_id,
+                weight=100,
+                cost=1,
+            ),
+            state.llm_bulkhead.acquire(),
+        ):
+            upstream = state.llm_router.stream(llm_request, tenant_plan=ctx.tenant_plan)
+            holdback = state.guardrail_engine.create_streaming_holdback(
+                system_prompt=system_prompt_text,
+                own_system_canary=own_canary,
+                canary_index=canary_index,
+                policy=active_policy,
+                layer_override=ctx.guardrail_layers,
+                known_vault_tokens=tuple(token_mappings.keys()),
+                tenant_deny_list=ctx.tenant_deny_list,
+            )
+            collected: list[str] = []
+            emitted_parts: list[str] = []
+            tokens_in = 0
+            tokens_out = 0
+            tokens_cached = 0
+            estimated = False
+            provider_name: str | None = None
+            model_name: str | None = None
+            fallback_used = False
+            reveal_buf = ""
+            hold_len = max((len(tok) for tok in token_mappings), default=0) if can_reveal else 0
 
-        def _detok_or_passthrough(chunk_txt: str) -> str:
-            if can_reveal and token_mappings:
-                replaced, _ = state.pii_engine.apply_detokenization(chunk_txt, token_mappings)
-                return replaced
-            return chunk_txt
+            def _detok_or_passthrough(chunk_txt: str) -> str:
+                if can_reveal and token_mappings:
+                    replaced, _ = state.pii_engine.apply_detokenization(chunk_txt, token_mappings)
+                    return replaced
+                return chunk_txt
 
-        try:
-            async for chunk in upstream:
-                if await request.is_disconnected():
-                    return
-                if chunk.provider:
-                    provider_name = chunk.provider
-                if chunk.model:
-                    model_name = chunk.model
-                if chunk.fallback_used:
-                    fallback_used = True
-                if chunk.delta:
-                    collected.append(chunk.delta)
-                    hold_res = await holdback.feed(chunk.delta)
-                    if hold_res.blocked:
-                        metrics = getattr(state, "metrics", None)
-                        if metrics is not None:
-                            reason = (
-                                hold_res.reason_codes[0]
-                                if hold_res.reason_codes
-                                else "stream_block"
-                            )
-                            metrics.record_guardrail_block(
-                                tenant_id=principal.tenant_id,
-                                layer="L5",
-                                reason_code=reason,
-                            )
-                        if hold_res.verdict is not None and hold_res.verdict.alert_critical:
-                            state.guardrail_engine.record_critical_alert(
-                                foreign_canary=hold_res.verdict.foreign_canary_detected,
-                                reason_codes=hold_res.reason_codes,
-                            )
+            try:
+                async for chunk in upstream:
+                    if await request.is_disconnected():
+                        return
+                    if chunk.provider:
+                        provider_name = chunk.provider
+                    if chunk.model:
+                        model_name = chunk.model
+                    if chunk.fallback_used:
+                        fallback_used = True
+                    if chunk.delta:
+                        collected.append(chunk.delta)
+                        hold_res = await holdback.feed(chunk.delta)
+                        if hold_res.blocked:
+                            metrics = getattr(state, "metrics", None)
                             if metrics is not None:
-                                metrics.canary_leak_total.inc()
-                        await _persist_stream_block(
-                            severity=(
-                                hold_res.verdict.severity
-                                if hold_res.verdict is not None
-                                else "critical"
-                            ),
-                            reason_codes=hold_res.reason_codes,
-                            masked_excerpt=(
-                                hold_res.verdict.masked_excerpt
-                                if hold_res.verdict is not None
-                                else "stream_blocked"
-                            ),
-                        )
-                        yield _serialize_sse(
-                            "error",
-                            {
-                                "code": ErrorCode.GUARDRAIL_BLOCKED,
-                                "severity": (
+                                reason = (
+                                    hold_res.reason_codes[0]
+                                    if hold_res.reason_codes
+                                    else "stream_block"
+                                )
+                                metrics.record_guardrail_block(
+                                    tenant_id=principal.tenant_id,
+                                    layer="L5",
+                                    reason_code=reason,
+                                )
+                            if hold_res.verdict is not None and hold_res.verdict.alert_critical:
+                                state.guardrail_engine.record_critical_alert(
+                                    foreign_canary=hold_res.verdict.foreign_canary_detected,
+                                    reason_codes=hold_res.reason_codes,
+                                )
+                                if metrics is not None:
+                                    metrics.canary_leak_total.inc()
+                            await _persist_stream_block(
+                                severity=(
                                     hold_res.verdict.severity
                                     if hold_res.verdict is not None
                                     else "critical"
                                 ),
-                                "reason_codes": list(hold_res.reason_codes),
-                                "detail": "Stream terminated by output security guardrails.",
-                            },
-                        )
-                        return
-
-                    safe_delta = hold_res.emit_text
-                    if safe_delta:
-                        if can_reveal and token_mappings and hold_len > 0:
-                            reveal_buf += safe_delta
-                            if len(reveal_buf) >= hold_len:
-                                replaced, _ = state.pii_engine.apply_detokenization(
-                                    reveal_buf,
-                                    token_mappings,
-                                )
-                                keep = hold_len - 1
-                                flush_end = len(replaced) - keep if keep > 0 else len(replaced)
-                                if flush_end > 0:
-                                    emit_delta = replaced[:flush_end]
-                                    reveal_buf = replaced[flush_end:]
-                                    emitted_parts.append(emit_delta)
-                                    yield _serialize_sse(
-                                        "token",
-                                        {
-                                            "delta": emit_delta,
-                                            "provider": provider_name,
-                                            "model": model_name,
-                                            "fallback_used": fallback_used,
-                                        },
-                                    )
-                                else:
-                                    reveal_buf = replaced
-                        else:
-                            emitted_parts.append(safe_delta)
+                                reason_codes=hold_res.reason_codes,
+                                masked_excerpt=(
+                                    hold_res.verdict.masked_excerpt
+                                    if hold_res.verdict is not None
+                                    else "stream_blocked"
+                                ),
+                            )
                             yield _serialize_sse(
-                                "token",
+                                "error",
                                 {
-                                    "delta": safe_delta,
-                                    "provider": provider_name,
-                                    "model": model_name,
-                                    "fallback_used": fallback_used,
+                                    "code": ErrorCode.GUARDRAIL_BLOCKED,
+                                    "severity": (
+                                        hold_res.verdict.severity
+                                        if hold_res.verdict is not None
+                                        else "critical"
+                                    ),
+                                    "reason_codes": list(hold_res.reason_codes),
+                                    "detail": "Stream terminated by output security guardrails.",
                                 },
                             )
-                if chunk.done:
-                    tokens_in = chunk.tokens_in
-                    tokens_out = chunk.tokens_out
-                    tokens_cached = chunk.tokens_cached
-                    estimated = chunk.estimated
-        except AllProvidersUnavailableError:
-            yield _serialize_sse(
-                "error",
-                {
-                    "code": ErrorCode.DEPENDENCY_UNAVAILABLE,
-                    "detail": "No LLM provider could complete the stream.",
-                },
-            )
-            return
-        except asyncio.CancelledError:
-            raise
-        finally:
-            aclose_fn = getattr(upstream, "aclose", None)
-            if callable(aclose_fn):
-                await aclose_fn()
+                            return
+
+                        safe_delta = hold_res.emit_text
+                        if safe_delta:
+                            if can_reveal and token_mappings and hold_len > 0:
+                                reveal_buf += safe_delta
+                                if len(reveal_buf) >= hold_len:
+                                    replaced, _ = state.pii_engine.apply_detokenization(
+                                        reveal_buf,
+                                        token_mappings,
+                                    )
+                                    keep = hold_len - 1
+                                    flush_end = len(replaced) - keep if keep > 0 else len(replaced)
+                                    if flush_end > 0:
+                                        emit_delta = replaced[:flush_end]
+                                        reveal_buf = replaced[flush_end:]
+                                        emitted_parts.append(emit_delta)
+                                        yield _serialize_sse(
+                                            "token",
+                                            {
+                                                "delta": emit_delta,
+                                                "provider": provider_name,
+                                                "model": model_name,
+                                                "fallback_used": fallback_used,
+                                            },
+                                        )
+                                    else:
+                                        reveal_buf = replaced
+                            else:
+                                emitted_parts.append(safe_delta)
+                                yield _serialize_sse(
+                                    "token",
+                                    {
+                                        "delta": safe_delta,
+                                        "provider": provider_name,
+                                        "model": model_name,
+                                        "fallback_used": fallback_used,
+                                    },
+                                )
+                    if chunk.done:
+                        tokens_in = chunk.tokens_in
+                        tokens_out = chunk.tokens_out
+                        tokens_cached = chunk.tokens_cached
+                        estimated = chunk.estimated
+            except AllProvidersUnavailableError:
+                yield _serialize_sse(
+                    "error",
+                    {
+                        "code": ErrorCode.DEPENDENCY_UNAVAILABLE,
+                        "detail": "No LLM provider could complete the stream.",
+                    },
+                )
+                return
+            except asyncio.CancelledError:
+                raise
+            finally:
+                aclose_fn = getattr(upstream, "aclose", None)
+                if callable(aclose_fn):
+                    await aclose_fn()
 
         full_text = "".join(collected)
         tail_hold = await holdback.finalize(full_text)

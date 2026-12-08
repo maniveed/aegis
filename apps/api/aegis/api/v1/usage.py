@@ -5,11 +5,18 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
@@ -27,7 +34,7 @@ from aegis.cost.tenant_usage import (
     get_tenant_period_usage_report,
     list_closed_monthly_statements,
 )
-from aegis.db.repositories import AuditLogRepository
+from aegis.db.repositories import AuditLogRepository, TenantRateLimitRepository
 
 router = APIRouter(prefix="/usage", tags=["usage"])
 
@@ -108,6 +115,26 @@ class MonthlyStatementResponse(BaseModel):
     statement_json: dict[str, object]
 
 
+class TenantRateLimitResponse(BaseModel):
+    """Per-tenant RPM, TPM, burst, WFQ weight, and LLM concurrency configuration."""
+
+    rpm_limit: int
+    tpm_limit: int
+    burst_pct: int
+    wfq_weight: int
+    concurrent_llm_limit: int
+
+
+class UpdateTenantRateLimitRequest(BaseModel):
+    """Payload updating caller tenant RPM/TPM/WFQ rate limits."""
+
+    rpm_limit: int = Field(ge=1, le=100_000)
+    tpm_limit: int = Field(ge=100, le=100_000_000)
+    burst_pct: int = Field(default=150, ge=100, le=1000)
+    wfq_weight: int = Field(default=100, ge=1, le=1000)
+    concurrent_llm_limit: int = Field(default=8, ge=1, le=256)
+
+
 @router.get("", operation_id="getTenantUsage", response_model=TenantUsageResponse)
 @requires(Permission.USAGE_READ)
 async def get_usage(
@@ -179,9 +206,25 @@ async def update_budget(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> TenantBudgetResponse:
+) -> TenantBudgetResponse | JSONResponse:
     """Create or update the verified caller tenant's monthly integer micro-USD budget."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="PUT:/v1/usage/budget",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     resolved_period = current_billing_period()
     budget = await upsert_tenant_budget(
         session,
@@ -209,7 +252,7 @@ async def update_budget(
             "degrade_model_alias": budget.degrade_model_alias,
         },
     )
-    return TenantBudgetResponse(
+    budget_resp = TenantBudgetResponse(
         period=resolved_period,
         monthly_limit_micros=int(budget.monthly_limit_micros),
         alert_threshold_pct=int(budget.alert_threshold_pct),
@@ -219,6 +262,119 @@ async def update_budget(
         last_alert_period=budget.last_alert_period,
         last_exceeded_period=budget.last_exceeded_period,
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="PUT:/v1/usage/budget",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=budget_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return budget_resp
+
+
+@router.get(
+    "/rate-limits", operation_id="getTenantRateLimits", response_model=TenantRateLimitResponse
+)
+@requires(Permission.USAGE_READ)
+async def get_rate_limits(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> TenantRateLimitResponse:
+    """Return active RPM, TPM, burst, WFQ weight, and concurrency limits for caller tenant."""
+    state: AppState = request.app.state.aegis
+    row = await TenantRateLimitRepository.get_limits(session)
+    if row is None:
+        return TenantRateLimitResponse(
+            rpm_limit=state.settings.rate_limit_tenant_rpm,
+            tpm_limit=state.settings.rate_limit_tenant_tpm,
+            burst_pct=int(state.settings.rate_limit_burst_multiplier * 100),
+            wfq_weight=100,
+            concurrent_llm_limit=state.settings.llm_bulkhead_max_concurrency,
+        )
+    return TenantRateLimitResponse(
+        rpm_limit=int(row.rpm_limit),
+        tpm_limit=int(row.tpm_limit),
+        burst_pct=int(row.burst_pct),
+        wfq_weight=int(row.wfq_weight),
+        concurrent_llm_limit=int(row.concurrent_llm_limit),
+    )
+
+
+@router.put(
+    "/rate-limits", operation_id="upsertTenantRateLimits", response_model=TenantRateLimitResponse
+)
+@requires(Permission.APIKEY_MANAGE)
+async def upsert_rate_limits(
+    payload: UpdateTenantRateLimitRequest,
+    request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+) -> TenantRateLimitResponse | JSONResponse:
+    """Create or update verified tenant RPM, TPM, burst, and WFQ concurrency limits."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="PUT:/v1/usage/rate-limits",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
+
+    row = await TenantRateLimitRepository.upsert_limits(
+        session,
+        rpm_limit=payload.rpm_limit,
+        tpm_limit=payload.tpm_limit,
+        burst_pct=payload.burst_pct,
+        wfq_weight=payload.wfq_weight,
+        concurrent_llm_limit=payload.concurrent_llm_limit,
+    )
+    actor = (
+        f"user:{principal.user_id}"
+        if principal.user_id is not None
+        else f"subject:{principal.subject}"
+    )
+    await AuditLogRepository.append_event(
+        session,
+        actor=actor,
+        action="rate_limits.updated",
+        resource="rate_limits:tenant",
+        trace_id=get_request_id(),
+        metadata={
+            "rpm_limit": int(row.rpm_limit),
+            "tpm_limit": int(row.tpm_limit),
+            "wfq_weight": int(row.wfq_weight),
+        },
+    )
+    resp = TenantRateLimitResponse(
+        rpm_limit=int(row.rpm_limit),
+        tpm_limit=int(row.tpm_limit),
+        burst_pct=int(row.burst_pct),
+        wfq_weight=int(row.wfq_weight),
+        concurrent_llm_limit=int(row.concurrent_llm_limit),
+    )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="PUT:/v1/usage/rate-limits",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp
 
 
 @router.post("/rate-now", operation_id="rateTenantUsageNow", response_model=RateNowResponse)
@@ -226,16 +382,43 @@ async def update_budget(
 async def rate_now(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> RateNowResponse:
+) -> RateNowResponse | JSONResponse:
     """Synchronously rate any pending outbox usage_events for the caller's tenant."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash({"action": "rate_now"})
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/usage/rate-now",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     rated = await rate_pending_usage_events(session)
     reconciled = await reconcile_redis_spend(
         session,
         state.redis,
         period=current_billing_period(),
     )
-    return RateNowResponse(events_rated=rated, reconciled_spend_micros=reconciled)
+    resp = RateNowResponse(events_rated=rated, reconciled_spend_micros=reconciled)
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/usage/rate-now",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp
 
 
 @router.get(
@@ -277,10 +460,29 @@ async def list_statements(
 @requires(Permission.APIKEY_MANAGE)
 async def close_statement_period(
     period: str,
+    request: Request,
     tenant_context: Annotated[TenantContext, Depends(get_tenant_context)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> MonthlyStatementResponse:
+) -> MonthlyStatementResponse | JSONResponse:
     """Rate pending events and freeze an immutable deterministic statement for YYYY-MM."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    endpoint = f"POST:/v1/usage/statements/{period}/close"
+    req_hash = compute_request_hash({"period": period})
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     if len(period) != 7 or period[4] != "-" or not period[:4].isdigit() or not period[5:].isdigit():
         raise AegisError(
             status_code=422,
@@ -295,7 +497,7 @@ async def close_statement_period(
         tenant_name=tenant_context.tenant_slug,
         period=period,
     )
-    return MonthlyStatementResponse(
+    stmt_resp = MonthlyStatementResponse(
         id=row.id,
         period=row.period,
         status=row.status,
@@ -310,6 +512,17 @@ async def close_statement_period(
         closed_at=row.closed_at,
         statement_json=dict(row.statement_json),
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=stmt_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return stmt_resp
 
 
 @router.get(

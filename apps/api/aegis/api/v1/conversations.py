@@ -6,11 +6,18 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
@@ -80,7 +87,7 @@ async def create_conversation(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> ConversationResponse:
+) -> ConversationResponse | JSONResponse:
     """Create a conversation thread strictly within the verified tenant boundary."""
     if principal.user_id is None:
         raise AegisError(
@@ -91,6 +98,22 @@ async def create_conversation(
         )
 
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/conversations",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     try:
         masked_title_res = await asyncio.wait_for(
             asyncio.to_thread(
@@ -114,7 +137,7 @@ async def create_conversation(
         title=masked_title_res.masked_texts[0][:255] or "New Conversation",
         model_alias=payload.model_alias,
     )
-    return ConversationResponse(
+    conv_resp = ConversationResponse(
         id=conv.id,
         user_id=conv.user_id,
         title=conv.title,
@@ -123,6 +146,17 @@ async def create_conversation(
         created_at=conv.created_at,
         updated_at=conv.updated_at,
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/conversations",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_201_CREATED,
+            response_json=conv_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return conv_resp
 
 
 @router.get("", operation_id="listConversations", response_model=list[ConversationResponse])

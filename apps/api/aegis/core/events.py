@@ -118,8 +118,11 @@ class TenantEventBus:
 
         if self._redis is not None:
             try:
-                await self._redis.publish(event_channel_name(tenant_id), payload)
-            except RedisError:
+                await asyncio.wait_for(
+                    self._redis.publish(event_channel_name(tenant_id), payload),
+                    timeout=0.5,
+                )
+            except (RedisError, TimeoutError, OSError):
                 logger.warning("redis_event_publish_failed")
 
     async def subscribe(

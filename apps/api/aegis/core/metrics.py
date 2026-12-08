@@ -147,6 +147,28 @@ class MetricsRegistry:
             ["provider"],
             registry=self.registry,
         )
+        self.limiter_fallback_active = Gauge(
+            "aegis_limiter_fallback_active",
+            "1 when Redis outage caused rate limiter to engage local process fallback.",
+            registry=self.registry,
+        )
+        self.wfq_queue_depth = Gauge(
+            "aegis_wfq_queue_depth",
+            "Active waiters queued inside WeightedFairScheduler.",
+            registry=self.registry,
+        )
+        self.idempotency_replays_total = Counter(
+            "aegis_idempotency_replays",
+            "Cached responses replayed via Idempotency-Key without re-execution.",
+            ["endpoint"],
+            registry=self.registry,
+        )
+        self.audit_anchor_runs_total = Counter(
+            "aegis_audit_anchor_runs",
+            "Periodic Merkle root anchor writes by outcome.",
+            ["outcome"],
+            registry=self.registry,
+        )
 
     def tenant_label(self, tenant_id: UUID | str | None) -> str:
         """Bound tenant_id metric label cardinality cleanly without leaking raw strings."""
@@ -265,6 +287,17 @@ class MetricsRegistry:
         self.llm_breaker_state.labels(provider=scrub_sensitive_text(provider)[:32]).set(
             _BREAKER_STATE_MAP.get(state_name, 0)
         )
+
+    def record_limiter_rejection(self, *, tenant_id: UUID | str, limit_kind: str) -> None:
+        """Increment bounded rate-limit or concurrency rejection counter cleanly."""
+        self.limiter_rejections_total.labels(
+            tenant_id=self.tenant_label(tenant_id),
+            limit_kind=scrub_sensitive_text(limit_kind)[:40],
+        ).inc()
+
+    def record_audit_verify_failure(self) -> None:
+        """Increment critical audit verification / Merkle mismatch counter."""
+        self.audit_verify_failures_total.inc()
 
     def render_openmetrics(self) -> tuple[bytes, str]:
         """Serialize registry in OpenMetrics text format preserving TraceID exemplars."""

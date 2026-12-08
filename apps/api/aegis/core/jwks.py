@@ -7,11 +7,12 @@ from typing import Any
 import httpx
 import jwt
 
+from aegis.core.breaker import CircuitBreaker
 from aegis.core.errors import AegisError, ErrorCode
 
 
 class JwkCache:
-    """Thread- and coroutine-safe OIDC JWKS cache supporting forced rotation on unknown kid."""
+    """Thread- and coroutine-safe OIDC JWKS cache supporting rotation and circuit breaking."""
 
     def __init__(
         self,
@@ -21,8 +22,10 @@ class JwkCache:
         force_refresh_cooldown_seconds: int = 10,
         http_timeout_seconds: float = 5.0,
         http_client: httpx.AsyncClient | None = None,
+        circuit_failure_threshold: int = 3,
+        circuit_recovery_seconds: float = 30.0,
     ) -> None:
-        """Initialize cache configuration and optional injected AsyncClient."""
+        """Initialize cache configuration, optional injected AsyncClient, and breaker."""
         self._jwks_url = jwks_url
         self._cache_ttl_seconds = cache_ttl_seconds
         self._force_refresh_cooldown_seconds = force_refresh_cooldown_seconds
@@ -32,6 +35,10 @@ class JwkCache:
         self._fetched_at: float | None = None
         self._last_forced_refresh_at: float | None = None
         self._lock = asyncio.Lock()
+        self._breaker = CircuitBreaker(
+            failure_threshold=circuit_failure_threshold,
+            recovery_seconds=circuit_recovery_seconds,
+        )
 
     def _is_expired(self, now: float) -> bool:
         return (
@@ -72,9 +79,18 @@ class JwkCache:
                 or (now - self._last_forced_refresh_at) >= self._force_refresh_cooldown_seconds
             )
             if self._is_expired(now) or can_force_refresh:
+                if not self._breaker.allow_request():
+                    raise AegisError(
+                        status_code=401,
+                        code=ErrorCode.UNAUTHORIZED,
+                        title="Authentication failed",
+                        detail="Authentication credentials could not be verified.",
+                    )
                 try:
                     refreshed = await self._fetch_jwks()
+                    self._breaker.record_success()
                 except (httpx.HTTPError, jwt.PyJWKSetError, jwt.PyJWKError, ValueError) as exc:
+                    self._breaker.record_failure()
                     raise AegisError(
                         status_code=401,
                         code=ErrorCode.UNAUTHORIZED,

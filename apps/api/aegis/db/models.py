@@ -981,3 +981,97 @@ class MonthlyStatement(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+
+class IdempotencyRecord(Base):
+    """Tenant-scoped replay cache ensuring mutating Idempotency-Key calls never double-charge."""
+
+    __tablename__ = "idempotency_records"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_idempotency_records_tenant_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "endpoint",
+            "idempotency_key",
+            name="uq_idempotency_records_key",
+        ),
+        Index("ix_idempotency_records_tenant_id", "tenant_id"),
+        Index("ix_idempotency_records_expires_at", "expires_at"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    endpoint: Mapped[str] = mapped_column(String(128), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status_code: Mapped[int] = mapped_column(Integer, nullable=False)
+    response_json: Mapped[dict[str, object]] = mapped_column(_JSON_OBJECT_TYPE, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class TenantRateLimit(Base):
+    """Per-tenant RPM, TPM, burst, WFQ weight, and LLM concurrency quotas."""
+
+    __tablename__ = "tenant_rate_limits"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", name="uq_tenant_rate_limits_tenant"),
+        UniqueConstraint("tenant_id", "id", name="uq_tenant_rate_limits_tenant_id"),
+        Index("ix_tenant_rate_limits_tenant_id", "tenant_id"),
+        {"schema": "app"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("platform.tenants.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    rpm_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=120)
+    tpm_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=200_000)
+    burst_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=150)
+    wfq_weight: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    concurrent_llm_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=8)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class AuditMerkleAnchor(Base):
+    """Append-only platform Merkle root anchor snapshots persisted to WORM storage."""
+
+    __tablename__ = "audit_merkle_anchors"
+    __table_args__ = (
+        Index("ix_platform_audit_anchors_anchored_at", "anchored_at"),
+        {"schema": "platform"},
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    merkle_root: Mapped[str] = mapped_column(String(64), nullable=False)
+    leaf_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    heads_json: Mapped[dict[str, object]] = mapped_column(_JSON_OBJECT_TYPE, nullable=False)
+    worm_uri: Mapped[str] = mapped_column(String(512), nullable=False)
+    worm_version_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    retention_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    anchored_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )

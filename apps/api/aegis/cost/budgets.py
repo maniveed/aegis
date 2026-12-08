@@ -1,5 +1,6 @@
 """Hot-path Redis spend counters reconciled against Postgres ledger and budget policies."""
 
+import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -51,12 +52,12 @@ async def _redis_get_int(redis: Redis | None, key: str) -> int | None:
     if redis is None:
         return None
     try:
-        raw = await redis.get(key)
+        raw = await asyncio.wait_for(redis.get(key), timeout=1)
         if raw is None:
             return None
         parsed = int(raw)
         return parsed if parsed >= 0 else None
-    except (RedisError, ValueError, TypeError):
+    except (RedisError, TimeoutError, OSError, ValueError, TypeError):
         return None
 
 
@@ -64,8 +65,11 @@ async def _redis_set_int(redis: Redis | None, key: str, value: int) -> None:
     if redis is None:
         return
     try:
-        await redis.set(key, str(max(0, value)), ex=_REDIS_BUDGET_TTL_SECONDS)
-    except RedisError:
+        await asyncio.wait_for(
+            redis.set(key, str(max(0, value)), ex=_REDIS_BUDGET_TTL_SECONDS),
+            timeout=1,
+        )
+    except (RedisError, TimeoutError, OSError):
         logger.warning("redis_budget_set_failed")
 
 
@@ -81,10 +85,10 @@ async def increment_redis_spend(
         return None
     key = budget_redis_key(tenant_id, period)
     try:
-        new_val = int(await redis.incrby(key, delta_micros))
-        await redis.expire(key, _REDIS_BUDGET_TTL_SECONDS)
+        new_val = int(await asyncio.wait_for(redis.incrby(key, delta_micros), timeout=1))
+        await asyncio.wait_for(redis.expire(key, _REDIS_BUDGET_TTL_SECONDS), timeout=1)
         return new_val
-    except RedisError:
+    except (RedisError, TimeoutError, OSError):
         logger.warning("redis_budget_incr_failed")
         return None
 

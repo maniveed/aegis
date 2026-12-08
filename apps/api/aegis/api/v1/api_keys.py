@@ -5,12 +5,19 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.api_keys import generate_api_key
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.rbac import Permission, Role, permissions_for_role, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
@@ -59,9 +66,25 @@ async def create_api_key(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> CreateApiKeyResponse:
+) -> CreateApiKeyResponse | JSONResponse:
     """Create a new scoped API key inside the caller's verified tenant."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/api-keys",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     target_role = Role(payload.role)
     if (
         target_role in {Role.PLATFORM_ADMIN, Role.FINANCE_VIEWER}
@@ -111,7 +134,7 @@ async def create_api_key(
         expires_at=expires_at,
     )
 
-    return CreateApiKeyResponse(
+    key_resp = CreateApiKeyResponse(
         id=record.id,
         name=record.name,
         prefix=record.prefix,
@@ -122,6 +145,17 @@ async def create_api_key(
         created_at=record.created_at,
         plaintext_key=plaintext,
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/api-keys",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_201_CREATED,
+            response_json=key_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return key_resp
 
 
 @router.get("", operation_id="listApiKeys", response_model=list[ApiKeySummary])
@@ -154,9 +188,27 @@ async def list_api_keys(
 @requires(Permission.APIKEY_MANAGE)
 async def revoke_api_key(
     key_id: UUID,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> Response:
     """Revoke an API key inside the caller's tenant; foreign/missing IDs return 404."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    endpoint = f"DELETE:/v1/api-keys/{key_id}"
+    req_hash = compute_request_hash({"key_id": str(key_id)})
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return Response(
+                status_code=status.HTTP_204_NO_CONTENT,
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     revoked = await ApiKeyRepository.revoke_key(session, key_id)
     if not revoked:
         raise AegisError(
@@ -164,5 +216,15 @@ async def revoke_api_key(
             code=ErrorCode.NOT_FOUND,
             title="Resource not found",
             detail="API key not found.",
+        )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_204_NO_CONTENT,
+            response_json={"revoked": True},
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)

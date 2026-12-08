@@ -2,7 +2,6 @@
 
 import hashlib
 import hmac
-import json
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import cast
@@ -12,6 +11,11 @@ from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from aegis.audit.chain import (
+    GENESIS_PREV_HASH,
+    compute_audit_entry_hash,
+    compute_audit_payload_hash,
+)
 from aegis.core.crypto import (
     DecryptionError,
     KeyProvider,
@@ -33,6 +37,7 @@ from aegis.db.models import (
     Message,
     PiiVault,
     TenantKey,
+    TenantRateLimit,
 )
 from aegis.llm.embeddings import deterministic_embed
 from aegis.rag.canaries import generate_canary_token, hash_canary_token
@@ -1347,19 +1352,18 @@ class AuditLogRepository:
             )
         ).first()
         next_seq = (int(latest.seq) + 1) if latest is not None else 1
-        prev_hash = str(latest.hash) if latest is not None else ("0" * 64)
+        prev_hash = str(latest.hash) if latest is not None else GENESIS_PREV_HASH
 
-        canonical_payload = json.dumps(
-            metadata or {},
-            sort_keys=True,
-            separators=(",", ":"),
+        payload_hash = compute_audit_payload_hash(metadata)
+        entry_hash = compute_audit_entry_hash(
+            tenant_id=tenant_id,
+            seq=next_seq,
+            actor=actor,
+            action=action,
+            resource=resource,
+            payload_hash=payload_hash,
+            prev_hash=prev_hash,
         )
-        payload_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()
-        chain_input = (
-            f"{tenant_id}|{next_seq}|{actor[:255]}|{action[:128]}|"
-            f"{resource[:255]}|{payload_hash}|{prev_hash}"
-        )
-        entry_hash = hashlib.sha256(chain_input.encode("utf-8")).hexdigest()
 
         row = AuditLog(
             id=uuid4(),
@@ -1529,3 +1533,56 @@ class GuardrailEventRepository:
             .offset(offset)
         )
         return list((await session.execute(stmt)).scalars().all())
+
+
+class TenantRateLimitRepository:
+    """Repository managing per-tenant RPM/TPM/WFQ quotas under FORCE RLS."""
+
+    @staticmethod
+    async def get_limits(session: AsyncSession) -> TenantRateLimit | None:
+        """Return configured rate-limit override row for the active TenantContext."""
+        tenant_id = require_tenant_id()
+        stmt = select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
+        return (await session.execute(stmt)).scalar_one_or_none()
+
+    @staticmethod
+    async def upsert_limits(
+        session: AsyncSession,
+        *,
+        rpm_limit: int,
+        tpm_limit: int,
+        burst_pct: int,
+        wfq_weight: int,
+        concurrent_llm_limit: int,
+    ) -> TenantRateLimit:
+        """Create or update RPM, TPM, burst, WFQ weight, and concurrency quotas for tenant."""
+        tenant_id = require_tenant_id()
+        now = datetime.now(UTC)
+        stmt = (
+            pg_insert(TenantRateLimit)
+            .values(
+                id=uuid4(),
+                tenant_id=tenant_id,
+                rpm_limit=rpm_limit,
+                tpm_limit=tpm_limit,
+                burst_pct=burst_pct,
+                wfq_weight=wfq_weight,
+                concurrent_llm_limit=concurrent_llm_limit,
+                updated_at=now,
+            )
+            .on_conflict_do_update(
+                index_elements=["tenant_id"],
+                set_={
+                    "rpm_limit": rpm_limit,
+                    "tpm_limit": tpm_limit,
+                    "burst_pct": burst_pct,
+                    "wfq_weight": wfq_weight,
+                    "concurrent_llm_limit": concurrent_llm_limit,
+                    "updated_at": now,
+                },
+            )
+            .returning(TenantRateLimit)
+        )
+        row = (await session.execute(stmt)).scalar_one()
+        await session.flush()
+        return row

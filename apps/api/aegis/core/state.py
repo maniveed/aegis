@@ -10,13 +10,16 @@ if TYPE_CHECKING:
     from redis.asyncio import Redis
     from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+    from aegis.audit.worm import WormAnchorStore
     from aegis.core.config import Settings
     from aegis.core.crypto import KeyProvider
     from aegis.core.events import TenantEventBus
     from aegis.core.jwks import JwkCache
     from aegis.core.metrics import MetricsRegistry
+    from aegis.core.rate_limit import RateLimiter
     from aegis.core.telemetry import TelemetryHandle
     from aegis.guard.service import GuardrailEngine
+    from aegis.llm.fair_queue import BulkheadPool, WeightedFairScheduler
     from aegis.llm.router import LLMRouter
     from aegis.privacy.service import PiiEngine
 
@@ -43,3 +46,9 @@ class AppState:
     metrics: MetricsRegistry
     telemetry: TelemetryHandle
     event_bus: TenantEventBus
+    rate_limiter: RateLimiter
+    wfq_scheduler: WeightedFairScheduler
+    llm_bulkhead: BulkheadPool
+    ingest_bulkhead: BulkheadPool
+    db_bulkhead: BulkheadPool
+    worm_store: WormAnchorStore

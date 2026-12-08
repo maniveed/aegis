@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import uuid4
 
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.rate_limit import enforce_tenant_rate_limits
 from aegis.core.rbac import Permission
 from aegis.core.tenancy import tenant_session_scope
 from aegis.cost.budgets import (
@@ -20,6 +21,7 @@ from aegis.db.repositories import (
     ConversationRepository,
     GuardrailEventRepository,
     MessageRepository,
+    TenantRateLimitRepository,
 )
 from aegis.guard.contracts import GuardrailError, GuardSeverity
 from aegis.guard.output_guard import extract_canary_candidate_hashes
@@ -152,7 +154,20 @@ class RateBudgetGateStage:
     name = "rate_budget_gate"
 
     async def execute(self, ctx: PipelineContext) -> Literal["ok", "pass_stub", "blocked"]:
-        """Check tenant budget posture, alert at 80%, and block (402) or degrade at 100%."""
+        """Enforce RPM/TPM token-bucket rate limits and tenant monthly micro-USD budget."""
+        limiter = getattr(ctx.state, "rate_limiter", None)
+        if limiter is not None:
+            est_tokens = max(16, (len(ctx.query) // 4) + 32)
+            await enforce_tenant_rate_limits(
+                session=ctx.session,
+                limiter=limiter,
+                settings=ctx.state.settings,
+                tenant_id=ctx.tenant_context.tenant_id,
+                user_id=ctx.principal.user_id,
+                api_key_id=ctx.principal.api_key_id,
+                estimated_tokens=est_tokens,
+            )
+
         eval_res = await evaluate_budget_gate(
             ctx.session,
             ctx.state.redis,
@@ -584,11 +599,21 @@ class LLMRouteAndCallStage:
         if ctx.llm_request is None:
             raise RuntimeError("Stage 9 invoked before Stage 8 prompt assembly.")
 
+        limits_row = await TenantRateLimitRepository.get_limits(ctx.session)
+        wfq_weight = int(limits_row.wfq_weight) if limits_row is not None else 100
         try:
-            res = await ctx.state.llm_router.complete(
-                ctx.llm_request,
-                tenant_plan=ctx.tenant_plan,
-            )
+            async with (
+                ctx.state.wfq_scheduler.schedule(
+                    tenant_id=ctx.tenant_context.tenant_id,
+                    weight=wfq_weight,
+                    cost=1,
+                ),
+                ctx.state.llm_bulkhead.acquire(),
+            ):
+                res = await ctx.state.llm_router.complete(
+                    ctx.llm_request,
+                    tenant_plan=ctx.tenant_plan,
+                )
         except AllProvidersUnavailableError as exc:
             raise AegisError(
                 status_code=503,

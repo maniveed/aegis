@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.crypto import DecryptionError
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_platform_idempotency,
+    store_platform_idempotency,
+)
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import tenant_session_scope
@@ -79,9 +86,28 @@ def _tenant_not_found() -> AegisError:
 @requires(Permission.TENANT_PROVISION)
 async def provision_tenant(
     payload: ProvisionTenantRequest,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> TenantResponse:
+) -> TenantResponse | JSONResponse:
     """Provision a new active tenant record (platform_admin only)."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/tenants",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     tenant = Tenant(
         slug=payload.slug,
         name=payload.name.strip(),
@@ -102,7 +128,7 @@ async def provision_tenant(
         ) from exc
 
     await session.refresh(tenant)
-    return TenantResponse(
+    resp = TenantResponse(
         id=tenant.id,
         slug=tenant.slug,
         name=tenant.name,
@@ -111,6 +137,18 @@ async def provision_tenant(
         region=tenant.region,
         created_at=tenant.created_at,
     )
+    if idem_key is not None:
+        await store_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint="POST:/v1/platform/tenants",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_201_CREATED,
+            response_body=resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp
 
 
 @router.get(
@@ -148,8 +186,27 @@ async def rotate_tenant_key(
     id: UUID,
     request: Request,
     platform_session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> KeyRotationResponse:
+) -> KeyRotationResponse | JSONResponse:
     """Mint a new active DEK version for an active tenant (platform_admin only)."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    endpoint = f"POST:/v1/platform/tenants/{id}/keys/rotate"
+    req_hash = compute_request_hash({"id": str(id)})
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     tenant = (
         await platform_session.execute(select(Tenant).where(Tenant.id == id))
     ).scalar_one_or_none()
@@ -163,7 +220,6 @@ async def rotate_tenant_key(
             detail="Cannot rotate keys for an inactive or offboarded tenant.",
         )
 
-    state: AppState = request.app.state.aegis
     async with tenant_session_scope(state.session_factory, tenant_id=tenant.id) as tenant_session:
         try:
             rotated = await TenantKeyRepository.rotate_dek(tenant_session, state.key_provider)
@@ -175,12 +231,24 @@ async def rotate_tenant_key(
                 detail="Tenant keys cannot be rotated in current state.",
             ) from exc
 
-        return KeyRotationResponse(
+        resp = KeyRotationResponse(
             key_version=rotated.key_version,
             status=rotated.status,
             kms_key_ref=rotated.kms_key_ref,
             created_at=rotated.created_at,
         )
+        if idem_key is not None:
+            await store_platform_idempotency(
+                state.redis,
+                scope_id="platform",
+                endpoint=endpoint,
+                idempotency_key=idem_key,
+                request_hash=req_hash,
+                status_code=200,
+                response_body=resp.model_dump(mode="json"),
+                ttl_seconds=state.settings.idempotency_ttl_seconds,
+            )
+        return resp
 
 
 @router.delete(
@@ -193,8 +261,27 @@ async def offboard_tenant(
     id: UUID,
     request: Request,
     platform_session: Annotated[AsyncSession, Depends(get_platform_session)],
-) -> OffboardTenantResponse:
+) -> OffboardTenantResponse | JSONResponse:
     """Offboard a tenant and crypto-shred all wrapped DEKs in app.tenant_keys."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    endpoint = f"DELETE:/v1/platform/tenants/{id}"
+    req_hash = compute_request_hash({"id": str(id)})
+    if idem_key is not None:
+        cached = await lookup_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     tenant = (
         await platform_session.execute(select(Tenant).where(Tenant.id == id))
     ).scalar_one_or_none()
@@ -204,13 +291,24 @@ async def offboard_tenant(
     tenant.status = "offboarded"
     await platform_session.commit()
 
-    state: AppState = request.app.state.aegis
     async with tenant_session_scope(state.session_factory, tenant_id=tenant.id) as tenant_session:
         shredded = await TenantKeyRepository.crypto_shred(tenant_session)
 
-    return OffboardTenantResponse(
+    resp = OffboardTenantResponse(
         id=tenant.id,
         slug=tenant.slug,
         status=tenant.status,
         shredded_keys=shredded,
     )
+    if idem_key is not None:
+        await store_platform_idempotency(
+            state.redis,
+            scope_id="platform",
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_body=resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return resp

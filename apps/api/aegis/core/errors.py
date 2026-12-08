@@ -61,6 +61,7 @@ class AegisError(Exception):
         detail: str,
         problem_type: str | None = None,
         reason_codes: Sequence[str] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         """Store safe, secret-free error metadata for HTTP serialization."""
         super().__init__(detail)
@@ -70,6 +71,7 @@ class AegisError(Exception):
         self.detail = detail
         self.problem_type = problem_type or f"urn:aegis:error:{code.value}"
         self.reason_codes = list(reason_codes) if reason_codes is not None else None
+        self.headers = dict(headers) if headers is not None else None
 
 
 def _resolve_request_id(request: Request) -> str | None:
@@ -143,6 +145,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             detail=exc.detail,
             problem_type=exc.problem_type,
             reason_codes=exc.reason_codes,
+            headers=exc.headers,
         )
 
     @app.exception_handler(StarletteHTTPException)

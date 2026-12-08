@@ -6,11 +6,18 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
@@ -136,9 +143,25 @@ async def update_guardrail_policy(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> GuardrailPolicyResponse:
+) -> GuardrailPolicyResponse | JSONResponse:
     """Validate, HMAC-sign, store new policy version, hot-reload cache, and audit."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="PUT:/v1/guardrails/policy",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     try:
         row = await state.guardrail_engine.policy_service.save_signed_policy(
             session,
@@ -170,7 +193,7 @@ async def update_guardrail_policy(
         trace_id=get_request_id(),
         metadata={"version": row.version, "key_id": row.key_id},
     )
-    return GuardrailPolicyResponse(
+    policy_resp = GuardrailPolicyResponse(
         version=row.version,
         key_id=row.key_id,
         signature_hmac=row.signature_hmac,
@@ -178,6 +201,17 @@ async def update_guardrail_policy(
         parsed=parsed,
         created_at=row.created_at,
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="PUT:/v1/guardrails/policy",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=policy_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return policy_resp
 
 
 @router.post(
@@ -189,9 +223,25 @@ async def update_guardrail_policy(
 async def reload_guardrail_policy(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> ReloadPolicyResponse:
+) -> ReloadPolicyResponse | JSONResponse:
     """Evict cached policy for TenantContext and hot-reload verified policy from DB."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash({"reload": True})
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/guardrails/policy/reload",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     state.guardrail_engine.policy_service.invalidate_current_tenant()
     try:
         parsed = await state.guardrail_engine.policy_service.get_active_policy(
@@ -205,7 +255,18 @@ async def reload_guardrail_policy(
             title="Guardrail policy integrity error",
             detail="Stored guardrail policy signature verification failed.",
         ) from exc
-    return ReloadPolicyResponse(version=parsed.version, reloaded=True)
+    reload_resp = ReloadPolicyResponse(version=parsed.version, reloaded=True)
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/guardrails/policy/reload",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=reload_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return reload_resp
 
 
 @router.get(

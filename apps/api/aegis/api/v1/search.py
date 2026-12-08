@@ -6,12 +6,20 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
+from aegis.core.rate_limit import enforce_tenant_rate_limits
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.telemetry import start_safe_span
@@ -57,7 +65,7 @@ async def search_documents(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
-) -> SearchResponse:
+) -> SearchResponse | JSONResponse:
     """Run hybrid pgvector + PostgreSQL FTS retrieval strictly under FORCE RLS."""
     if not payload.query.strip():
         raise AegisError(
@@ -67,6 +75,31 @@ async def search_documents(
             detail="Query must contain non-whitespace characters.",
         )
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/search",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
+    await enforce_tenant_rate_limits(
+        session=session,
+        limiter=state.rate_limiter,
+        settings=state.settings,
+        tenant_id=principal.tenant_id,
+        user_id=principal.user_id,
+        api_key_id=principal.api_key_id,
+        estimated_tokens=max(8, len(payload.query) // 4 + 16),
+    )
     try:
         masked_q = await asyncio.wait_for(
             asyncio.to_thread(
@@ -85,15 +118,16 @@ async def search_documents(
         ) from exc
 
     safe_query = masked_q.masked_texts[0]
-    req_id = get_request_id()
+    req_id = f"idem:{idem_key[:54]}" if idem_key is not None else get_request_id()
     t0 = time.perf_counter()
-    hits, embed_meta = await hybrid_retrieve_with_usage(
-        session,
-        state.key_provider,
-        state.llm_router,
-        query=safe_query,
-        top_k=payload.top_k,
-    )
+    async with state.llm_bulkhead.acquire():
+        hits, embed_meta = await hybrid_retrieve_with_usage(
+            session,
+            state.key_provider,
+            state.llm_router,
+            query=safe_query,
+            top_k=payload.top_k,
+        )
     if embed_meta is not None:
         cpu_ms = max(1, int((time.perf_counter() - t0) * 1000))
         actor = (
@@ -199,4 +233,15 @@ async def search_documents(
             trace_id=get_request_id(),
             metadata={"replacements": revealed_hits, "scope": "search"},
         )
-    return SearchResponse(query=safe_query, results=results_out)
+    search_resp = SearchResponse(query=safe_query, results=results_out)
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/search",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=200,
+            response_json=search_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return search_resp

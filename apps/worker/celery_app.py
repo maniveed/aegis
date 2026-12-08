@@ -37,6 +37,14 @@ def build_celery_app(settings: Settings | None = None) -> Celery:
                 "task": "aegis.check_spend_anomalies",
                 "schedule": 3600.0,
             },
+            "anchor-audit-merkle-5m": {
+                "task": "aegis.anchor_audit_merkle",
+                "schedule": 300.0,
+            },
+            "verify-audit-chains-hourly": {
+                "task": "aegis.verify_audit_chains",
+                "schedule": 3600.0,
+            },
         },
     )
     return app

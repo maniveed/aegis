@@ -2,9 +2,9 @@
 
 import asyncio
 import random
-import time
 from collections.abc import AsyncGenerator, Mapping, Sequence
 
+from aegis.core.breaker import CircuitBreaker as CircuitBreaker
 from aegis.core.config import Settings
 from aegis.core.metrics import MetricsRegistry
 from aegis.core.telemetry import start_safe_span
@@ -19,46 +19,6 @@ from aegis.llm.types import (
     LLMResponse,
     ProviderError,
 )
-
-
-class CircuitBreaker:
-    """Sliding failure threshold breaker guarding degraded upstream LLM providers."""
-
-    def __init__(
-        self,
-        *,
-        failure_threshold: int = 3,
-        recovery_seconds: float = 30.0,
-    ) -> None:
-        self._failure_threshold = failure_threshold
-        self._recovery_seconds = recovery_seconds
-        self._consecutive_failures = 0
-        self._opened_at: float | None = None
-
-    @property
-    def state(self) -> str:
-        """Return 'closed', 'open', or 'half_open' reflecting live breaker health."""
-        if self._opened_at is None:
-            return "closed"
-        elapsed = time.monotonic() - self._opened_at
-        if elapsed >= self._recovery_seconds:
-            return "half_open"
-        return "open"
-
-    def allow_request(self) -> bool:
-        """Return True unless the breaker is currently tripped inside cooldown."""
-        return self.state != "open"
-
-    def record_success(self) -> None:
-        """Reset failure counters after a successful upstream call."""
-        self._consecutive_failures = 0
-        self._opened_at = None
-
-    def record_failure(self) -> None:
-        """Increment failure counter and open circuit if threshold is reached."""
-        self._consecutive_failures += 1
-        if self._consecutive_failures >= self._failure_threshold:
-            self._opened_at = time.monotonic()
 
 
 class LLMRouter:

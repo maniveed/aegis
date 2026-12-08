@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from aegis.api.v1.api_keys import router as api_keys_router
+from aegis.api.v1.audit import router as audit_router
 from aegis.api.v1.chat import router as chat_router
 from aegis.api.v1.conversations import router as conversations_router
 from aegis.api.v1.documents import router as documents_router
@@ -29,6 +30,7 @@ v1_router.include_router(conversations_router)
 v1_router.include_router(chat_router)
 v1_router.include_router(guardrails_router)
 v1_router.include_router(usage_router)
+v1_router.include_router(audit_router)
 v1_router.include_router(events_router)
 v1_router.include_router(platform_tenants_router)
 v1_router.include_router(platform_costs_router)

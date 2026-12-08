@@ -6,9 +6,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
 from aegis.api.v1.router import v1_router
+from aegis.audit.worm import build_worm_store
 from aegis.core.config import Settings, get_settings
 from aegis.core.crypto import KeyProvider, build_key_provider
 from aegis.core.errors import register_exception_handlers
@@ -17,6 +19,8 @@ from aegis.core.jwks import JwkCache
 from aegis.core.logging import configure_logging
 from aegis.core.metrics import MetricsRegistry
 from aegis.core.middleware import RequestIdMiddleware
+from aegis.core.rate_limit import RateLimiter
+from aegis.core.security import SecurityHardeningMiddleware
 from aegis.core.state import AppState, DependencyProbe
 from aegis.core.telemetry import setup_telemetry
 from aegis.db.engine import (
@@ -27,6 +31,7 @@ from aegis.db.engine import (
     check_postgres_ready,
 )
 from aegis.guard.service import GuardrailEngine, build_guardrail_engine
+from aegis.llm.fair_queue import BulkheadPool, WeightedFairScheduler
 from aegis.llm.router import LLMRouter, build_llm_router
 from aegis.privacy.service import PiiEngine
 
@@ -101,6 +106,35 @@ def create_app(
         )
         resolved_router.attach_metrics(metrics)
         event_bus = TenantEventBus(redis=redis_client)
+        rate_limiter = RateLimiter(
+            redis=redis_client,
+            enabled=resolved_settings.rate_limit_enabled,
+            burst_multiplier=resolved_settings.rate_limit_burst_multiplier,
+            local_fallback_factor=resolved_settings.rate_limit_local_fallback_factor,
+            metrics=metrics,
+        )
+        wfq_scheduler = WeightedFairScheduler(
+            max_concurrency=resolved_settings.llm_bulkhead_max_concurrency,
+            max_queue_size=resolved_settings.wfq_max_queue_size,
+            default_wait_timeout_seconds=resolved_settings.wfq_wait_timeout_seconds,
+            metrics=metrics,
+        )
+        llm_bulkhead = BulkheadPool(
+            name="llm",
+            max_concurrency=resolved_settings.llm_bulkhead_max_concurrency,
+            wait_timeout_seconds=resolved_settings.wfq_wait_timeout_seconds,
+        )
+        ingest_bulkhead = BulkheadPool(
+            name="ingest",
+            max_concurrency=resolved_settings.ingest_bulkhead_max_concurrency,
+            wait_timeout_seconds=resolved_settings.wfq_wait_timeout_seconds,
+        )
+        db_bulkhead = BulkheadPool(
+            name="db",
+            max_concurrency=resolved_settings.db_bulkhead_max_concurrency,
+            wait_timeout_seconds=resolved_settings.request_timeout_seconds,
+        )
+        worm_store = build_worm_store(resolved_settings)
         telemetry_handle = setup_telemetry(
             service_name=resolved_settings.otel_service_name or resolved_settings.service_name,
             service_version=resolved_settings.service_version,
@@ -133,6 +167,12 @@ def create_app(
             metrics=metrics,
             telemetry=telemetry_handle,
             event_bus=event_bus,
+            rate_limiter=rate_limiter,
+            wfq_scheduler=wfq_scheduler,
+            llm_bulkhead=llm_bulkhead,
+            ingest_bulkhead=ingest_bulkhead,
+            db_bulkhead=db_bulkhead,
+            worm_store=worm_store,
         )
         logger.info("api_startup_complete")
         try:
@@ -157,6 +197,28 @@ def create_app(
         lifespan=lifespan,
     )
     register_exception_handlers(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(resolved_settings.cors_allowed_origins),
+        allow_credentials=bool(resolved_settings.cors_allowed_origins),
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "X-API-Key",
+            "X-Request-ID",
+            "Idempotency-Key",
+            "Content-Type",
+        ],
+    )
+    app.add_middleware(
+        SecurityHardeningMiddleware,
+        max_body_size_bytes=resolved_settings.max_body_size_bytes,
+        max_upload_bytes=resolved_settings.max_upload_bytes,
+        max_json_depth=resolved_settings.max_json_depth,
+        request_timeout_seconds=resolved_settings.request_timeout_seconds,
+        csp_policy=resolved_settings.csp_policy,
+        enable_hsts=resolved_settings.env in {"dev", "demo", "prod"},
+    )
     app.add_middleware(RequestIdMiddleware)
 
     @app.get("/metrics", include_in_schema=False)

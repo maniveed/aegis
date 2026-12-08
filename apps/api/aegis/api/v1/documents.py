@@ -17,7 +17,14 @@ from starlette.datastructures import UploadFile
 from aegis.core.auth import Principal, get_current_principal
 from aegis.core.crypto import DecryptionError
 from aegis.core.errors import AegisError, ErrorCode
+from aegis.core.idempotency import (
+    compute_request_hash,
+    extract_idempotency_key,
+    lookup_idempotent_response,
+    store_idempotent_response,
+)
 from aegis.core.logging import get_request_id
+from aegis.core.rate_limit import enforce_tenant_rate_limits
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.telemetry import current_traceparent
@@ -164,6 +171,16 @@ async def create_document(
 ) -> DocumentDetailResponse | JSONResponse:
     """Create a document via synchronous JSON or queued multipart upload (.txt/.md/.pdf/.docx)."""
     state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    await enforce_tenant_rate_limits(
+        session=session,
+        limiter=state.rate_limiter,
+        settings=state.settings,
+        tenant_id=principal.tenant_id,
+        user_id=principal.user_id,
+        api_key_id=principal.api_key_id,
+        estimated_tokens=32,
+    )
     content_type = request.headers.get("content-type", "").lower()
 
     if content_type.startswith("multipart/form-data"):
@@ -172,6 +189,7 @@ async def create_document(
             state=state,
             principal=principal,
             session=session,
+            idem_key=idem_key,
         )
 
     try:
@@ -185,6 +203,21 @@ async def create_document(
         ) from exc
 
     payload = CreateDocumentRequest.model_validate(raw_json)
+    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/documents",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     if payload.chunks is not None and any(not chunk.strip() for chunk in payload.chunks):
         raise AegisError(
             status_code=422,
@@ -234,7 +267,10 @@ async def create_document(
     vectors_per_chunk: list[list[float] | None] = [None] * len(safe_chunks)
     embed_res = None
     if safe_indices:
-        embed_res = await state.llm_router.embed_with_usage([safe_chunks[i] for i in safe_indices])
+        async with state.ingest_bulkhead.acquire():
+            embed_res = await state.llm_router.embed_with_usage(
+                [safe_chunks[i] for i in safe_indices]
+            )
         for pos, vec in zip(safe_indices, embed_res.vectors, strict=True):
             vectors_per_chunk[pos] = vec
 
@@ -420,7 +456,7 @@ async def create_document(
             for chunk, text in zip(chunk_rows, safe_chunks, strict=True)
         ]
 
-    return DocumentDetailResponse(
+    detail_resp = DocumentDetailResponse(
         id=doc.id,
         title=doc.title,
         filename=doc.filename,
@@ -433,6 +469,17 @@ async def create_document(
         content=response_content,
         chunks=response_chunks,
     )
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/documents",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_201_CREATED,
+            response_json=detail_resp.model_dump(mode="json"),
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
+    return detail_resp
 
 
 async def _handle_multipart_upload(
@@ -441,6 +488,7 @@ async def _handle_multipart_upload(
     state: AppState,
     principal: Principal,
     session: AsyncSession,
+    idem_key: str | None = None,
 ) -> JSONResponse:
     form = await request.form()
     try:
@@ -489,6 +537,27 @@ async def _handle_multipart_upload(
         ) from exc
 
     content_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    req_hash = compute_request_hash(
+        {
+            "filename": filename,
+            "title": raw_title if isinstance(raw_title, str) else None,
+            "sha256": content_sha256,
+        }
+    )
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint="POST:/v1/documents:multipart",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return JSONResponse(
+                status_code=cached[0],
+                content=cached[1],
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     existing = await DocumentRepository.find_by_sha256(session, content_sha256)
     req_id = get_request_id()
     headers = {"X-Request-ID": req_id} if req_id else None
@@ -596,9 +665,20 @@ async def _handle_multipart_upload(
         status=final_status,
         deduplicated=False,
     )
+    body_json = body.model_dump(mode="json")
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint="POST:/v1/documents:multipart",
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_202_ACCEPTED,
+            response_json=body_json,
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
     return JSONResponse(
         status_code=status.HTTP_202_ACCEPTED,
-        content=body.model_dump(mode="json"),
+        content=body_json,
         headers=headers,
     )
 
@@ -773,10 +853,38 @@ async def get_document(
 @requires(Permission.DOC_DELETE)
 async def delete_document(
     document_id: UUID,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_tenant_session)],
 ) -> Response:
     """Delete a tenant-owned document; missing or cross-tenant IDs return identical 404."""
+    state: AppState = request.app.state.aegis
+    idem_key = extract_idempotency_key(request)
+    endpoint = f"DELETE:/v1/documents/{document_id}"
+    req_hash = compute_request_hash({"document_id": str(document_id)})
+    if idem_key is not None:
+        cached = await lookup_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            metrics=state.metrics,
+        )
+        if cached is not None:
+            return Response(
+                status_code=status.HTTP_204_NO_CONTENT,
+                headers={"X-Idempotency-Replayed": "true"},
+            )
     deleted = await DocumentRepository.delete_document(session, document_id)
     if not deleted:
         raise _document_not_found()
+    if idem_key is not None:
+        await store_idempotent_response(
+            session,
+            endpoint=endpoint,
+            idempotency_key=idem_key,
+            request_hash=req_hash,
+            status_code=status.HTTP_204_NO_CONTENT,
+            response_json={"deleted": True},
+            ttl_seconds=state.settings.idempotency_ttl_seconds,
+        )
     return Response(status_code=status.HTTP_204_NO_CONTENT)

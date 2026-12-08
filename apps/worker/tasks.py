@@ -10,9 +10,12 @@ from uuid import UUID
 from redis.asyncio import Redis
 from sqlalchemy import select
 
+from aegis.audit.service import anchor_audit_merkle_platform, verify_audit_platform
+from aegis.audit.worm import build_worm_store
 from aegis.core.config import Settings, get_settings
 from aegis.core.crypto import build_key_provider
 from aegis.core.logging import configure_logging
+from aegis.core.metrics import get_default_metrics
 from aegis.core.telemetry import TelemetryHandle, setup_telemetry
 from aegis.core.tenancy import tenant_session_scope
 from aegis.cost.allocator import allocate_shared_pool_platform, post_shared_allocations_to_ledgers
@@ -25,6 +28,7 @@ from aegis.db.engine import build_platform_engine, build_runtime_engine, build_s
 from aegis.db.models import Tenant
 from aegis.db.repositories import PiiVaultRepository
 from aegis.guard.service import build_guardrail_engine
+from aegis.llm.fair_queue import BulkheadPool
 from aegis.llm.router import build_llm_router
 from aegis.privacy.service import PiiEngine
 from aegis.rag.ingest import process_document_ingestion
@@ -69,17 +73,23 @@ async def _ingest_document_async(
     )
     guardrail_engine = build_guardrail_engine(settings, pii_engine=pii_engine)
     try:
-        chunk_count = await process_document_ingestion(
-            session_factory=session_factory,
-            key_provider=key_provider,
-            router=router,
-            settings=settings,
-            tenant_id=UUID(tenant_id),
-            document_id=UUID(document_id),
-            job_id=UUID(job_id),
-            pii_engine=pii_engine,
-            guardrail_engine=guardrail_engine,
+        ingest_bulkhead = BulkheadPool(
+            name="worker-ingest",
+            max_concurrency=settings.ingest_bulkhead_max_concurrency,
+            wait_timeout_seconds=settings.wfq_wait_timeout_seconds,
         )
+        async with ingest_bulkhead.acquire():
+            chunk_count = await process_document_ingestion(
+                session_factory=session_factory,
+                key_provider=key_provider,
+                router=router,
+                settings=settings,
+                tenant_id=UUID(tenant_id),
+                document_id=UUID(document_id),
+                job_id=UUID(job_id),
+                pii_engine=pii_engine,
+                guardrail_engine=guardrail_engine,
+            )
         logger.info(
             "document_ingestion_finished",
             extra={
@@ -416,4 +426,82 @@ def _run_reconcile_provider_export(
 
 reconcile_provider_export_task: Any = celery_app.task(name="aegis.reconcile_provider_export")(
     _run_reconcile_provider_export
+)
+
+
+async def _anchor_audit_merkle_async(*, settings: Settings | None = None) -> str:
+    resolved = settings or get_settings()
+    configure_logging(level=resolved.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(resolved)
+    engine = build_runtime_engine(resolved)
+    platform_engine = build_platform_engine(resolved)
+    app_sessions = build_session_factory(engine)
+    platform_sessions = build_session_factory(platform_engine)
+    worm_store = build_worm_store(resolved)
+    try:
+        res = await anchor_audit_merkle_platform(
+            settings=resolved,
+            app_sessions=app_sessions,
+            platform_sessions=platform_sessions,
+            worm_store=worm_store,
+            metrics=get_default_metrics(),
+        )
+        return res.merkle_root
+    finally:
+        await platform_engine.dispose()
+        await engine.dispose()
+
+
+def _run_anchor_audit_merkle() -> str:
+    """Celery periodic task anchoring cross-tenant audit Merkle roots into WORM storage."""
+    return str(_run_in_worker_loop(_anchor_audit_merkle_async))
+
+
+anchor_audit_merkle_task: Any = celery_app.task(name="aegis.anchor_audit_merkle")(
+    _run_anchor_audit_merkle
+)
+
+
+async def _verify_audit_chains_async(*, settings: Settings | None = None) -> int:
+    resolved = settings or get_settings()
+    configure_logging(level=resolved.log_level, service_name="aegis-worker")
+    _ensure_worker_telemetry(resolved)
+    engine = build_runtime_engine(resolved)
+    platform_engine = build_platform_engine(resolved)
+    app_sessions = build_session_factory(engine)
+    platform_sessions = build_session_factory(platform_engine)
+    worm_store = build_worm_store(resolved)
+    metrics = get_default_metrics()
+    try:
+        report = await verify_audit_platform(
+            app_sessions=app_sessions,
+            platform_sessions=platform_sessions,
+            check_anchors=True,
+            worm_store=worm_store,
+            metrics=metrics,
+        )
+        if not report.valid:
+            logger.error(
+                "audit_chain_verification_failed",
+                extra={
+                    "broken_count": sum(1 for r in report.tenant_results if not r.valid),
+                    "anchor_mismatches": len(report.anchor_mismatches),
+                },
+            )
+            return sum(1 for r in report.tenant_results if not r.valid) + len(
+                report.anchor_mismatches
+            )
+        return 0
+    finally:
+        await platform_engine.dispose()
+        await engine.dispose()
+
+
+def _run_verify_audit_chains() -> int:
+    """Celery hourly task verifying all tenant hash chains and latest Merkle WORM anchor."""
+    return int(_run_in_worker_loop(_verify_audit_chains_async))
+
+
+verify_audit_chains_task: Any = celery_app.task(name="aegis.verify_audit_chains")(
+    _run_verify_audit_chains
 )
