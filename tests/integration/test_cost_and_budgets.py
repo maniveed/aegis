@@ -126,7 +126,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                     headers={**orbit_analyst_hdr, "X-Request-ID": "p06-doc-1"},
                     json={
                         "title": "Metered Handbook",
-                        "content": "Zero trust metering guidelines.",
+                        "content": "Oncology Protocol XYZ-402 clinical visit handbook.",
                     },
                 )
                 assert doc_resp.status_code == 201, doc_resp.text
@@ -134,7 +134,10 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                 vertex_chat = await api.post(
                     "/v1/chat",
                     headers={**vertex_admin_hdr, "X-Request-ID": "p06-vtx-1"},
-                    json={"query": "Summarize treasury limits.", "model_alias": "balanced"},
+                    json={
+                        "query": "Prepare standard budget report summary.",
+                        "model_alias": "balanced",
+                    },
                 )
                 assert vertex_chat.status_code == 200, vertex_chat.text
 
@@ -264,7 +267,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                     "/v1/chat",
                     headers={**orbit_analyst_hdr, "X-Request-ID": "p06-blocked-chat"},
                     json={
-                        "query": "This must return 402 budget_exceeded.",
+                        "query": "What are the clinic operating hours?",
                         "model_alias": "reasoning",
                     },
                 )
@@ -301,7 +304,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                     "/v1/chat",
                     headers={**orbit_analyst_hdr, "X-Request-ID": "p06-degraded-chat"},
                     json={
-                        "query": "Degrade reasoning model to fast tier.",
+                        "query": "What are the clinic operating hours?",
                         "model_alias": "reasoning",
                     },
                 )

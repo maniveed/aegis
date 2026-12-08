@@ -795,18 +795,6 @@ class UsageEvent(Base):
 
     __tablename__ = "usage_events"
     __table_args__ = (
-        ForeignKeyConstraint(
-            ["tenant_id", "conversation_id"],
-            ["app.conversations.tenant_id", "app.conversations.id"],
-            name="fk_usage_events_tenant_conversation",
-            ondelete="SET NULL",
-        ),
-        ForeignKeyConstraint(
-            ["tenant_id", "document_id"],
-            ["app.documents.tenant_id", "app.documents.id"],
-            name="fk_usage_events_tenant_document",
-            ondelete="SET NULL",
-        ),
         UniqueConstraint("tenant_id", "id", name="uq_usage_events_tenant_id"),
         UniqueConstraint("tenant_id", "request_id", name="uq_usage_events_tenant_request_id"),
         Index("ix_usage_events_tenant_id", "tenant_id"),
@@ -923,12 +911,6 @@ class TenantBudget(Base):
 
     __tablename__ = "tenant_budgets"
     __table_args__ = (
-        ForeignKeyConstraint(
-            ["tenant_id", "updated_by_user_id"],
-            ["app.users.tenant_id", "app.users.id"],
-            name="fk_tenant_budgets_tenant_user",
-            ondelete="SET NULL",
-        ),
         UniqueConstraint("tenant_id", name="uq_tenant_budgets_tenant"),
         UniqueConstraint("tenant_id", "id", name="uq_tenant_budgets_tenant_id"),
         Index("ix_tenant_budgets_tenant_id", "tenant_id"),
