@@ -111,7 +111,7 @@ async def test_phase_08_idempotency_limits_security_and_audit_tamper(tmp_path: P
     """Verify security headers, Idempotency-Key zero double-charge, 429s, Merkle & tamper CLI."""
     worm_dir = tmp_path / "worm"
     with (
-        PostgresContainer("pgvector/pg16", driver="asyncpg") as pg,
+        PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg,
         RedisContainer("redis:7-alpine") as redis_box,
     ):
         database_url = pg.get_connection_url()
@@ -334,7 +334,7 @@ async def test_phase_08_idempotency_limits_security_and_audit_tamper(tmp_path: P
 async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
     """Under a 10x flood from Tenant A, Tenant B chat p99 latency shifts less than 10%."""
     with (
-        PostgresContainer("pgvector/pg16", driver="asyncpg") as pg,
+        PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg,
         RedisContainer("redis:7-alpine") as redis_box,
     ):
         database_url = pg.get_connection_url()
@@ -464,7 +464,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
 async def test_phase_08_section_5_6_chaos_suite() -> None:
     """Exercise Section 5.6 chaos: Redis pause fallback, provider failover, replay, poison doc."""
     with (
-        PostgresContainer("pgvector/pg16", driver="asyncpg") as pg,
+        PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg,
         RedisContainer("redis:7-alpine") as redis_box,
     ):
         database_url = pg.get_connection_url()
