@@ -1,5 +1,6 @@
 """Tenant-scoped asynchronous document ingestion service shared by API and Celery worker."""
 
+import time
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from aegis.core.config import Settings
 from aegis.core.crypto import DecryptionError, KeyProvider, decrypt_column
 from aegis.core.tenancy import tenant_session_scope
+from aegis.cost.rating import record_usage_event
 from aegis.db.repositories import (
     AuditLogRepository,
     DocumentRepository,
@@ -84,6 +86,7 @@ async def _process_document_ingestion_inner(
 
         await IngestJobRepository.mark_processing(session, job_id)
         try:
+            t_ingest_start = time.perf_counter()
             dek = await TenantKeyRepository.get_dek_for_version(
                 session,
                 key_provider,
@@ -159,9 +162,10 @@ async def _process_document_ingestion_inner(
 
             safe_indices = [i for i in range(len(masked_chunks)) if i not in quarantined_map]
             vectors_per_chunk: list[list[float] | None] = [None] * len(masked_chunks)
+            embed_res = None
             if safe_indices:
-                embedded_safe = await router.embed([masked_chunks[i] for i in safe_indices])
-                for pos, vec in zip(safe_indices, embedded_safe, strict=True):
+                embed_res = await router.embed_with_usage([masked_chunks[i] for i in safe_indices])
+                for pos, vec in zip(safe_indices, embed_res.vectors, strict=True):
                     vectors_per_chunk[pos] = vec
 
             chunk_rows = await DocumentRepository.complete_ingestion(
@@ -173,6 +177,40 @@ async def _process_document_ingestion_inner(
                 embeddings=vectors_per_chunk,
                 quarantined_chunks=quarantined_map,
             )
+            ingest_cpu_ms = max(1, int((time.perf_counter() - t_ingest_start) * 1000))
+            ingest_tokens = sum(int(row.token_count) for row in chunk_rows)
+            stored_bytes = len(parsed.text.encode("utf-8")) + sum(
+                len(t.encode("utf-8")) for t in masked_chunks
+            )
+            await record_usage_event(
+                session,
+                request_id=f"ingest:{doc.id}",
+                feature="ingest",
+                provider="internal",
+                model="ingest-pipeline",
+                model_alias="internal",
+                document_id=doc.id,
+                tokens_in=ingest_tokens,
+                requests_count=1,
+                cpu_ms=ingest_cpu_ms,
+                stored_bytes=stored_bytes,
+                estimated=False,
+            )
+            if embed_res is not None:
+                await record_usage_event(
+                    session,
+                    request_id=f"ingest_embed:{doc.id}",
+                    feature="embed",
+                    provider=embed_res.provider,
+                    model=embed_res.model,
+                    model_alias="embed",
+                    document_id=doc.id,
+                    tokens_in=embed_res.tokens_in,
+                    requests_count=1,
+                    cpu_ms=ingest_cpu_ms,
+                    stored_bytes=0,
+                    estimated=embed_res.estimated,
+                )
             if quarantined_map:
                 for cv in scan_res.chunk_verdicts:
                     if not cv.quarantined:

@@ -13,10 +13,10 @@ from aegis.pipeline.stages import (
     MeterAuditEmitStage,
     OutputGuardStage,
     PiiTokenizeStage,
+    RateBudgetGateStage,
     RequestIdentityStage,
     RetrieveAndSpotlightStage,
     TenantContextStage,
-    create_rate_budget_stub,
 )
 
 
@@ -27,7 +27,7 @@ def default_pre_stream_stages() -> tuple[PipelineStage, ...]:
         AuthenticateStage(),
         TenantContextStage(),
         AuthorizeStage(),
-        create_rate_budget_stub(),
+        RateBudgetGateStage(),
         InputGuardStage(),
         PiiTokenizeStage(),
         RetrieveAndSpotlightStage(),

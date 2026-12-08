@@ -10,6 +10,7 @@ from aegis.llm.adapters import GeminiProvider, OllamaProvider, OpenAICompatibleP
 from aegis.llm.mock import MockLLMProvider
 from aegis.llm.types import (
     AllProvidersUnavailableError,
+    EmbeddingResult,
     LLMChunk,
     LLMProvider,
     LLMRequest,
@@ -102,6 +103,8 @@ class LLMRouter:
         model_alias: str = "fast",
     ) -> str:
         """Return the policy-preferred primary provider name before breaker filtering."""
+        if model_alias == "mock" and "mock" in self._providers:
+            return "mock"
         if model_alias == "local" and "ollama" in self._providers:
             return "ollama"
         if (
@@ -257,8 +260,8 @@ class LLMRouter:
             "All candidate streaming providers failed."
         ) from last_exc
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        """Compute normalized embeddings via the active embed-capable provider."""
+    async def embed_with_usage(self, texts: Sequence[str]) -> EmbeddingResult:
+        """Compute normalized embeddings along with token metering metadata."""
         provider = self._providers.get(self._default_provider)
         if provider is None or not provider.capabilities.embeddings:
             provider = next(
@@ -267,7 +270,21 @@ class LLMRouter:
             )
         if provider is None:
             raise AllProvidersUnavailableError("No embedding provider is registered.")
-        return await asyncio.wait_for(provider.embed(list(texts)), timeout=self._timeout)
+        text_list = list(texts)
+        vectors = await asyncio.wait_for(provider.embed(text_list), timeout=self._timeout)
+        tokens_in = sum(provider.count_tokens(text) for text in text_list)
+        return EmbeddingResult(
+            vectors=vectors,
+            tokens_in=tokens_in,
+            provider=provider.name,
+            model=f"{provider.name}-embed",
+            estimated=(provider.name != "mock"),
+        )
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Compute normalized embeddings via the active embed-capable provider."""
+        res = await self.embed_with_usage(texts)
+        return res.vectors
 
 
 def build_llm_router(settings: Settings) -> LLMRouter:

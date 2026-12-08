@@ -69,6 +69,17 @@ class LLMChunk:
     fallback_used: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class EmbeddingResult:
+    """Normalized embedding vectors paired with token consumption metadata."""
+
+    vectors: list[list[float]]
+    tokens_in: int
+    provider: str
+    model: str
+    estimated: bool = False
+
+
 class ProviderError(Exception):
     """Base error raised when an upstream LLM call fails."""
 

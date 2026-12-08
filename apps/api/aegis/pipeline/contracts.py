@@ -75,6 +75,8 @@ class PipelineContext:
     model: str | None = None
     provider_request_id: str | None = None
     fallback_used: bool = False
+    budget_degraded: bool = False
+    requested_model_alias: str | None = None
 
     user_message_id: UUID | None = None
     assistant_message_id: UUID | None = None

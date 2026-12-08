@@ -9,8 +9,10 @@ from aegis.api.v1.documents import router as documents_router
 from aegis.api.v1.guardrails import router as guardrails_router
 from aegis.api.v1.health import router as health_router
 from aegis.api.v1.me import router as me_router
+from aegis.api.v1.platform_costs import router as platform_costs_router
 from aegis.api.v1.platform_tenants import router as platform_tenants_router
 from aegis.api.v1.search import router as search_router
+from aegis.api.v1.usage import router as usage_router
 from aegis.core.auth import enforce_route_policy
 
 v1_router = APIRouter(
@@ -25,4 +27,6 @@ v1_router.include_router(search_router)
 v1_router.include_router(conversations_router)
 v1_router.include_router(chat_router)
 v1_router.include_router(guardrails_router)
+v1_router.include_router(usage_router)
 v1_router.include_router(platform_tenants_router)
+v1_router.include_router(platform_costs_router)

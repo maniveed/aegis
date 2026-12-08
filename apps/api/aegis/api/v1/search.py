@@ -1,6 +1,7 @@
 """Tenant-scoped hybrid search endpoint (/v1/search)."""
 
 import asyncio
+import time
 from typing import Annotated
 from uuid import UUID
 
@@ -14,9 +15,11 @@ from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
+from aegis.cost.budgets import apply_budget_post_call
+from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
 from aegis.db.repositories import AuditLogRepository
 from aegis.privacy.service import PiiDetectorError
-from aegis.rag.retriever import hybrid_retrieve
+from aegis.rag.retriever import hybrid_retrieve_with_usage
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -81,13 +84,50 @@ async def search_documents(
         ) from exc
 
     safe_query = masked_q.masked_texts[0]
-    hits = await hybrid_retrieve(
+    req_id = get_request_id()
+    t0 = time.perf_counter()
+    hits, embed_meta = await hybrid_retrieve_with_usage(
         session,
         state.key_provider,
         state.llm_router,
         query=safe_query,
         top_k=payload.top_k,
     )
+    if embed_meta is not None:
+        cpu_ms = max(1, int((time.perf_counter() - t0) * 1000))
+        actor = (
+            f"user:{principal.user_id}"
+            if principal.user_id is not None
+            else f"subject:{principal.subject}"
+        )
+        await record_usage_event(
+            session,
+            request_id=f"search:{req_id}",
+            feature="embed",
+            provider=embed_meta.provider,
+            model=embed_meta.model,
+            model_alias="embed",
+            tokens_in=embed_meta.tokens_in,
+            requests_count=1,
+            cpu_ms=cpu_ms,
+            estimated=embed_meta.estimated,
+        )
+        delta_micros, _ = await estimate_event_cost_micros(
+            session,
+            provider=embed_meta.provider,
+            model=embed_meta.model,
+            feature="embed",
+            tokens_in=embed_meta.tokens_in,
+            tokens_out=0,
+            tokens_cached=0,
+        )
+        await apply_budget_post_call(
+            session,
+            state.redis,
+            actor=actor,
+            delta_micros=delta_micros,
+            trace_id=req_id,
+        )
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
     results_out: list[SearchHitResponse] = []
     revealed_hits = 0

@@ -23,7 +23,7 @@ class CreateApiKeyRequest(BaseModel):
     """Payload to mint a scoped, expiring API key within the caller's tenant."""
 
     name: str = Field(min_length=1, max_length=128)
-    role: Literal["service", "member", "analyst", "platform_admin"] = "service"
+    role: Literal["service", "member", "analyst", "finance_viewer", "platform_admin"] = "service"
     scopes: list[Permission] = Field(default_factory=lambda: [Permission.CHAT_USE])
     expires_in_days: int | None = Field(default=90, ge=1, le=365)
 
@@ -63,12 +63,15 @@ async def create_api_key(
     """Create a new scoped API key inside the caller's verified tenant."""
     state: AppState = request.app.state.aegis
     target_role = Role(payload.role)
-    if target_role == Role.PLATFORM_ADMIN and principal.role != Role.PLATFORM_ADMIN:
+    if (
+        target_role in {Role.PLATFORM_ADMIN, Role.FINANCE_VIEWER}
+        and principal.role != Role.PLATFORM_ADMIN
+    ):
         raise AegisError(
             status_code=403,
             code=ErrorCode.FORBIDDEN,
             title="Forbidden",
-            detail="Only platform_admin may issue platform_admin API keys.",
+            detail="Only platform_admin may issue platform-scoped API keys.",
         )
 
     allowed_for_role = permissions_for_role(target_role)

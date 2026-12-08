@@ -12,6 +12,7 @@ from aegis.core.tenancy import require_tenant_id
 from aegis.db.models import Chunk, Document
 from aegis.db.repositories import TenantKeyRepository
 from aegis.llm.router import LLMRouter
+from aegis.llm.types import EmbeddingResult
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +38,7 @@ class RetrievedChunk:
         }
 
 
-async def hybrid_retrieve(
+async def hybrid_retrieve_with_usage(
     session: AsyncSession,
     key_provider: KeyProvider,
     router: LLMRouter,
@@ -45,14 +46,15 @@ async def hybrid_retrieve(
     query: str,
     top_k: int = 6,
     rrf_k: int = 60,
-) -> list[RetrievedChunk]:
-    """Run vector similarity + FTS inside FORCE RLS and fuse rankings via RRF."""
+) -> tuple[list[RetrievedChunk], EmbeddingResult | None]:
+    """Run vector similarity + FTS inside FORCE RLS and return hits alongside embed usage."""
     tenant_id = require_tenant_id()
     cleaned_query = query.strip()
     if not cleaned_query or top_k <= 0:
-        return []
+        return [], None
 
-    query_vec = (await router.embed([cleaned_query]))[0]
+    embed_res = await router.embed_with_usage([cleaned_query])
+    query_vec = embed_res.vectors[0]
     candidate_limit = max(top_k * 3, 15)
 
     # Expand HNSW candidate beam locally for strong post-RLS recall when supported.
@@ -162,4 +164,25 @@ async def hybrid_retrieve(
             )
         )
 
-    return results
+    return results, embed_res
+
+
+async def hybrid_retrieve(
+    session: AsyncSession,
+    key_provider: KeyProvider,
+    router: LLMRouter,
+    *,
+    query: str,
+    top_k: int = 6,
+    rrf_k: int = 60,
+) -> list[RetrievedChunk]:
+    """Run vector similarity + FTS inside FORCE RLS and fuse rankings via RRF."""
+    hits, _ = await hybrid_retrieve_with_usage(
+        session,
+        key_provider,
+        router,
+        query=query,
+        top_k=top_k,
+        rrf_k=rrf_k,
+    )
+    return hits

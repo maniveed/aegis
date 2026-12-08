@@ -35,6 +35,10 @@ _APP_TABLE_COUNT_QUERIES: tuple[tuple[str, str], ...] = (
     ("audit_log", "SELECT count(*) FROM app.audit_log"),
     ("guardrail_policies", "SELECT count(*) FROM app.guardrail_policies"),
     ("guardrail_events", "SELECT count(*) FROM app.guardrail_events"),
+    ("usage_events", "SELECT count(*) FROM app.usage_events"),
+    ("cost_ledger", "SELECT count(*) FROM app.cost_ledger"),
+    ("tenant_budgets", "SELECT count(*) FROM app.tenant_budgets"),
+    ("monthly_statements", "SELECT count(*) FROM app.monthly_statements"),
 )
 
 

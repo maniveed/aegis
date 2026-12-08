@@ -1,11 +1,19 @@
-"""12-stage request pipeline stages (stages 1-4, 7-9, 11-12 live; 5, 6, 10 stubs)."""
+"""12-stage request pipeline stages covering RBAC, budget gate, guards, PII, RAG, metering."""
 
 from collections.abc import Sequence
 from typing import Literal
+from uuid import uuid4
 
 from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.rbac import Permission
 from aegis.core.tenancy import tenant_session_scope
+from aegis.cost.budgets import (
+    apply_budget_post_call,
+    evaluate_budget_gate,
+    get_tenant_budget,
+    record_budget_alert_event,
+)
+from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
 from aegis.db.repositories import (
     AuditLogRepository,
     CanaryRepository,
@@ -95,22 +103,113 @@ class AuthorizeStage:
         return "ok"
 
 
-class _PassStubStage:
-    """Configurable pass-through stub emitting named verdicts for later-phase stages."""
+async def _persist_budget_block(
+    ctx: PipelineContext,
+    *,
+    period: str,
+    spend_micros: int,
+    limit_micros: int,
+    emit_80: bool,
+) -> None:
+    """Commit 402 budget-exceeded alerts independently of rolled-back request transaction."""
+    async with tenant_session_scope(
+        ctx.state.session_factory,
+        tenant_id=ctx.tenant_context.tenant_id,
+        principal=ctx.principal,
+    ) as ev_session:
+        budget = await get_tenant_budget(ev_session)
+        if budget is not None:
+            if emit_80:
+                budget.last_alert_period = period
+            budget.last_exceeded_period = period
+        if emit_80:
+            await record_budget_alert_event(
+                ev_session,
+                actor=_actor_label(ctx),
+                alert_kind="budget_80",
+                period=period,
+                spend_micros=spend_micros,
+                limit_micros=limit_micros,
+                exceed_action="block",
+                trace_id=ctx.request_id,
+            )
+        await record_budget_alert_event(
+            ev_session,
+            actor=_actor_label(ctx),
+            alert_kind="budget_100",
+            period=period,
+            spend_micros=spend_micros,
+            limit_micros=limit_micros,
+            exceed_action="block",
+            trace_id=ctx.request_id,
+        )
 
-    def __init__(self, *, stage_num: int, name: str) -> None:
-        self.stage_num = stage_num
-        self.name = name
+
+class RateBudgetGateStage:
+    """Stage 5: enforce tenant monthly integer micro-USD budget via Redis + Postgres ledger."""
+
+    stage_num = 5
+    name = "rate_budget_gate"
 
     async def execute(self, ctx: PipelineContext) -> Literal["ok", "pass_stub", "blocked"]:
-        """No-op pass-through until implemented in Phases 04-08."""
-        _ = ctx
-        return "pass_stub"
+        """Check tenant budget posture, alert at 80%, and block (402) or degrade at 100%."""
+        eval_res = await evaluate_budget_gate(
+            ctx.session,
+            ctx.state.redis,
+            requested_model_alias=ctx.model_alias,
+        )
+        if not eval_res.allowed:
+            await _persist_budget_block(
+                ctx,
+                period=eval_res.period,
+                spend_micros=eval_res.spend_micros,
+                limit_micros=eval_res.limit_micros,
+                emit_80=eval_res.emit_alert_80,
+            )
+            raise AegisError(
+                status_code=402,
+                code=ErrorCode.BUDGET_EXCEEDED,
+                title="Monthly tenant budget exceeded",
+                detail=(
+                    f"Tenant monthly spend ({eval_res.spend_micros} micro-USD) "
+                    f"reached limit ({eval_res.limit_micros} micro-USD)."
+                ),
+            )
 
+        if eval_res.emit_alert_80 or (eval_res.degraded and eval_res.emit_alert_100):
+            budget = await get_tenant_budget(ctx.session)
+            if eval_res.emit_alert_80:
+                if budget is not None:
+                    budget.last_alert_period = eval_res.period
+                await record_budget_alert_event(
+                    ctx.session,
+                    actor=_actor_label(ctx),
+                    alert_kind="budget_80",
+                    period=eval_res.period,
+                    spend_micros=eval_res.spend_micros,
+                    limit_micros=eval_res.limit_micros,
+                    exceed_action="degrade" if eval_res.degraded else "block",
+                    trace_id=ctx.request_id,
+                )
+            if eval_res.degraded and eval_res.emit_alert_100:
+                if budget is not None:
+                    budget.last_exceeded_period = eval_res.period
+                await record_budget_alert_event(
+                    ctx.session,
+                    actor=_actor_label(ctx),
+                    alert_kind="budget_100",
+                    period=eval_res.period,
+                    spend_micros=eval_res.spend_micros,
+                    limit_micros=eval_res.limit_micros,
+                    exceed_action="degrade",
+                    trace_id=ctx.request_id,
+                )
 
-def create_rate_budget_stub() -> _PassStubStage:
-    """Create Stage 5 pass-through stub (implemented in Phase 06/08)."""
-    return _PassStubStage(stage_num=5, name="rate_budget_gate")
+        if eval_res.degraded:
+            ctx.requested_model_alias = ctx.model_alias
+            ctx.model_alias = eval_res.effective_model_alias
+            ctx.budget_degraded = True
+        return "ok"
 
 
 def _actor_label(ctx: PipelineContext) -> str:
@@ -663,4 +762,41 @@ class MeterAuditEmitStage:
             trace_id=ctx.request_id,
         )
         ctx.assistant_message_id = assistant_msg.id
+
+        provider_name = ctx.provider or "mock"
+        model_name = ctx.model or f"mock-{ctx.model_alias}"
+        cpu_ms = max(1, int(sum(v.duration_ms for v in ctx.verdicts)))
+        req_id = ctx.request_id or f"chat:{ctx.conversation.id}:{uuid4().hex[:12]}"
+        await record_usage_event(
+            ctx.session,
+            request_id=req_id,
+            feature="chat",
+            provider=provider_name,
+            model=model_name,
+            model_alias=ctx.model_alias,
+            conversation_id=ctx.conversation.id,
+            tokens_in=ctx.tokens_in,
+            tokens_out=ctx.tokens_out,
+            tokens_cached=ctx.tokens_cached,
+            requests_count=1,
+            cpu_ms=cpu_ms,
+            stored_bytes=0,
+            estimated=ctx.estimated_usage,
+        )
+        delta_micros, _ = await estimate_event_cost_micros(
+            ctx.session,
+            provider=provider_name,
+            model=model_name,
+            feature="chat",
+            tokens_in=ctx.tokens_in,
+            tokens_out=ctx.tokens_out,
+            tokens_cached=ctx.tokens_cached,
+        )
+        await apply_budget_post_call(
+            ctx.session,
+            ctx.state.redis,
+            actor=_actor_label(ctx),
+            delta_micros=delta_micros,
+            trace_id=ctx.request_id,
+        )
         return "ok"

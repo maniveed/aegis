@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import time
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID
@@ -20,6 +21,8 @@ from aegis.core.logging import get_request_id
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import get_tenant_session
+from aegis.cost.budgets import apply_budget_post_call
+from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
 from aegis.db.repositories import (
     AuditLogRepository,
     DocumentRepository,
@@ -225,11 +228,13 @@ async def create_document(
         for cv in scan_res.chunk_verdicts
         if cv.quarantined
     }
+    t_ingest_start = time.perf_counter()
     safe_indices = [i for i in range(len(safe_chunks)) if i not in quarantined_map]
     vectors_per_chunk: list[list[float] | None] = [None] * len(safe_chunks)
+    embed_res = None
     if safe_indices:
-        embedded_safe = await state.llm_router.embed([safe_chunks[i] for i in safe_indices])
-        for pos, vec in zip(safe_indices, embedded_safe, strict=True):
+        embed_res = await state.llm_router.embed_with_usage([safe_chunks[i] for i in safe_indices])
+        for pos, vec in zip(safe_indices, embed_res.vectors, strict=True):
             vectors_per_chunk[pos] = vec
 
     try:
@@ -251,6 +256,74 @@ async def create_document(
             title="Tenant key unavailable",
             detail="Tenant encryption key is shredded or unavailable.",
         ) from exc
+
+    ingest_cpu_ms = max(1, int((time.perf_counter() - t_ingest_start) * 1000))
+    ingest_tokens = sum(int(chunk.token_count) for chunk in chunk_rows)
+    stored_bytes = len(payload.content.encode("utf-8")) + sum(
+        len(t.encode("utf-8")) for t in safe_chunks
+    )
+    req_id = get_request_id()
+    actor = (
+        f"user:{principal.user_id}"
+        if principal.user_id is not None
+        else f"subject:{principal.subject}"
+    )
+    await record_usage_event(
+        session,
+        request_id=f"ingest:{doc.id}",
+        feature="ingest",
+        provider="internal",
+        model="ingest-pipeline",
+        model_alias="internal",
+        document_id=doc.id,
+        tokens_in=ingest_tokens,
+        requests_count=1,
+        cpu_ms=ingest_cpu_ms,
+        stored_bytes=stored_bytes,
+        estimated=False,
+    )
+    ingest_delta, _ = await estimate_event_cost_micros(
+        session,
+        provider="internal",
+        model="ingest-pipeline",
+        feature="ingest",
+        tokens_in=ingest_tokens,
+        tokens_out=0,
+        tokens_cached=0,
+    )
+    total_delta = ingest_delta
+    if embed_res is not None:
+        await record_usage_event(
+            session,
+            request_id=f"ingest_embed:{doc.id}",
+            feature="embed",
+            provider=embed_res.provider,
+            model=embed_res.model,
+            model_alias="embed",
+            document_id=doc.id,
+            tokens_in=embed_res.tokens_in,
+            requests_count=1,
+            cpu_ms=ingest_cpu_ms,
+            stored_bytes=0,
+            estimated=embed_res.estimated,
+        )
+        embed_delta, _ = await estimate_event_cost_micros(
+            session,
+            provider=embed_res.provider,
+            model=embed_res.model,
+            feature="embed",
+            tokens_in=embed_res.tokens_in,
+            tokens_out=0,
+            tokens_cached=0,
+        )
+        total_delta += embed_delta
+    await apply_budget_post_call(
+        session,
+        state.redis,
+        actor=actor,
+        delta_micros=total_delta,
+        trace_id=req_id,
+    )
 
     if quarantined_map:
         actor = (

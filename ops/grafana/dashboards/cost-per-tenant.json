@@ -1,0 +1,158 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "aegis-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 6
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": ["sum", "lastNotNull"],
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT a.day_utc::timestamptz AS time, t.slug AS metric, SUM(a.direct_cost_micros + a.adjustment_micros + a.shared_cost_micros)::numeric / 1000000.0 AS value FROM platform.cost_daily_aggregates a JOIN platform.tenants t ON t.id = a.tenant_id WHERE $__timeFilter(a.day_utc::timestamptz) GROUP BY 1, 2 ORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily Total Spend per Tenant (USD)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "aegis-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT feature, SUM(requests_count) AS requests, SUM(tokens_in + tokens_out + tokens_cached) AS total_tokens, SUM(direct_cost_micros + shared_cost_micros + adjustment_micros) AS total_micros FROM platform.cost_daily_aggregates GROUP BY feature ORDER BY total_micros DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Usage & Cost by Feature (Micro-USD)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "aegis-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT tenant_slug, period, direct_cost_micros, adjustment_micros, shared_cost_micros, total_cost_micros, requests_count, (tokens_in + tokens_out + tokens_cached) AS total_tokens FROM platform.v_tenant_monthly_costs ORDER BY period DESC, total_cost_micros DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Monthly Cost Allocation & Direct Charges per Tenant (Integer Micro-USD)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "aegis-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT c.created_at, COALESCE(t.slug, 'platform') AS scope, c.alert_kind, c.period, c.severity, c.metric_value, c.threshold_value FROM platform.cost_alerts c LEFT JOIN platform.tenants t ON t.id = c.tenant_id ORDER BY c.created_at DESC LIMIT 50",
+          "refId": "A"
+        }
+      ],
+      "title": "Budget Threshold, Anomaly (z > 3), and Reconciliation Alerts",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "cost", "finops", "multi-tenant"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "title": "AEGIS Cost Per Tenant & FinOps",
+  "uid": "aegis-cost-per-tenant",
+  "version": 1
+}

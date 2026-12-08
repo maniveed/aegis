@@ -85,6 +85,7 @@ class ChatResponse(BaseModel):
     usage: ChatUsageResponse
     verdicts: list[VerdictSummaryResponse]
     reason_codes: list[str] = Field(default_factory=list)
+    budget_degraded: bool = False
 
 
 def _serialize_sse(event_name: str, data: dict[str, object]) -> str:
@@ -208,6 +209,7 @@ async def chat_endpoint(
                 for v in ctx.verdicts
             ],
             reason_codes=list(dict.fromkeys(ctx.guardrail_reason_codes)),
+            budget_degraded=ctx.budget_degraded,
         )
 
     # Pre-stream phase: run stages 1..8 and release request DB transaction cleanly before streaming.
@@ -464,7 +466,9 @@ async def chat_endpoint(
                 state=state,
                 conversation=conversation,
                 query=ctx.query,
-                model_alias=payload.model_alias,
+                model_alias=ctx.model_alias,
+                requested_model_alias=ctx.requested_model_alias,
+                budget_degraded=ctx.budget_degraded,
                 stream=True,
                 format_preserving_pii=use_format_preserving,
                 tenant_deny_list=ctx.tenant_deny_list,
@@ -553,6 +557,7 @@ async def chat_endpoint(
                 },
                 "verdicts": _verdict_dicts(all_verdicts),
                 "reason_codes": combined_reasons,
+                "budget_degraded": ctx.budget_degraded,
             },
         )
 

@@ -28,7 +28,15 @@ def build_celery_app(settings: Settings | None = None) -> Celery:
             "purge-expired-pii-vault-hourly": {
                 "task": "aegis.purge_expired_pii_vault",
                 "schedule": 3600.0,
-            }
+            },
+            "rate-usage-events-every-minute": {
+                "task": "aegis.rate_usage_events",
+                "schedule": 60.0,
+            },
+            "check-spend-anomalies-hourly": {
+                "task": "aegis.check_spend_anomalies",
+                "schedule": 3600.0,
+            },
         },
     )
     return app
