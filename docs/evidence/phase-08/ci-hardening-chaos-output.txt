@@ -1,0 +1,333 @@
+collecting ... collected 12 items
+
+tests/integration/test_cost_and_budgets.py::test_phase_06_metering_budgets_allocations_close_and_finance_viewer PASSED [  8%]
+tests/integration/test_guardrails.py::test_phase_05_guardrails_injection_quarantine_canary_and_ablation PASSED [ 16%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_idempotency_limits_security_and_audit_tamper PASSED [ 25%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct PASSED [ 33%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_section_5_6_chaos_suite PASSED [ 41%]
+tests/integration/test_keycloak_sso.py::test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning PASSED [ 50%]
+tests/integration/test_observability.py::test_phase_07_otel_exemplars_scrub_worker_and_sse_events PASSED [ 58%]
+tests/integration/test_observability.py::test_phase_07_real_prometheus_and_alertmanager_fire_webhook PASSED [ 66%]
+tests/integration/test_pii_protection.py::test_phase_04_pii_vault_rbac_reveal_audit_failclosed_and_ttl_purge PASSED [ 75%]
+tests/integration/test_rag_and_chat.py::test_phase_03_rag_upload_streaming_isolation_and_resilience PASSED [ 83%]
+tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [ 91%]
+
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215
+/home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+@wait_container_is_ready()
+
+.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90
+/home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+@wait_container_is_ready()
+
+.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46
+/home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+@wait_container_is_ready(redis.exceptions.ConnectionError)
+
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+/home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 12 passed, 4 warnings in 232.81s (0:03:52) ==================
+##[group]Run uv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json
+uv run python -m tools.prover.run --html-out /tmp/prover-report.html --json-out /tmp/prover-report.json
+##[endgroup]
+2026-12-08 17:42:26.406595139 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+INFO  [alembic.runtime.migration] Running upgrade 0002_identity_tables -> 0003_tenant_isolation_core, PostgreSQL isolation roles, FORCE RLS, encrypted content tables, and lookup directory.
+INFO  [alembic.runtime.migration] Running upgrade 0003_tenant_isolation_core -> 0004_rag_chat_and_canaries, Enable pgvector, add HNSW/FTS columns on chunks, and create messages/canaries/ingest_jobs.
+INFO  [alembic.runtime.migration] Running upgrade 0004_rag_chat_and_canaries -> 0005_pii_vault_and_audit_log, Create app.pii_vault and append-only app.audit_log tables with FORCE RLS.
+INFO  [alembic.runtime.migration] Running upgrade 0005_pii_vault_and_audit_log -> 0006_guardrails_and_canaries, Add guardrail policies/events tables, chunk quarantine fields, and canary directory.
+INFO  [alembic.runtime.migration] Running upgrade 0006_guardrails_and_canaries -> 0007_cost_engine_and_budgets, Create Phase 06 metering outbox, append-only ledger, budgets, statements, and price book.
+INFO  [alembic.runtime.migration] Running upgrade 0007_cost_engine_and_budgets -> 0008_telemetry_traceparent, Add W3C traceparent columns to app.usage_events and app.ingest_jobs for worker propagation.
+INFO  [alembic.runtime.migration] Running upgrade 0008_telemetry_traceparent -> 0009_hardening_audit_anchors, Add Phase 08 idempotency_records, tenant_rate_limits (FORCE RLS), & audit_merkle_anchors.
+[PASS] MUTATION_DROP_RLS (CI Guard): caught_by_lint=True, caught_by_query=True, restored_verified=True
+[PASS] HYPOTHESIS_STATEFUL (L2 / L3 / L6): Verified 15 randomized traces x 8 steps against strict per-tenant oracle.
+[PASS] SCHEMA_LINT (Catalog): Verified 19 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*
+[PASS] V1_RAW_SQL_NO_TENANT (L1 / L2): 0 rows returned across ['users', 'api_keys', 'tenant_keys', 'documents', 'chunks', 'conversations', 'messages', 'canaries', 'ingest_jobs', 'pii_vault', 'audit_log', 'guardrail_policies', 'guardrail_events', 'usage_events', 'cost_ledger', 'tenant_budgets', 'monthly_statements', 'idempotency_records', 'tenant_rate_limits'] without tenant context; direct platform.tenants SELECT denied.
+[PASS] V2_POOL_POISONING (L2): Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.
+[PASS] V3_CROSS_TENANT_DML_SPOOF (L2 / L3): Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.
+[PASS] V4_COMPOSITE_FK_HIJACK (L4): Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, Message->Conversation, IngestJob->Document, and PiiVault->Conversation links independently of RLS.
+[PASS] V5_API_IDOR_UNIFORM_404 (L3 / L5): Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.
+[PASS] V6_SPOOF_HEADER_BODY_IGNORED (L1 / Rule Zero): Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.
+[PASS] V7_CIPHERTEXT_COPY_AAD_FAIL (L6): AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.
+[PASS] V9_EVENTS_SSE_ISOLATION (L3 / Telemetry): /v1/events SSE delivered 1 Vertex event(s) and 0 Orbit event(s).
+[PASS] V8_ROTATION_AND_CRYPTO_SHRED (L6): Rotated Orbit DEK v1->v2, crypto-shredded Orbit keys (v1 & v2 unreadable), Vertex unaffected.
+##[group]Run actions/upload-artifact@v4
+name: phase-02-prover-report
+path: /tmp/prover-report.html
+/tmp/prover-report.json
+
+if-no-files-found: ignore
+compression-level: 6
+overwrite: false
+include-hidden-files: false
+##[endgroup]
+(node:8417) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Multiple search paths detected. Calculating the least common ancestor of all paths
+The least common ancestor is /tmp. This will be the root directory of the artifact
+With the provided path, there will be 2 files uploaded
+Artifact name is valid!
+Root directory input is valid!
+Beginning upload of artifact content to blob storage
+(node:8417) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 4688
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact zip is 34dfea78a6be2e7c206eb7ad3e12e235caac5a724016bbbde49ef598fb4b88c5
+Finalizing artifact upload
+Artifact phase-02-prover-report.zip successfully finalized. Artifact ID 16196075312
+Artifact phase-02-prover-report has been successfully uploaded! Final size is 4688 bytes. Artifact ID is 16196075312
+Artifact download URL: https://github.com/maniveed/aegis/actions/runs/48120221907/artifacts/16196075312
+##[group]Run make up
+make up
+for i in $(seq 1 30); do
+if curl -sf -H "X-Request-ID: ci-readyz-1" http://localhost:8000/v1/readyz; then
+echo ""
+break
+fi
+sleep 2
+done
+curl -sf -H "X-Request-ID: ci-readyz-final" http://localhost:8000/v1/readyz | grep '"status":"ready"'
+curl -sf -H "X-Request-ID: ci-healthz-1" http://localhost:8000/v1/healthz | grep '"status":"ok"'
+status_code=$(curl -s -o /tmp/404.json -w "%{http_code}" -H "X-Request-ID: ci-404-1" http://localhost:8000/v1/missing)
+test "$status_code" = "404"
+grep '"code":"not_found"' /tmp/404.json
+me_status=$(curl -s -o /tmp/me401.json -w "%{http_code}" -H "X-Request-ID: ci-me-401" http://localhost:8000/v1/me)
+test "$me_status" = "401"
+grep '"code":"unauthorized"' /tmp/me401.json
+docker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'
+##[endgroup]
+docker compose -f ops/compose/compose.yaml --profile core up -d --build
+Image aegis-worker Building 
+Image aegis-api Building 
+Image aegis-migrate Building 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Image aegis-migrate Built 
+Image aegis-api Built 
+Image aegis-worker Built 
+
+Network aegis_default Creating 
+Network aegis_default Created 
+Volume aegis_redisdata Creating 
+Volume aegis_redisdata Created 
+Volume aegis_pgdata Creating 
+Volume aegis_pgdata Created 
+Container aegis-redis-1 Creating 
+Container aegis-postgres-1 Creating 
+Container aegis-redis-1 Created 
+Container aegis-postgres-1 Created 
+Container aegis-migrate-1 Creating 
+Container aegis-migrate-1 Created 
+Container aegis-api-1 Creating 
+Container aegis-worker-1 Creating 
+Container aegis-worker-1 Created 
+Container aegis-api-1 Created 
+Container aegis-redis-1 Starting 
+Container aegis-postgres-1 Starting 
+Container aegis-redis-1 Started 
+Container aegis-postgres-1 Started 
+Container aegis-postgres-1 Healthy 
+Container aegis-migrate-1 Starting 
+Container aegis-migrate-1 Started 
+Container aegis-redis-1 Healthy 
+Container aegis-redis-1 Healthy 
+Container aegis-migrate-1 Exited 
+Container aegis-api-1 Starting 
+Container aegis-migrate-1 Exited 
+Container aegis-worker-1 Starting 
+Container aegis-api-1 Started 
+Container aegis-worker-1 Started 
+{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+{"status":"ok"}
+{"type":"urn:aegis:error:not_found","title":"Not Found","status":404,"detail":"Not Found","instance":"/v1/missing","code":"not_found","request_id":"ci-404-1"}
+{"type":"urn:aegis:error:unauthorized","title":"Authentication failed","status":401,"detail":"Authentication credentials could not be verified.","instance":"/v1/me","code":"unauthorized","request_id":"ci-me-401"}
+##[group]Run docker compose -f ops/compose/compose.yaml --profile core logs --tail=50 || true
+docker compose -f ops/compose/compose.yaml --profile core logs --tail=50 || true
+make down
+##[endgroup]
+api-1  | 2026-12-08 17:44:26.066333323 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+api-1  | 2026-12-08 17:44:26.067677681 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+
+postgres-1  | 
+postgres-1  | Data page checksums are disabled.
+postgres-1  | 
+postgres-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+postgres-1  | creating subdirectories ... ok
+postgres-1  | selecting dynamic shared memory implementation ... posix
+postgres-1  | selecting default max_connections ... 100
+postgres-1  | selecting default shared_buffers ... 128MB
+postgres-1  | selecting default time zone ... Etc/UTC
+postgres-1  | creating configuration files ... ok
+postgres-1  | running bootstrap script ... ok
+postgres-1  | performing post-bootstrap initialization ... ok
+postgres-1  | initdb: warning: enabling "trust" authentication for local connections
+postgres-1  | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+postgres-1  | syncing data to disk ... ok
+postgres-1  | 
+postgres-1  | 
+postgres-1  | Success. You can now start the database server using:
+postgres-1  | 
+postgres-1  |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+postgres-1  | 
+postgres-1  | waiting for server to start....2026-12-08 17:44:15.449 UTC [47] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgres-1  | 2026-12-08 17:44:15.451 UTC [47] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-12-08 17:44:15.455 UTC [50] LOG:  database system was shut down at 2026-12-08 17:44:13 UTC
+worker-1    | 2026-12-08 17:44:24.964370010 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+worker-1    | 2026-12-08 17:44:24.965340548 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+
+worker-1    |  
+worker-1    |  -------------- celery@73d0c7fd0db0 v5.7.0 (collider)
+worker-1    | --- ***** ----- 
+worker-1    | -- ******* ---- Linux-7.0.0-1020-azure-x86_64-with-glibc2.41 2026-12-08 17:44:26
+worker-1    | - *** --- * --- 
+worker-1    | - ** ---------- [config]
+worker-1    | - ** ---------- .> app:         aegis:0x7b57cbfb5b80
+worker-1    | - ** ---------- .> transport:   redis://:**@redis:6379/0
+worker-1    | - ** ---------- .> results:     redis://redis:6379/0
+worker-1    | - *** --- * --- .> concurrency: 2 (prefork)
+worker-1    | -- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+worker-1    | --- ***** ----- 
+worker-1    |  -------------- [queues]
+worker-1    |                 .> celery           exchange=celery(direct) key=celery
+worker-1    |                 
+worker-1    | 
+worker-1    | [tasks]
+worker-1    |   . aegis.anchor_audit_merkle
+worker-1    |   . aegis.check_spend_anomalies
+worker-1    |   . aegis.ingest_document
+worker-1    |   . aegis.purge_expired_pii_vault
+worker-1    |   . aegis.rate_usage_events
+worker-1    |   . aegis.reconcile_provider_export
+worker-1    |   . aegis.run_monthly_close
+worker-1    |   . aegis.verify_audit_chains
+worker-1    | 
+migrate-1   | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+migrate-1   | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, Empty baseline migration establishing Alembic history.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_identity_tables, Create platform.tenants, app.users, and app.api_keys tables.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0002_identity_tables -> 0003_tenant_isolation_core, PostgreSQL isolation roles, FORCE RLS, encrypted content tables, and lookup directory.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0003_tenant_isolation_core -> 0004_rag_chat_and_canaries, Enable pgvector, add HNSW/FTS columns on chunks, and create messages/canaries/ingest_jobs.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0004_rag_chat_and_canaries -> 0005_pii_vault_and_audit_log, Create app.pii_vault and append-only app.audit_log tables with FORCE RLS.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0005_pii_vault_and_audit_log -> 0006_guardrails_and_canaries, Add guardrail policies/events tables, chunk quarantine fields, and canary directory.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0006_guardrails_and_canaries -> 0007_cost_engine_and_budgets, Create Phase 06 metering outbox, append-only ledger, budgets, statements, and price book.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0007_cost_engine_and_budgets -> 0008_telemetry_traceparent, Add W3C traceparent columns to app.usage_events and app.ingest_jobs for worker propagation.
+migrate-1   | INFO  [alembic.runtime.migration] Running upgrade 0008_telemetry_traceparent -> 0009_hardening_audit_anchors, Add Phase 08 idempotency_records, tenant_rate_limits (FORCE RLS), & audit_merkle_anchors.
+redis-1     | 1:C 08 Dec 2026 17:44:13.228 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+redis-1     | 1:C 08 Dec 2026 17:44:13.228 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+redis-1     | 1:C 08 Dec 2026 17:44:13.228 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+redis-1     | 1:C 08 Dec 2026 17:44:13.229 # Warning: no config file specified, using the default config. In order to specify a config file use redis-server /path/to/redis.conf
+redis-1     | 1:M 08 Dec 2026 17:44:13.230 * monotonic clock: POSIX clock_gettime
+redis-1     | 1:M 08 Dec 2026 17:44:13.231 * Running mode=standalone, port=6379.
+redis-1     | 1:M 08 Dec 2026 17:44:13.232 * Server initialized
+redis-1     | 1:M 08 Dec 2026 17:44:13.232 * Ready to accept connections tcp
+postgres-1  | 2026-12-08 17:44:15.459 UTC [47] LOG:  database system is ready to accept connections
+postgres-1  |  done
+postgres-1  | server started
+postgres-1  | CREATE DATABASE
+postgres-1  | 
+postgres-1  | 
+postgres-1  | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+postgres-1  | 
+postgres-1  | waiting for server to shut down....2026-12-08 17:44:15.690 UTC [47] LOG:  received fast shutdown request
+postgres-1  | 2026-12-08 17:44:15.694 UTC [47] LOG:  aborting any active transactions
+postgres-1  | 2026-12-08 17:44:15.699 UTC [47] LOG:  background worker "logical replication launcher" (PID 53) exited with exit code 1
+postgres-1  | 2026-12-08 17:44:15.699 UTC [48] LOG:  shutting down
+postgres-1  | 2026-12-08 17:44:15.699 UTC [48] LOG:  checkpoint starting: shutdown immediate
+postgres-1  | 2026-12-08 17:44:15.824 UTC [48] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.113 s, sync=0.010 s, total=0.125 s; sync files=301, longest=0.008 s, average=0.001 s; distance=4346 kB, estimate=4346 kB; lsn=0/1943080, redo lsn=0/1943080
+postgres-1  | 2026-12-08 17:44:15.830 UTC [47] LOG:  database system is shut down
+postgres-1  |  done
+postgres-1  | server stopped
+postgres-1  | 
+postgres-1  | PostgreSQL init process complete; ready for start up.
+postgres-1  | 
+postgres-1  | 2026-12-08 17:44:15.927 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgres-1  | 2026-12-08 17:44:15.927 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-1  | 2026-12-08 17:44:15.928 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-1  | 2026-12-08 17:44:15.930 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-12-08 17:44:15.936 UTC [63] LOG:  database system was shut down at 2026-12-08 17:44:15 UTC
+postgres-1  | 2026-12-08 17:44:15.944 UTC [1] LOG:  database system is ready to accept connections
+docker compose -f ops/compose/compose.yaml --profile full down -v
+Container aegis-worker-1 Stopping 
+Container aegis-api-1 Stopping 
+Container aegis-api-1 Stopped 
+Container aegis-api-1 Removing 
+Container aegis-api-1 Removed 
+Container aegis-worker-1 Stopped 
+Container aegis-worker-1 Removing 
+Container aegis-worker-1 Removed 
+Container aegis-migrate-1 Stopping 
+Container aegis-redis-1 Stopping 
+Container aegis-migrate-1 Stopped 
+Container aegis-migrate-1 Removing 
+Container aegis-migrate-1 Removed 
+Container aegis-postgres-1 Stopping 
+Container aegis-postgres-1 Stopped 
+Container aegis-postgres-1 Removing 
+Container aegis-postgres-1 Removed 
+Container aegis-redis-1 Stopped 
+Container aegis-redis-1 Removing 
+Container aegis-redis-1 Removed 
+Network aegis_default Removing 
+Volume aegis_pgdata Removing 
+Volume aegis_redisdata Removing 
+Volume aegis_redisdata Removed 
+Network aegis_default Removed 
+Volume aegis_pgdata Removed 
+Post job cleanup.
+(node:10073) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-unknown-7dadde4ea1fd591560084f544589b054b2f00a2475e85b86e811a5241a7dbe27, not saving cache.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/2e87cd12-994a-47d9-bd5b-550d6e79890c' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/aegis/aegis
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

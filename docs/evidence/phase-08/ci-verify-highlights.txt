@@ -1,0 +1,248 @@
+All checks passed!
+172 files already formatted
+##[group]Run uv run mypy apps tests tools
+uv run mypy apps tests tools
+##[endgroup]
+Success: no issues found in 150 source files
+##[group]Run uv run --no-sync pytest -v tests/unit
+uv run --no-sync pytest -v tests/unit
+##[endgroup]
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /home/runner/work/aegis/aegis/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'ci' -> database=None, deadline=None, print_blob=True, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /home/runner/work/aegis/aegis
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.29, asyncio-0.26.0, platformdirs-4.14.9
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 153 items
+
+tests/unit/test_auth_abuse.py::test_jwt_abuse_cases_return_401_or_403_with_no_detail_leakage PASSED [  0%]
+tests/unit/test_auth_abuse.py::test_jwks_rotation_refreshes_on_unknown_kid_and_throttles_flood PASSED [  1%]
+tests/unit/test_auth_abuse.py::test_api_key_generation_and_hmac_verification PASSED [  1%]
+tests/unit/test_config.py::test_settings_defaults_and_env_override PASSED [  2%]
+tests/unit/test_config.py::test_no_module_reads_os_environ_directly PASSED [  3%]
+tests/unit/test_cost_engine.py::test_cost_package_uses_zero_floats_and_zero_true_division PASSED [  3%]
+tests/unit/test_cost_engine.py::test_compute_token_cost_micros_exact_ceiling_and_integer_type PASSED [  4%]
+tests/unit/test_cost_engine.py::test_largest_remainder_exact_sum_and_order_invariance PASSED [  5%]
+tests/unit/test_cost_engine.py::test_composite_weight_and_ewma_anomaly_and_reconciliation PASSED [  5%]
+tests/unit/test_cost_engine.py::test_deterministic_pdf_statement_and_grafana_dashboard_valid PASSED [  6%]
+tests/unit/test_crypto.py::test_local_key_provider_binds_wrapped_dek_to_tenant_id PASSED [  7%]
+tests/unit/test_crypto.py::test_column_ciphertext_rejects_cross_tenant_table_column_or_row_swap PASSED [  7%]
+tests/unit/test_crypto.py::test_aws_kms_key_provider_enforces_encryption_context PASSED [  8%]
+tests/unit/test_crypto.py::test_hosted_envs_reject_default_db_and_kek_secrets PASSED [  9%]
+tests/unit/test_guardrails.py::test_l0_normalizer_decodes_hidden_channels_without_breaking_hindi PASSED [  9%]
+tests/unit/test_guardrails.py::test_l1_multilingual_rules_catch_attacks_and_allow_benign_twins PASSED [ 10%]
+tests/unit/test_guardrails.py::test_l2_onnx_classifier_scores_paraphrases_and_fails_closed PASSED [ 11%]
+tests/unit/test_guardrails.py::test_l3_spotlighting_delimiters_and_ablation_switch PASSED [ 11%]
+tests/unit/test_guardrails.py::test_l4_ingest_scanner_catches_white_text_tiny_font_tr3_and_metadata_pdfs PASSED [ 12%]
+tests/unit/test_guardrails.py::test_l5_output_guard_canaries_markdown_images_urls_and_64_token_holdback PASSED [ 13%]
+tests/unit/test_guardrails.py::test_signed_yaml_policy_hmac_verification PASSED [ 13%]
+tests/unit/test_guardrails.py::test_guardrail_engine_all_off_ablation_bypasses_input_and_output_checks PASSED [ 14%]
+tests/unit/test_hardening.py::test_rate_limiter_fallback_on_redis_outage_and_multi_dimension_limits PASSED [ 15%]
+tests/unit/test_hardening.py::test_wfq_scheduler_prevents_noisy_tenant_starvation_and_bulkhead_isolates PASSED [ 15%]
+tests/unit/test_hardening.py::test_security_hardening_middleware_headers_depth_size_cors_and_timeout PASSED [ 16%]
+tests/unit/test_hardening.py::test_audit_chain_merkle_tree_worm_stores_and_tamper_pinpointing PASSED [ 16%]
+tests/unit/test_hardening.py::test_jwks_circuit_breaker_and_idempotency_validation PASSED [ 17%]
+tests/unit/test_hardening.py::test_api_key_auth_cache_eviction_and_expiry PASSED [ 18%]
+tests/unit/test_health_and_errors.py::test_healthz_and_readyz_healthy PASSED [ 18%]
+tests/unit/test_health_and_errors.py::test_readyz_degraded_returns_problem_json_without_secret_leak PASSED [ 19%]
+tests/unit/test_health_and_errors.py::test_structured_json_logging_contains_request_id PASSED [ 20%]
+tests/unit/test_health_and_errors.py::test_unsafe_request_id_is_replaced PASSED [ 20%]
+tests/unit/test_health_and_errors.py::test_problem_json_for_not_found_validation_and_unhandled_errors PASSED [ 21%]
+tests/unit/test_llm_router.py::test_mock_vulnerable_mode_follows_injection_while_rejected_in_prod PASSED [ 22%]
+tests/unit/test_llm_router.py::test_router_circuit_breaker_and_midstream_fallback PASSED [ 22%]
+tests/unit/test_llm_router.py::test_router_cancellation_propagates_to_upstream_stream PASSED [ 23%]
+tests/unit/test_llm_router.py::test_router_raises_all_unavailable_when_all_providers_fail PASSED [ 24%]
+tests/unit/test_llm_router.py::test_circuit_breaker_opens_and_recovers PASSED [ 24%]
+tests/unit/test_llm_router.py::test_gemini_provider_interactions_and_embeddings_contract PASSED [ 25%]
+tests/unit/test_llm_router.py::test_ollama_and_openai_http_adapters PASSED [ 26%]
+tests/unit/test_observability.py::test_telemetry_and_log_scrub_rejects_pii_and_secrets PASSED [ 26%]
+tests/unit/test_observability.py::test_tenant_label_cardinality_bounded PASSED [ 27%]
+tests/unit/test_observability.py::test_traceparent_outbox_propagation PASSED [ 28%]
+tests/unit/test_observability.py::test_observability_configs_dashboards_and_alert_prover PASSED [ 28%]
+tests/unit/test_observability.py::test_streaming_asgi_transport_sse_isolation PASSED [ 29%]
+tests/unit/test_pii_engine.py::test_aadhaar_verhoeff_validation_accepts_valid_and_rejects_corrupt PASSED [ 30%]
+tests/unit/test_pii_engine.py::test_indian_and_enterprise_recognizers_and_priority_resolution PASSED [ 30%]
+tests/unit/test_pii_engine.py::test_hidden_channels_filename_metadata_and_obfuscations PASSED [ 31%]
+tests/unit/test_pii_engine.py::test_format_preserving_surrogates_roundtrip PASSED [ 32%]
+tests/unit/test_pii_engine.py::test_pii_engine_fails_closed_on_error_and_timeout PASSED [ 32%]
+tests/unit/test_pii_engine.py::test_output_guard_rescan_catches_reconstructed_pii PASSED [ 33%]
+tests/unit/test_pii_engine.py::test_eval_dataset_exceeds_300_sentences_and_hits_accuracy_targets PASSED [ 33%]
+tests/unit/test_pii_zero_leak_property.py::test_5000_inputs_zero_pii_leak_to_provider_logs_or_spans PASSED [ 34%]
+tests/unit/test_rag_units.py::test_parse_document_formats_and_validation PASSED [ 35%]
+tests/unit/test_rag_units.py::test_chunk_text_overlap_and_embeddings_cosine_similarity PASSED [ 35%]
+tests/unit/test_rag_units.py::test_prompt_builder_spotlights_untrusted_context_and_canary PASSED [ 36%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-chat:use-True] PASSED [ 37%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:read-True] PASSED [ 37%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:write-False] PASSED [ 38%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-doc:delete-False] PASSED [ 39%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-pii:reveal-False] PASSED [ 39%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-guardrail:edit-False] PASSED [ 40%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-user:manage-False] PASSED [ 41%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-apikey:manage-False] PASSED [ 41%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-audit:read-False] PASSED [ 42%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-usage:read-False] PASSED [ 43%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-cost:read-False] PASSED [ 43%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-tenant:provision-False] PASSED [ 44%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[member-key:rotate-False] PASSED [ 45%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-chat:use-True] PASSED [ 45%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:read-True] PASSED [ 46%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:write-True] PASSED [ 47%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-doc:delete-True] PASSED [ 47%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-pii:reveal-False] PASSED [ 48%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-guardrail:edit-False] PASSED [ 49%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-user:manage-False] PASSED [ 49%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-apikey:manage-False] PASSED [ 50%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-audit:read-False] PASSED [ 50%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-usage:read-True] PASSED [ 51%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-cost:read-False] PASSED [ 52%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-tenant:provision-False] PASSED [ 52%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[analyst-key:rotate-False] PASSED [ 53%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-chat:use-True] PASSED [ 54%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:read-True] PASSED [ 54%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:write-True] PASSED [ 55%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-doc:delete-True] PASSED [ 56%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-pii:reveal-True] PASSED [ 56%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-guardrail:edit-True] PASSED [ 57%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-user:manage-True] PASSED [ 58%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-apikey:manage-True] PASSED [ 58%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-audit:read-True] PASSED [ 59%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-usage:read-True] PASSED [ 60%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-cost:read-False] PASSED [ 60%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-tenant:provision-False] PASSED [ 61%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[tenant_admin-key:rotate-False] PASSED [ 62%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-chat:use-False] PASSED [ 62%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:read-False] PASSED [ 63%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:write-False] PASSED [ 64%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-doc:delete-False] PASSED [ 64%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-pii:reveal-False] PASSED [ 65%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-guardrail:edit-False] PASSED [ 66%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-user:manage-False] PASSED [ 66%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-apikey:manage-False] PASSED [ 67%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-audit:read-True] PASSED [ 67%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-usage:read-False] PASSED [ 68%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-cost:read-False] PASSED [ 69%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-tenant:provision-False] PASSED [ 69%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[security_auditor-key:rotate-False] PASSED [ 70%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-chat:use-False] PASSED [ 71%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:read-False] PASSED [ 71%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:write-False] PASSED [ 72%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:delete-False] PASSED [ 73%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-pii:reveal-False] PASSED [ 73%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-guardrail:edit-False] PASSED [ 74%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-user:manage-False] PASSED [ 75%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-apikey:manage-False] PASSED [ 75%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-audit:read-False] PASSED [ 76%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-usage:read-False] PASSED [ 77%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-cost:read-True] PASSED [ 77%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-tenant:provision-False] PASSED [ 78%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-key:rotate-False] PASSED [ 79%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-chat:use-False] PASSED [ 79%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:read-False] PASSED [ 80%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:write-False] PASSED [ 81%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:delete-False] PASSED [ 81%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-pii:reveal-False] PASSED [ 82%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-guardrail:edit-False] PASSED [ 83%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-user:manage-True] PASSED [ 83%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-apikey:manage-True] PASSED [ 84%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-audit:read-True] PASSED [ 84%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-usage:read-True] PASSED [ 85%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-cost:read-True] PASSED [ 86%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-tenant:provision-True] PASSED [ 86%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-key:rotate-True] PASSED [ 87%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-chat:use-True] PASSED [ 88%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:read-True] PASSED [ 88%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:write-False] PASSED [ 89%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:delete-False] PASSED [ 90%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-pii:reveal-False] PASSED [ 90%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-guardrail:edit-False] PASSED [ 91%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-user:manage-False] PASSED [ 92%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-apikey:manage-False] PASSED [ 92%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-audit:read-False] PASSED [ 93%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-usage:read-False] PASSED [ 94%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-cost:read-False] PASSED [ 94%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-tenant:provision-False] PASSED [ 95%]
+tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-key:rotate-False] PASSED [ 96%]
+tests/unit/test_rbac_matrix.py::test_api_key_scope_intersection_never_escalates PASSED [ 96%]
+tests/unit/test_rbac_matrix.py::test_every_v1_route_declares_explicit_auth_policy PASSED [ 97%]
+tests/unit/test_rbac_matrix.py::test_undecorated_route_fails_closed_at_runtime PASSED [ 98%]
+tests/unit/test_rbac_matrix.py::test_no_openapi_schema_accepts_tenant_id_input PASSED [ 98%]
+tests/unit/test_repositories_ast.py::test_repository_functions_never_accept_tenant_id_parameter PASSED [ 99%]
+tests/unit/test_repositories_ast.py::test_require_tenant_id_fails_closed_when_unbound PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+/home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 153 passed, 1 warning in 68.82s (0:01:08) ===================
+##[group]Run uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
+uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
+##[endgroup]
+PII Evaluation (380 labelled sentences)
+Entity            TP    FP    FN  Precision     Recall       F1
+----------------------------------------------------------------
+AADHAAR           30     0     0   100.00%   100.00% 100.00%
+API_KEY           25     0     0   100.00%   100.00% 100.00%
+CARD              25     0     0   100.00%   100.00% 100.00%
+EMAIL             35     0     0   100.00%   100.00% 100.00%
+IBAN              25     0     0   100.00%   100.00% 100.00%
+IFSC              25     0     0   100.00%   100.00% 100.00%
+JWT               20     0     0   100.00%   100.00% 100.00%
+MRN               30     0     0   100.00%   100.00% 100.00%
+PAN               30     0     0   100.00%   100.00% 100.00%
+PERSON            25     0     0   100.00%   100.00% 100.00%
+PHONE             40     0     0   100.00%   100.00% 100.00%
+UPI               30     0     0   100.00%   100.00% 100.00%
+----------------------------------------------------------------
+MICRO_TOTAL      340     0     0   100.00%   100.00% 100.00%
+##[group]Run uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+##[endgroup]
+2026-12-08 17:37:59.555875630 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+
+Guardrails Latency Benchmark (N=60 requests)
+Layer / Mode             p50 (ms)   p95 (ms)  mean (ms)
+--------------------------------------------------------
+L0_Normalizer               0.042      0.061      0.050
+L1_Rules_YAML               0.076      0.166      0.253
+L2_ONNX_Classifier          1.224      1.314      1.221
+L3_Spotlighting             0.030      0.035      0.031
+L4_Ingest_Scan              0.997      1.047      1.006
+L5_Output_Guard             6.435     11.864      7.584
+Request_Guards_ON           7.899     19.161     10.769
+Request_Guards_OFF          0.060      0.079      0.061
+--------------------------------------------------------
+Added p95 latency per request (ON - OFF): 19.082 ms
+##[group]Run curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+| tar -xz -C /tmp gitleaks
+/tmp/gitleaks git --no-banner --redact --verbose
+/tmp/gitleaks dir . --no-banner --redact --verbose
+##[endgroup]
+5:38PM INF 43 commits scanned.
+5:38PM INF scanned ~2426569 bytes (2.43 MB) in 726ms
+5:38PM INF no leaks found
+5:38PM INF scanned ~4526788 bytes (4.53 MB) in 577ms
+5:38PM INF no leaks found
+Post job cleanup.
+Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-unknown-7dadde4ea1fd591560084f544589b054b2f00a2475e85b86e811a5241a7dbe27, not saving cache.
+(node:2872) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/4a554076-64a0-411e-9c89-06d3a1d19d5a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/aegis/aegis
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

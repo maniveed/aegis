@@ -31,6 +31,10 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
   - OpenTelemetry SDK instrumentation (`FastAPI`, `SQLAlchemy`, `Redis`, `HTTPX`, `Celery`), W3C `traceparent` outbox persistence (`0008_telemetry_traceparent.py`), `stage.*` + `llm.*` + `cost.rate_usage_event` + `worker.ingest_document` spans, and fail-closed `RedactingSpanExporter` + JSON log scrubbing (`trace_id`, `span_id`, `tenant_id`, `request_id`).
   - Prometheus `/metrics` OpenMetrics exposition carrying `TraceID` exemplars and bounded `tenant_id` label cardinality, OTel Collector (`ops/otel/collector.yaml`), Tempo, Loki, Prometheus, Alertmanager, 8 Section 4.2 + SLO burn-rate alerts (`ops/alerts/aegis-alerts.yaml`), and 5 Grafana dashboards provisioned from JSON (`cost-per-tenant.json`, `service-health.json`, `tenant-usage.json`, `security.json`, `isolation-proof.json`).
   - Live tenant-scoped SSE telemetry stream `GET /v1/events` (`@requires(Permission.USAGE_READ)`, per-tenant Redis Pub/Sub channel + in-memory queue), verified by Isolation Prover vector `V9_EVENTS_SSE_ISOLATION` (`12/12` checks), `python -m tools.prove_alerts` (`8/8` alerts), real Prometheus + Alertmanager webhook delivery (`9` Testcontainers integration suites), and `147` unit tests.
+- **Phase 08 — Hardening, Rate Limits, Audit & Chaos (`phase-08-done`)**:
+  - Atomic Redis Lua multi-bucket rate limiter (RPM/TPM per tenant, user, and API key) with `0.8s` timeout and in-process local fallback (`aegis_limiter_fallback_active`), Migration `0009` (`FORCE RLS` on `app.idempotency_records` and `app.tenant_rate_limits`, append-only `platform.audit_merkle_anchors`), ingress rate checks before DB session checkout, and singleflight short-TTL lookup caches (`ApiKeyAuthCache`, `RateLimiter._quota_cache`).
+  - Virtual-time `WeightedFairScheduler` enforcing per-tenant `wfq_weight` and `concurrent_llm_limit` ceilings alongside isolated `BulkheadPool` instances (`llm`, `ingest`, `db`), `Idempotency-Key` replay deduplication across mutating routes, `SecurityHardeningMiddleware` (CSP, framing, no-store, JSON depth/size bounds, deadlines) + CORS allow-lists, and `JwkCache` circuit breaking.
+  - Per-tenant SHA-256 audit hash-chain verifier, periodic `5m` WORM Merkle root anchoring (`LocalWormAnchorStore` / `S3ObjectLockWormStore` `COMPLIANCE`), `POST /v1/audit/verify`, `POST /v1/platform/audit/{anchor,verify}`, `aegis audit verify` CLI, and finalized `docs/threat-model.md` (T1–T14), verified across `153` unit tests, `12` Testcontainers suites (10x flood, tamper pinpointing, and Section 5.6 chaos), and `12/12` Prover checks (`19` `app.*` tables).
 
 ## Key Commands
 
@@ -41,4 +45,5 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
 - `python -m tools.eval.pii_eval`: Run the 380-sentence PII evaluation benchmark.
 - `python -m tools.eval.guardrails_bench`: Run the L0–L5 per-layer and ON/OFF guardrails latency benchmark.
 - `python -m tools.seed.seed_usage`: Seed 90 days of multi-tenant usage, ledger ratings, shared pool allocations, and closed statements.
+- `uv run python -m aegis.cli audit verify`: Recompute per-tenant SHA-256 audit hash chains and verify anchored WORM Merkle roots (`--tenant <slug|uuid>`).
 - `make up` / `make down`: Boot or tear down the local Docker Compose core stack.

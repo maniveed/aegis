@@ -14,8 +14,9 @@ Phases 01–07 established database-enforced tenant isolation, OIDC + HMAC API-k
    - Requests per minute (RPM) and tokens per minute (TPM) across `(tenant_id, user_id, api_key_id)` are evaluated atomically via a Lua script in Redis keyed independently per scope and dimension.
    - When Redis raises `RedisError` or times out, traffic falls back transparently to a thread-safe per-process in-memory token bucket scaled to local limits (`limiter_fallback` mode), incrementing Prometheus fallback/rejection counters cleanly without failing open on RLS or authorization.
 
-2. **Weighted Fair Queueing (WFQ) & Resource Bulkheads (`apps/api/aegis/llm/fair_queue.py`)**:
-   - LLM execution uses a per-tenant deficiency-round-robin / virtual-time `WeightedFairScheduler` backed by separate concurrency semaphores for **LLM calls**, **database sessions**, and **document ingestion**, preventing a 10x noisy-neighbor flood from starving lower-volume tenants.
+2. **Weighted Fair Queueing (WFQ) & Resource Bulkheads (`apps/api/aegis/llm/fair_queue.py`, `apps/api/aegis/api/v1/chat.py`)**:
+   - Chat and LLM execution use a per-tenant virtual-time `WeightedFairScheduler` enforcing each tenant's configured `wfq_weight` and hard `concurrent_llm_limit` alongside separate `BulkheadPool` semaphores for **LLM calls**, **database sessions**, and **document ingestion**, preventing a 10x noisy-neighbor flood from starving lower-volume tenants.
+   - Ingress dependency `_enforce_chat_ingress_limits` rejects `429` floods before reserving Postgres sessions or executing PII/RAG pipelines, backed by singleflight coalescing and short-TTL invalidatable caches (`ApiKeyAuthCache`, `RateLimiter._quota_cache`).
 
 3. **Canonical Audit Hash Chain, Periodic Merkle Root Anchors & WORM Storage (`apps/api/aegis/audit/`)**:
    - `app.audit_log` rows chain strictly per tenant via `SHA-256(prev_hash || "|" || canonical_payload)`.
@@ -25,7 +26,7 @@ Phases 01–07 established database-enforced tenant isolation, OIDC + HMAC API-k
 
 4. **Idempotency Keys, HTTP Security Headers, JSON Depth & Timeout Limits**:
    - Mutating `/v1/*` handlers support optional `Idempotency-Key` backed by `app.idempotency_records` (`FORCE ROW LEVEL SECURITY`), returning cached responses identically without duplicate side effects or charges, and rejecting mismatched request bodies with `409 CONFLICT`.
-   - `RequestSecurityMiddleware` applies strict CSP/framing/content-type/referrer headers, validates JSON depth (`max_json_depth`), configures explicit `CORSMiddleware` allow-lists, and enforces per-request deadlines.
+   - `SecurityHardeningMiddleware` applies strict CSP/framing/content-type/referrer headers, validates JSON depth (`max_json_depth`), configures explicit `CORSMiddleware` allow-lists, and enforces per-request deadlines.
 
 ## Consequences
 
