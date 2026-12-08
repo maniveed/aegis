@@ -166,6 +166,7 @@ class RateLimiter:
         self._local_fallback_factor = max(0.05, min(1.0, local_fallback_factor))
         self._quota_ttl = max(0.1, quota_cache_ttl_seconds)
         self._quota_cache: dict[UUID, tuple[float, TenantQuotaProfile]] = {}
+        self._quota_inflight: dict[UUID, asyncio.Future[TenantQuotaProfile]] = {}
         self._metrics = metrics
         self._local = _LocalTokenBuckets()
         self._script: Any = redis.register_script(_MULTI_BUCKET_LUA) if redis is not None else None
@@ -188,6 +189,20 @@ class RateLimiter:
     def invalidate_tenant(self, tenant_id: UUID) -> None:
         """Drop any cached quota profile for tenant_id immediately after config mutation."""
         self._quota_cache.pop(tenant_id, None)
+
+    def get_inflight_quota(self, tenant_id: UUID) -> asyncio.Future[TenantQuotaProfile] | None:
+        """Return an in-flight quota resolution future for singleflight coalescing."""
+        return self._quota_inflight.get(tenant_id)
+
+    def set_inflight_quota(
+        self, tenant_id: UUID, future: asyncio.Future[TenantQuotaProfile]
+    ) -> None:
+        """Register an in-flight quota lookup future for tenant_id."""
+        self._quota_inflight[tenant_id] = future
+
+    def clear_inflight_quota(self, tenant_id: UUID) -> None:
+        """Remove finished in-flight quota future for tenant_id."""
+        self._quota_inflight.pop(tenant_id, None)
 
     def attach_redis(self, redis: Redis | None) -> None:
         """Bind or swap async Redis client after initialization."""
@@ -384,43 +399,61 @@ async def resolve_tenant_quota_profile(
     session: AsyncSession | None = None,
     session_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> TenantQuotaProfile:
-    """Resolve tenant quotas via short-TTL ingress cache or one short RLS DB read."""
+    """Resolve tenant quotas via short-TTL ingress cache, singleflight, or RLS DB read."""
     cached = limiter.get_cached_quota(tenant_id)
     if cached is not None:
         return cached
 
-    row: TenantRateLimit | None = None
-    if session is not None:
-        row = (
-            await session.execute(
-                select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
-            )
-        ).scalar_one_or_none()
-    elif session_factory is not None:
-        async with tenant_session_scope(session_factory, tenant_id=tenant_id) as lookup_sess:
+    inflight = limiter.get_inflight_quota(tenant_id)
+    if inflight is not None:
+        return await asyncio.shield(inflight)
+
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[TenantQuotaProfile] = loop.create_future()
+    limiter.set_inflight_quota(tenant_id, future)
+    try:
+        row: TenantRateLimit | None = None
+        if session is not None:
             row = (
-                await lookup_sess.execute(
+                await session.execute(
                     select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
                 )
             ).scalar_one_or_none()
+        elif session_factory is not None:
+            async with tenant_session_scope(session_factory, tenant_id=tenant_id) as lookup_sess:
+                row = (
+                    await lookup_sess.execute(
+                        select(TenantRateLimit)
+                        .where(TenantRateLimit.tenant_id == tenant_id)
+                        .limit(1)
+                    )
+                ).scalar_one_or_none()
 
-    profile = TenantQuotaProfile(
-        rpm_limit=int(row.rpm_limit) if row is not None else settings.rate_limit_tenant_rpm,
-        tpm_limit=int(row.tpm_limit) if row is not None else settings.rate_limit_tenant_tpm,
-        burst_multiplier=(
-            max(1.0, float(row.burst_pct) / 100.0)
-            if row is not None
-            else settings.rate_limit_burst_multiplier
-        ),
-        wfq_weight=int(row.wfq_weight) if row is not None else 100,
-        concurrent_llm_limit=(
-            int(row.concurrent_llm_limit)
-            if row is not None
-            else settings.llm_bulkhead_max_concurrency
-        ),
-    )
-    limiter.set_cached_quota(tenant_id, profile)
-    return profile
+        profile = TenantQuotaProfile(
+            rpm_limit=int(row.rpm_limit) if row is not None else settings.rate_limit_tenant_rpm,
+            tpm_limit=int(row.tpm_limit) if row is not None else settings.rate_limit_tenant_tpm,
+            burst_multiplier=(
+                max(1.0, float(row.burst_pct) / 100.0)
+                if row is not None
+                else settings.rate_limit_burst_multiplier
+            ),
+            wfq_weight=int(row.wfq_weight) if row is not None else 100,
+            concurrent_llm_limit=(
+                int(row.concurrent_llm_limit)
+                if row is not None
+                else settings.llm_bulkhead_max_concurrency
+            ),
+        )
+        limiter.set_cached_quota(tenant_id, profile)
+        if not future.done():
+            future.set_result(profile)
+        return profile
+    except BaseException as exc:
+        if not future.done():
+            future.set_exception(exc)
+        raise
+    finally:
+        limiter.clear_inflight_quota(tenant_id)
 
 
 async def enforce_tenant_rate_limits_with_quota(

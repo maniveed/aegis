@@ -217,6 +217,7 @@ async def revoke_api_key(
             title="Resource not found",
             detail="API key not found.",
         )
+    state.api_key_cache.invalidate_key(key_id)
     if idem_key is not None:
         await store_idempotent_response(
             session,

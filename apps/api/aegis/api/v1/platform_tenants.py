@@ -290,6 +290,8 @@ async def offboard_tenant(
 
     tenant.status = "offboarded"
     await platform_session.commit()
+    state.api_key_cache.invalidate_tenant(tenant.id)
+    state.rate_limiter.invalidate_tenant(tenant.id)
 
     async with tenant_session_scope(state.session_factory, tenant_id=tenant.id) as tenant_session:
         shredded = await TenantKeyRepository.crypto_shred(tenant_session)

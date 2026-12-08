@@ -21,11 +21,13 @@ from aegis.audit.chain import (
 )
 from aegis.audit.merkle import TenantChainHead, build_merkle_root, verify_anchor_snapshot
 from aegis.audit.worm import LocalWormAnchorStore, S3ObjectLockWormStore
+from aegis.core.auth import ApiKeyAuthCache, Principal, _CachedApiKey
 from aegis.core.errors import AegisError, ErrorCode, register_exception_handlers
 from aegis.core.idempotency import compute_request_hash, extract_idempotency_key
 from aegis.core.jwks import JwkCache
 from aegis.core.metrics import MetricsRegistry
 from aegis.core.rate_limit import RateLimiter
+from aegis.core.rbac import Role, permissions_for_role
 from aegis.core.security import SecurityHardeningMiddleware, validate_json_depth
 from aegis.db.models import AuditLog
 from aegis.llm.fair_queue import BulkheadPool, WeightedFairScheduler
@@ -369,3 +371,43 @@ async def test_jwks_circuit_breaker_and_idempotency_validation() -> None:
     with pytest.raises(AegisError) as exc:
         extract_idempotency_key(req_bad)
     assert exc.value.status_code == 400
+
+
+def test_api_key_auth_cache_eviction_and_expiry() -> None:
+    """ApiKeyAuthCache immediately evicts revoked keys/tenants and rejects expired entries."""
+    cache = ApiKeyAuthCache(ttl_seconds=10.0)
+    tid = uuid4()
+    kid = uuid4()
+    principal = Principal(
+        subject="user:test-subject",
+        user_id=None,
+        tenant_id=tid,
+        tenant_slug="orbit",
+        role=Role.ANALYST,
+        auth_method="api_key",
+        scopes=frozenset(),
+        effective_permissions=permissions_for_role(Role.ANALYST),
+        api_key_id=kid,
+    )
+    active = _CachedApiKey(
+        secret_hash="abc",
+        expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        principal=principal,
+    )
+    cache.set("prefix-alpha", active)
+    assert cache.get("prefix-alpha") is active
+
+    cache.invalidate_key(kid)
+    assert cache.get("prefix-alpha") is None
+
+    cache.set("prefix-alpha", active)
+    cache.invalidate_tenant(tid)
+    assert cache.get("prefix-alpha") is None
+
+    expired = _CachedApiKey(
+        secret_hash="abc",
+        expires_at=datetime.now(UTC) - timedelta(seconds=1),
+        principal=principal,
+    )
+    cache.set("prefix-expired", expired)
+    assert cache.get("prefix-expired") is None

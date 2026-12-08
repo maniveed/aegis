@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
     from aegis.audit.worm import WormAnchorStore
+    from aegis.core.auth import ApiKeyAuthCache
     from aegis.core.config import Settings
     from aegis.core.crypto import KeyProvider
     from aegis.core.events import TenantEventBus
@@ -52,3 +53,10 @@ class AppState:
     ingest_bulkhead: BulkheadPool
     db_bulkhead: BulkheadPool
     worm_store: WormAnchorStore
+    api_key_cache: ApiKeyAuthCache = field(default_factory=lambda: _build_api_key_cache())
+
+
+def _build_api_key_cache() -> ApiKeyAuthCache:
+    from aegis.core.auth import ApiKeyAuthCache
+
+    return ApiKeyAuthCache()

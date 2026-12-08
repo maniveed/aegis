@@ -1,6 +1,8 @@
 """OIDC JWT and HMAC API-key authentication, JIT provisioning, and RBAC enforcement."""
 
+import asyncio
 import hmac
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
@@ -220,18 +222,75 @@ async def _authenticate_jwt(
     )
 
 
-async def _authenticate_api_key(
-    *,
-    raw_key: str,
-    state: AppState,
-) -> Principal:
-    pepper = state.settings.api_key_pepper.get_secret_value()
-    prefix = extract_api_key_prefix(raw_key)
-    if prefix is None:
-        # Run a dummy constant-time comparison to avoid prefix-shape timing differences.
-        hmac.compare_digest(_DUMMY_DIGEST, _DUMMY_DIGEST)
-        raise _unauthorized()
+@dataclass(frozen=True, slots=True)
+class _CachedApiKey:
+    secret_hash: str
+    expires_at: datetime | None
+    principal: Principal
 
+
+class ApiKeyAuthCache:
+    """Short-TTL HMAC-verified API-key lookup cache with singleflight DB coalescing."""
+
+    def __init__(self, *, ttl_seconds: float = 2.0) -> None:
+        """Initialize per-app API key auth cache with bounded TTL and invalidation hooks."""
+        self._ttl = max(0.1, ttl_seconds)
+        self._entries: dict[str, tuple[float, _CachedApiKey]] = {}
+        self._inflight: dict[str, asyncio.Future[_CachedApiKey]] = {}
+
+    def get(self, prefix: str) -> _CachedApiKey | None:
+        """Return active cached key metadata if within TTL and not expired."""
+        cached = self._entries.get(prefix)
+        if cached is None:
+            return None
+        mono_exp, item = cached
+        if time.monotonic() > mono_exp:
+            self._entries.pop(prefix, None)
+            return None
+        if item.expires_at is not None and item.expires_at <= datetime.now(UTC):
+            self._entries.pop(prefix, None)
+            return None
+        return item
+
+    def set(self, prefix: str, item: _CachedApiKey) -> None:
+        """Store verified active API key digest and Principal for short TTL."""
+        self._entries[prefix] = (time.monotonic() + self._ttl, item)
+
+    def invalidate_key(self, api_key_id: UUID) -> None:
+        """Evict any cached API key matching api_key_id immediately upon revocation."""
+        stale = [
+            k for k, (_, item) in self._entries.items() if item.principal.api_key_id == api_key_id
+        ]
+        for k in stale:
+            self._entries.pop(k, None)
+
+    def invalidate_tenant(self, tenant_id: UUID) -> None:
+        """Evict all cached API keys belonging to tenant_id upon suspension/offboarding."""
+        stale = [
+            k for k, (_, item) in self._entries.items() if item.principal.tenant_id == tenant_id
+        ]
+        for k in stale:
+            self._entries.pop(k, None)
+
+    def get_inflight(self, prefix: str) -> asyncio.Future[_CachedApiKey] | None:
+        """Return active singleflight lookup future for prefix if present."""
+        return self._inflight.get(prefix)
+
+    def set_inflight(self, prefix: str, future: asyncio.Future[_CachedApiKey]) -> None:
+        """Register an in-flight DB verification future for prefix."""
+        self._inflight[prefix] = future
+
+    def clear_inflight(self, prefix: str) -> None:
+        """Remove finished singleflight future for prefix."""
+        self._inflight.pop(prefix, None)
+
+
+async def _load_verified_api_key_entry(
+    *,
+    prefix: str,
+    state: AppState,
+) -> _CachedApiKey:
+    """Resolve and validate API key record and tenant/user status from Postgres once."""
     async with state.session_factory() as session, session.begin():
         dir_row = (
             await session.execute(
@@ -242,7 +301,6 @@ async def _authenticate_api_key(
             )
         ).first()
         if dir_row is None:
-            verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
             raise _unauthorized()
 
         tenant_id = (
@@ -258,10 +316,6 @@ async def _authenticate_api_key(
             await session.execute(select(ApiKey).where(ApiKey.prefix == prefix))
         ).scalar_one_or_none()
         if api_key is None:
-            verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
-            raise _unauthorized()
-
-        if not verify_api_key_digest(raw_key, api_key.secret_hash, pepper):
             raise _unauthorized()
 
         now = datetime.now(UTC)
@@ -286,7 +340,7 @@ async def _authenticate_api_key(
     effective = frozenset(
         perm for perm in permissions_for_role(key_role) if perm.value in allowed_scopes
     )
-    return Principal(
+    principal = Principal(
         subject=f"api_key:{api_key.prefix}",
         user_id=api_key.created_by_user_id,
         tenant_id=tenant_id,
@@ -297,6 +351,57 @@ async def _authenticate_api_key(
         effective_permissions=effective,
         api_key_id=api_key.id,
     )
+    return _CachedApiKey(
+        secret_hash=api_key.secret_hash,
+        expires_at=api_key.expires_at,
+        principal=principal,
+    )
+
+
+async def _authenticate_api_key(
+    *,
+    raw_key: str,
+    state: AppState,
+) -> Principal:
+    pepper = state.settings.api_key_pepper.get_secret_value()
+    prefix = extract_api_key_prefix(raw_key)
+    if prefix is None:
+        # Run a dummy constant-time comparison to avoid prefix-shape timing differences.
+        hmac.compare_digest(_DUMMY_DIGEST, _DUMMY_DIGEST)
+        raise _unauthorized()
+
+    cache = getattr(state, "api_key_cache", None)
+    entry = cache.get(prefix) if isinstance(cache, ApiKeyAuthCache) else None
+    if entry is None:
+        if isinstance(cache, ApiKeyAuthCache):
+            inflight = cache.get_inflight(prefix)
+            if inflight is not None:
+                try:
+                    entry = await asyncio.shield(inflight)
+                except AegisError:
+                    verify_api_key_digest(raw_key, _DUMMY_DIGEST, pepper)
+                    raise
+            else:
+                loop = asyncio.get_running_loop()
+                fut: asyncio.Future[_CachedApiKey] = loop.create_future()
+                cache.set_inflight(prefix, fut)
+                try:
+                    entry = await _load_verified_api_key_entry(prefix=prefix, state=state)
+                    cache.set(prefix, entry)
+                    if not fut.done():
+                        fut.set_result(entry)
+                except BaseException as exc:
+                    if not fut.done():
+                        fut.set_exception(exc)
+                    raise
+                finally:
+                    cache.clear_inflight(prefix)
+        else:
+            entry = await _load_verified_api_key_entry(prefix=prefix, state=state)
+
+    if not verify_api_key_digest(raw_key, entry.secret_hash, pepper):
+        raise _unauthorized()
+    return entry.principal
 
 
 async def authenticate_request(
