@@ -171,6 +171,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                     assert rated_2 == 0
 
                     first_ledger = (await session.execute(select(CostLedger).limit(1))).scalar_one()
+                    first_ledger_id = first_ledger.id
                     total_before = int(
                         (
                             await session.execute(
@@ -179,6 +180,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                         ).scalar_one()
                     )
 
+                async with tenant_session_scope(app_sessions, tenant_id=orbit.tenant_id) as session:
                     with pytest.raises(ProgrammingError):
                         await session.execute(text("DELETE FROM app.cost_ledger"))
                     await session.rollback()
@@ -187,7 +189,7 @@ async def test_phase_06_metering_budgets_allocations_close_and_finance_viewer() 
                 async with tenant_session_scope(app_sessions, tenant_id=orbit.tenant_id) as session:
                     await append_cost_adjustment(
                         session,
-                        adjusts_ledger_id=first_ledger.id,
+                        adjusts_ledger_id=first_ledger_id,
                         amount_micros=500,
                         reason="credit_reconciliation_test",
                     )

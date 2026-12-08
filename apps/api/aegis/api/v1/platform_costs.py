@@ -368,6 +368,7 @@ async def reconcile_costs(
         period=payload.period,
         export_rows=exports,
     )
+    await platform_session.commit()
     return [
         ReconciliationSummaryResponse(
             provider=res.provider,
