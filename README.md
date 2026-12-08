@@ -27,12 +27,17 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
   - Migration `0007_cost_engine_and_budgets`: `INSERT`-only outbox `app.usage_events` (`UNIQUE(tenant_id, request_id)`), append-only `app.cost_ledger` (`uq_cost_ledger_charge_event`, `adjusts_ledger_id` corrections, `REVOKE UPDATE, DELETE FROM aegis_app`), `app.tenant_budgets`, immutable `app.monthly_statements` (`17` `app.*` tables verified by Prover), and trigger-maintained `platform.cost_daily_aggregates` + `platform.v_tenant_monthly_costs` keeping `aegis_platform` strictly denied on `app.*`.
   - Wired Stage 5 (`RateBudgetGateStage`: Redis counters reconciled against ledger, `80%` threshold alerts, `100%` `402 BUDGET_EXCEEDED` or `degrade_model_alias` policy), Stage 12 (`MeterAuditEmitStage`), `/v1/search` embed metering, sync/worker `/v1/documents` ingest+embed metering, `/v1/usage` & `/v1/platform/costs` APIs (`finance_viewer` cost read without tenant `messages` access), Celery worker tasks, 90-day seeder (`tools/seed/seed_usage.py`), and `ops/grafana/dashboards/cost-per-tenant.json`.
   - Verified with `142` unit + Hypothesis property tests, `7` Testcontainers integration suites (`test_cost_and_budgets.py`), `11/11` Prover checks across `17` `app.*` tables, and Compose `/v1/readyz` smoke checks.
+- **Phase 07 — Observability & SLOs (`phase-07-done`)**:
+  - OpenTelemetry SDK instrumentation (`FastAPI`, `SQLAlchemy`, `Redis`, `HTTPX`, `Celery`), W3C `traceparent` outbox persistence (`0008_telemetry_traceparent.py`), `stage.*` + `llm.*` + `cost.rate_usage_event` + `worker.ingest_document` spans, and fail-closed `RedactingSpanExporter` + JSON log scrubbing (`trace_id`, `span_id`, `tenant_id`, `request_id`).
+  - Prometheus `/metrics` OpenMetrics exposition carrying `TraceID` exemplars and bounded `tenant_id` label cardinality, OTel Collector (`ops/otel/collector.yaml`), Tempo, Loki, Prometheus, Alertmanager, 8 Section 4.2 + SLO burn-rate alerts (`ops/alerts/aegis-alerts.yaml`), and 5 Grafana dashboards provisioned from JSON (`cost-per-tenant.json`, `service-health.json`, `tenant-usage.json`, `security.json`, `isolation-proof.json`).
+  - Live tenant-scoped SSE telemetry stream `GET /v1/events` (`@requires(Permission.USAGE_READ)`, per-tenant Redis Pub/Sub channel + in-memory queue), verified by Isolation Prover vector `V9_EVENTS_SSE_ISOLATION` (`12/12` checks), `python -m tools.prove_alerts` (`8/8` alerts), real Prometheus + Alertmanager webhook delivery (`9` Testcontainers integration suites), and `147` unit tests.
 
 ## Key Commands
 
 - `make test`: Run `ruff check`, `ruff format --check`, `mypy --strict`, and unit tests.
-- `make test-int`: Run Testcontainers integration suite (Keycloak + Postgres + Redis + Isolation Prover).
+- `make test-int`: Run Testcontainers integration suite (Keycloak + Postgres + Redis + Prometheus + Alertmanager + Isolation Prover).
 - `make prover`: Run `python -m tools.prover.run` against ephemeral PostgreSQL 16 and emit HTML/JSON evidence reports.
+- `python -m tools.prove_alerts`: Validate alert rules, provoke OpenMetrics samples, and optionally post to Alertmanager/webhook.
 - `python -m tools.eval.pii_eval`: Run the 380-sentence PII evaluation benchmark.
 - `python -m tools.eval.guardrails_bench`: Run the L0–L5 per-layer and ON/OFF guardrails latency benchmark.
 - `python -m tools.seed.seed_usage`: Seed 90 days of multi-tenant usage, ledger ratings, shared pool allocations, and closed statements.

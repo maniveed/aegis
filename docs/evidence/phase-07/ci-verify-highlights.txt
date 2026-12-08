@@ -1,0 +1,17 @@
+﻿2026-12-08T15:27:47.8693188Z All checks passed!
+2026-12-08T15:27:48.1501206Z 156 files already formatted
+2026-12-08T15:28:08.9857302Z Success: no issues found in 137 source files
+2026-12-08T15:28:15.2643688Z collecting ... collected 147 items
+2026-12-08T15:28:16.2739657Z tests/unit/test_observability.py::test_telemetry_and_log_scrub_rejects_pii_and_secrets PASSED [ 23%]
+2026-12-08T15:28:16.2747650Z tests/unit/test_observability.py::test_tenant_label_cardinality_bounded PASSED [ 24%]
+2026-12-08T15:28:16.2758143Z tests/unit/test_observability.py::test_traceparent_outbox_propagation PASSED [ 25%]
+2026-12-08T15:28:16.3157824Z tests/unit/test_observability.py::test_observability_configs_dashboards_and_alert_prover PASSED [ 25%]
+2026-12-08T15:28:16.3208525Z tests/unit/test_observability.py::test_streaming_asgi_transport_sse_isolation PASSED [ 26%]
+2026-12-08T15:29:01.2267311Z ======================= 147 passed, 1 warning in 50.47s ========================
+2026-12-08T15:29:04.7664997Z PII Evaluation (380 labelled sentences)
+2026-12-08T15:29:04.7676357Z MICRO_TOTAL      340     0     0   100.00%   100.00% 100.00%
+2026-12-08T15:29:07.7893184Z Guardrails Latency Benchmark (N=60 requests)
+2026-12-08T15:29:07.7900164Z Added p95 latency per request (ON - OFF): 12.888 ms
+2026-12-08T15:29:09.2780762Z 3:29PM INF 34 commits scanned.
+2026-12-08T15:29:09.2782571Z 3:29PM INF no leaks found
+2026-12-08T15:29:10.0302995Z 3:29PM INF no leaks found
