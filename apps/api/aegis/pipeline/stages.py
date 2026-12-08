@@ -156,7 +156,7 @@ class RateBudgetGateStage:
     async def execute(self, ctx: PipelineContext) -> Literal["ok", "pass_stub", "blocked"]:
         """Enforce RPM/TPM token-bucket rate limits and tenant monthly micro-USD budget."""
         limiter = getattr(ctx.state, "rate_limiter", None)
-        if limiter is not None:
+        if limiter is not None and not ctx.rate_limit_checked:
             est_tokens = max(16, (len(ctx.query) // 4) + 32)
             await enforce_tenant_rate_limits(
                 session=ctx.session,
@@ -167,6 +167,7 @@ class RateBudgetGateStage:
                 api_key_id=ctx.principal.api_key_id,
                 estimated_tokens=est_tokens,
             )
+            ctx.rate_limit_checked = True
 
         eval_res = await evaluate_budget_gate(
             ctx.session,
@@ -599,21 +600,32 @@ class LLMRouteAndCallStage:
         if ctx.llm_request is None:
             raise RuntimeError("Stage 9 invoked before Stage 8 prompt assembly.")
 
-        limits_row = await TenantRateLimitRepository.get_limits(ctx.session)
-        wfq_weight = int(limits_row.wfq_weight) if limits_row is not None else 100
         try:
-            async with (
-                ctx.state.wfq_scheduler.schedule(
-                    tenant_id=ctx.tenant_context.tenant_id,
-                    weight=wfq_weight,
-                    cost=1,
-                ),
-                ctx.state.llm_bulkhead.acquire(),
-            ):
-                res = await ctx.state.llm_router.complete(
-                    ctx.llm_request,
-                    tenant_plan=ctx.tenant_plan,
+            if ctx.wfq_scheduled:
+                async with ctx.state.llm_bulkhead.acquire():
+                    res = await ctx.state.llm_router.complete(
+                        ctx.llm_request,
+                        tenant_plan=ctx.tenant_plan,
+                    )
+            else:
+                limits_row = await TenantRateLimitRepository.get_limits(ctx.session)
+                wfq_weight = int(limits_row.wfq_weight) if limits_row is not None else 100
+                conc_limit = (
+                    int(limits_row.concurrent_llm_limit) if limits_row is not None else None
                 )
+                async with (
+                    ctx.state.wfq_scheduler.schedule(
+                        tenant_id=ctx.tenant_context.tenant_id,
+                        weight=wfq_weight,
+                        cost=1,
+                        tenant_max_concurrency=conc_limit,
+                    ),
+                    ctx.state.llm_bulkhead.acquire(),
+                ):
+                    res = await ctx.state.llm_router.complete(
+                        ctx.llm_request,
+                        tenant_plan=ctx.tenant_plan,
+                    )
         except AllProvidersUnavailableError as exc:
             raise AegisError(
                 status_code=503,

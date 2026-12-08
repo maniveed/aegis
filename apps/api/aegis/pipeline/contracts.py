@@ -49,6 +49,10 @@ class PipelineContext:
     format_preserving_pii: bool = False
     tenant_deny_list: tuple[str, ...] = ()
     guardrail_layers: GuardrailLayerSwitch | None = None
+    rate_limit_checked: bool = False
+    wfq_scheduled: bool = False
+    wfq_weight: int = 100
+    concurrent_llm_limit: int = 8
 
     # Outputs populated as request traverses stages 6..12.
     guardrail_policy: TenantGuardrailPolicy | None = None

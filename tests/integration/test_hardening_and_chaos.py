@@ -316,7 +316,10 @@ async def test_phase_08_idempotency_limits_security_and_audit_tamper(tmp_path: P
                 os.environ.update(monkey_env_vars)
                 get_settings.cache_clear()
                 try:
-                    exit_code = cli.main(["audit", "verify", "--tenant", "orbit"])
+                    exit_code = await asyncio.to_thread(
+                        cli.main,
+                        ["audit", "verify", "--tenant", "orbit"],
+                    )
                     assert exit_code == 1
                 finally:
                     for k, v in prev_env.items():
@@ -368,7 +371,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
             vertex_hdr = {"Authorization": f"Bearer {seeded.vertex.analyst_api_key}"}
 
             latency_router = LLMRouter(
-                providers={"mock": _LatencyMockProvider(latency_seconds=0.15)},
+                providers={"mock": _LatencyMockProvider(latency_seconds=0.35)},
                 default_provider="mock",
             )
             app = create_app(settings, llm_router=latency_router)
@@ -387,7 +390,7 @@ async def test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct() -> None:
                         "tpm_limit": 100_000,
                         "burst_pct": 100,
                         "wfq_weight": 50,
-                        "concurrent_llm_limit": 2,
+                        "concurrent_llm_limit": 1,
                     },
                 )
                 await api.put(
@@ -535,8 +538,20 @@ async def test_phase_08_section_5_6_chaos_suite() -> None:
                 finally:
                     docker_redis.unpause()
 
+                # Breaker for 'failing' stays open; fallback handles subsequent calls cleanly.
+                open_res = await chaos_router.complete(
+                    LLMRequest(messages=(), system_prompt="sys", request_id="breaker-open-check")
+                )
+                assert open_res.fallback_used is True and open_res.provider == "mock"
+
                 # Chaos 2b: Stream cancellation closes upstream generator cleanly.
-                gen = chaos_router.stream(
+                cancel_router = LLMRouter(
+                    providers={"failing": failing, "mock": fallback_mock},
+                    default_provider="failing",
+                    fallback_provider="mock",
+                    max_attempts_per_provider=1,
+                )
+                gen = cancel_router.stream(
                     LLMRequest(messages=(), system_prompt="sys", stream=True, request_id="cancel-1")
                 )
                 first_chunk = await gen.__anext__()

@@ -12,11 +12,12 @@ from uuid import UUID
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from aegis.core.config import Settings
 from aegis.core.errors import AegisError, ErrorCode
 from aegis.core.metrics import MetricsRegistry
+from aegis.core.tenancy import tenant_session_scope
 from aegis.db.models import TenantRateLimit
 
 _MULTI_BUCKET_LUA = """
@@ -92,6 +93,17 @@ class RateLimitDecision:
     using_fallback: bool
 
 
+@dataclass(frozen=True, slots=True)
+class TenantQuotaProfile:
+    """Resolved tenant RPM/TPM/burst/WFQ concurrency policy cached briefly at ingress."""
+
+    rpm_limit: int
+    tpm_limit: int
+    burst_multiplier: float
+    wfq_weight: int
+    concurrent_llm_limit: int
+
+
 class _LocalTokenBuckets:
     """Thread-safe in-process token buckets engaged strictly when Redis is unreachable."""
 
@@ -144,16 +156,38 @@ class RateLimiter:
         enabled: bool = True,
         burst_multiplier: float = 1.5,
         local_fallback_factor: float = 0.5,
+        quota_cache_ttl_seconds: float = 5.0,
         metrics: MetricsRegistry | None = None,
     ) -> None:
-        """Configure shared Redis script and local fallback scaling factor."""
+        """Configure shared Redis script, short-TTL quota cache, and fallback scaling."""
         self._redis = redis
         self._enabled = enabled
         self._burst_multiplier = max(1.0, burst_multiplier)
         self._local_fallback_factor = max(0.05, min(1.0, local_fallback_factor))
+        self._quota_ttl = max(0.1, quota_cache_ttl_seconds)
+        self._quota_cache: dict[UUID, tuple[float, TenantQuotaProfile]] = {}
         self._metrics = metrics
         self._local = _LocalTokenBuckets()
         self._script: Any = redis.register_script(_MULTI_BUCKET_LUA) if redis is not None else None
+
+    def get_cached_quota(self, tenant_id: UUID) -> TenantQuotaProfile | None:
+        """Return unexpired per-tenant quota profile from process cache if available."""
+        entry = self._quota_cache.get(tenant_id)
+        if entry is None:
+            return None
+        expires_at, profile = entry
+        if time.monotonic() > expires_at:
+            self._quota_cache.pop(tenant_id, None)
+            return None
+        return profile
+
+    def set_cached_quota(self, tenant_id: UUID, profile: TenantQuotaProfile) -> None:
+        """Cache a resolved TenantQuotaProfile briefly to keep 429 floods off DB pools."""
+        self._quota_cache[tenant_id] = (time.monotonic() + self._quota_ttl, profile)
+
+    def invalidate_tenant(self, tenant_id: UUID) -> None:
+        """Drop any cached quota profile for tenant_id immediately after config mutation."""
+        self._quota_cache.pop(tenant_id, None)
 
     def attach_redis(self, redis: Redis | None) -> None:
         """Bind or swap async Redis client after initialization."""
@@ -342,6 +376,89 @@ class RateLimiter:
         return decision
 
 
+async def resolve_tenant_quota_profile(
+    *,
+    limiter: RateLimiter,
+    settings: Settings,
+    tenant_id: UUID,
+    session: AsyncSession | None = None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+) -> TenantQuotaProfile:
+    """Resolve tenant quotas via short-TTL ingress cache or one short RLS DB read."""
+    cached = limiter.get_cached_quota(tenant_id)
+    if cached is not None:
+        return cached
+
+    row: TenantRateLimit | None = None
+    if session is not None:
+        row = (
+            await session.execute(
+                select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
+            )
+        ).scalar_one_or_none()
+    elif session_factory is not None:
+        async with tenant_session_scope(session_factory, tenant_id=tenant_id) as lookup_sess:
+            row = (
+                await lookup_sess.execute(
+                    select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
+                )
+            ).scalar_one_or_none()
+
+    profile = TenantQuotaProfile(
+        rpm_limit=int(row.rpm_limit) if row is not None else settings.rate_limit_tenant_rpm,
+        tpm_limit=int(row.tpm_limit) if row is not None else settings.rate_limit_tenant_tpm,
+        burst_multiplier=(
+            max(1.0, float(row.burst_pct) / 100.0)
+            if row is not None
+            else settings.rate_limit_burst_multiplier
+        ),
+        wfq_weight=int(row.wfq_weight) if row is not None else 100,
+        concurrent_llm_limit=(
+            int(row.concurrent_llm_limit)
+            if row is not None
+            else settings.llm_bulkhead_max_concurrency
+        ),
+    )
+    limiter.set_cached_quota(tenant_id, profile)
+    return profile
+
+
+async def enforce_tenant_rate_limits_with_quota(
+    *,
+    session: AsyncSession | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+    limiter: RateLimiter,
+    settings: Settings,
+    tenant_id: UUID,
+    user_id: UUID | None,
+    api_key_id: UUID | None,
+    estimated_tokens: int = 16,
+) -> tuple[RateLimitDecision, TenantQuotaProfile]:
+    """Enforce RPM/TPM token buckets using cached/RLS quota and return (decision, profile)."""
+    profile = await resolve_tenant_quota_profile(
+        limiter=limiter,
+        settings=settings,
+        tenant_id=tenant_id,
+        session=session,
+        session_factory=session_factory,
+    )
+    specs = limiter.build_specs(
+        tenant_id=tenant_id,
+        user_id=user_id,
+        api_key_id=api_key_id,
+        tenant_rpm=profile.rpm_limit,
+        user_rpm=min(profile.rpm_limit, settings.rate_limit_user_rpm),
+        api_key_rpm=min(profile.rpm_limit, settings.rate_limit_api_key_rpm),
+        tenant_tpm=profile.tpm_limit,
+        user_tpm=min(profile.tpm_limit, settings.rate_limit_user_tpm),
+        api_key_tpm=min(profile.tpm_limit, settings.rate_limit_api_key_tpm),
+        estimated_tokens=estimated_tokens,
+        burst_multiplier=profile.burst_multiplier,
+    )
+    decision = await limiter.enforce(tenant_id=tenant_id, specs=specs)
+    return decision, profile
+
+
 async def enforce_tenant_rate_limits(
     *,
     session: AsyncSession,
@@ -353,32 +470,13 @@ async def enforce_tenant_rate_limits(
     estimated_tokens: int = 16,
 ) -> tuple[RateLimitDecision, int]:
     """Load tenant override quotas under RLS, enforce RPM/TPM, and return (decision, wfq_weight)."""
-    row = (
-        await session.execute(
-            select(TenantRateLimit).where(TenantRateLimit.tenant_id == tenant_id).limit(1)
-        )
-    ).scalar_one_or_none()
-    tenant_rpm = int(row.rpm_limit) if row is not None else settings.rate_limit_tenant_rpm
-    tenant_tpm = int(row.tpm_limit) if row is not None else settings.rate_limit_tenant_tpm
-    burst_mult = (
-        max(1.0, float(row.burst_pct) / 100.0)
-        if row is not None
-        else settings.rate_limit_burst_multiplier
-    )
-    wfq_weight = int(row.wfq_weight) if row is not None else 100
-
-    specs = limiter.build_specs(
+    decision, profile = await enforce_tenant_rate_limits_with_quota(
+        session=session,
+        limiter=limiter,
+        settings=settings,
         tenant_id=tenant_id,
         user_id=user_id,
         api_key_id=api_key_id,
-        tenant_rpm=tenant_rpm,
-        user_rpm=min(tenant_rpm, settings.rate_limit_user_rpm),
-        api_key_rpm=min(tenant_rpm, settings.rate_limit_api_key_rpm),
-        tenant_tpm=tenant_tpm,
-        user_tpm=min(tenant_tpm, settings.rate_limit_user_tpm),
-        api_key_tpm=min(tenant_tpm, settings.rate_limit_api_key_tpm),
         estimated_tokens=estimated_tokens,
-        burst_multiplier=burst_mult,
     )
-    decision = await limiter.enforce(tenant_id=tenant_id, specs=specs)
-    return decision, wfq_weight
+    return decision, profile.wfq_weight

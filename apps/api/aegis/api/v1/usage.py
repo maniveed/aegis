@@ -340,6 +340,7 @@ async def upsert_rate_limits(
         wfq_weight=payload.wfq_weight,
         concurrent_llm_limit=payload.concurrent_llm_limit,
     )
+    state.rate_limiter.invalidate_tenant(principal.tenant_id)
     actor = (
         f"user:{principal.user_id}"
         if principal.user_id is not None

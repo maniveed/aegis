@@ -56,6 +56,7 @@ class _Waiter:
     seq: int
     tenant_id: UUID = field(compare=False)
     future: asyncio.Future[None] = field(compare=False)
+    tenant_max_concurrency: int | None = field(default=None, compare=False)
 
 
 class WeightedFairScheduler:
@@ -94,8 +95,17 @@ class WeightedFairScheduler:
             live = sum(1 for item in self._heap if not item.future.done())
             self._metrics.wfq_queue_depth.set(float(live))
 
-    def _can_grant_immediately(self, tenant_id: UUID) -> bool:
+    def _can_grant_immediately(
+        self,
+        tenant_id: UUID,
+        *,
+        tenant_max_concurrency: int | None = None,
+    ) -> bool:
         if self._active_total >= self._max_concurrency:
+            return False
+        if tenant_max_concurrency is not None and (
+            self._active_per_tenant[tenant_id] >= max(1, tenant_max_concurrency)
+        ):
             return False
         if self._heap and self._active_per_tenant[tenant_id] >= self._soft_cap:
             other_waiting = any(
@@ -105,26 +115,40 @@ class WeightedFairScheduler:
                 return False
         return True
 
+    def _is_hard_blocked(self, waiter: _Waiter) -> bool:
+        if waiter.tenant_max_concurrency is None:
+            return False
+        return self._active_per_tenant[waiter.tenant_id] >= max(1, waiter.tenant_max_concurrency)
+
     def _pop_next_waiter(self) -> _Waiter | None:
-        deferred: list[_Waiter] = []
+        soft_deferred: list[_Waiter] = []
+        hard_blocked: list[_Waiter] = []
         chosen: _Waiter | None = None
 
         while self._heap:
             candidate = heapq.heappop(self._heap)
             if candidate.future.done():
                 continue
+            if self._is_hard_blocked(candidate):
+                hard_blocked.append(candidate)
+                continue
             other_exists = any(
-                not w.future.done() and w.tenant_id != candidate.tenant_id for w in self._heap
-            ) or any(w.tenant_id != candidate.tenant_id for w in deferred)
+                not w.future.done()
+                and w.tenant_id != candidate.tenant_id
+                and not self._is_hard_blocked(w)
+                for w in self._heap
+            ) or any(w.tenant_id != candidate.tenant_id for w in soft_deferred)
             if other_exists and self._active_per_tenant[candidate.tenant_id] >= self._soft_cap:
-                deferred.append(candidate)
+                soft_deferred.append(candidate)
                 continue
             chosen = candidate
             break
 
-        if chosen is None and deferred:
-            chosen = deferred.pop(0)
-        for item in deferred:
+        if chosen is None and soft_deferred:
+            chosen = soft_deferred.pop(0)
+        for item in hard_blocked:
+            heapq.heappush(self._heap, item)
+        for item in soft_deferred:
             heapq.heappush(self._heap, item)
         return chosen
 
@@ -148,6 +172,7 @@ class WeightedFairScheduler:
         weight: int = 100,
         cost: int = 1,
         timeout_seconds: float | None = None,
+        tenant_max_concurrency: int | None = None,
     ) -> AsyncIterator[None]:
         """Wait fairly in virtual-time order for an execution slot across tenant queues."""
         limit = timeout_seconds if timeout_seconds is not None else self._default_timeout
@@ -160,7 +185,10 @@ class WeightedFairScheduler:
             vfinish = vstart + work
             self._tenant_vfinish[tenant_id] = vfinish
 
-            if self._can_grant_immediately(tenant_id):
+            if self._can_grant_immediately(
+                tenant_id,
+                tenant_max_concurrency=tenant_max_concurrency,
+            ):
                 self._active_total += 1
                 self._active_per_tenant[tenant_id] += 1
                 self._global_vtime = max(self._global_vtime, vfinish)
@@ -187,6 +215,7 @@ class WeightedFairScheduler:
                     seq=self._seq,
                     tenant_id=tenant_id,
                     future=fut,
+                    tenant_max_concurrency=tenant_max_concurrency,
                 )
                 heapq.heappush(self._heap, waiter)
                 self._update_depth_metric()

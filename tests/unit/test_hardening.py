@@ -131,6 +131,33 @@ async def test_wfq_scheduler_prevents_noisy_tenant_starvation_and_bulkhead_isola
         async with ingest_pool.acquire():
             assert ingest_pool.active_count == 1
 
+    # Hard per-tenant concurrency cap prevents a tenant from taking idle global slots.
+    cap_scheduler = WeightedFairScheduler(max_concurrency=4, max_queue_size=16)
+    active_a = 0
+    max_seen_a = 0
+    a_entered = asyncio.Event()
+    a_release = asyncio.Event()
+
+    async def _capped_a() -> None:
+        nonlocal active_a, max_seen_a
+        async with cap_scheduler.schedule(tenant_id=tenant_a, weight=50, tenant_max_concurrency=1):
+            active_a += 1
+            max_seen_a = max(max_seen_a, active_a)
+            a_entered.set()
+            await a_release.wait()
+            active_a -= 1
+
+    t1 = asyncio.create_task(_capped_a())
+    await a_entered.wait()
+    t2 = asyncio.create_task(_capped_a())
+    await asyncio.sleep(0)
+    # While A is capped at 1 active slot (out of 4), B runs immediately without waiting on A!
+    async with cap_scheduler.schedule(tenant_id=tenant_b, weight=200, tenant_max_concurrency=2):
+        assert max_seen_a == 1
+    a_release.set()
+    await asyncio.gather(t1, t2)
+    assert max_seen_a == 1
+
 
 async def test_security_hardening_middleware_headers_depth_size_cors_and_timeout() -> None:
     """Middleware enforces security headers, CORS allow-list, JSON depth, size, & timeout."""

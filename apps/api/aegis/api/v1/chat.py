@@ -20,12 +20,12 @@ from aegis.core.idempotency import (
     store_idempotent_response,
 )
 from aegis.core.logging import get_request_id
+from aegis.core.rate_limit import TenantQuotaProfile, enforce_tenant_rate_limits_with_quota
 from aegis.core.rbac import Permission, requires
 from aegis.core.state import AppState
 from aegis.core.tenancy import (
     TenantContext,
     get_tenant_context,
-    get_tenant_session,
     tenant_session_scope,
 )
 from aegis.db.repositories import (
@@ -110,6 +110,52 @@ def _verdict_dicts(verdicts: list[StageVerdict]) -> list[dict[str, object]]:
     ]
 
 
+async def _enforce_chat_ingress_limits(
+    request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    tenant_context: Annotated[TenantContext, Depends(get_tenant_context)],
+) -> TenantQuotaProfile:
+    """Enforce tenant/user/API-key rate limits before checking out a DB session."""
+    state: AppState = request.app.state.aegis
+    cl = request.headers.get("content-length")
+    est_tokens = max(16, (int(cl) // 4) + 32) if cl is not None and cl.isdigit() else 48
+    limiter = getattr(state, "rate_limiter", None)
+    if limiter is None:
+        return TenantQuotaProfile(
+            rpm_limit=state.settings.rate_limit_tenant_rpm,
+            tpm_limit=state.settings.rate_limit_tenant_tpm,
+            burst_multiplier=state.settings.rate_limit_burst_multiplier,
+            wfq_weight=100,
+            concurrent_llm_limit=state.settings.llm_bulkhead_max_concurrency,
+        )
+    _, quota = await enforce_tenant_rate_limits_with_quota(
+        session=None,
+        session_factory=state.session_factory,
+        limiter=limiter,
+        settings=state.settings,
+        tenant_id=tenant_context.tenant_id,
+        user_id=principal.user_id,
+        api_key_id=principal.api_key_id,
+        estimated_tokens=est_tokens,
+    )
+    return quota
+
+
+async def _get_rate_limited_chat_session(
+    request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    _quota: Annotated[TenantQuotaProfile, Depends(_enforce_chat_ingress_limits)],
+) -> AsyncIterator[AsyncSession]:
+    """Borrow an RLS DB session only after ingress token-bucket rate limits pass."""
+    session_factory = request.app.state.aegis.session_factory
+    async with tenant_session_scope(
+        session_factory,
+        tenant_id=principal.tenant_id,
+        principal=principal,
+    ) as session:
+        yield session
+
+
 @router.post("", operation_id="chat", response_model=ChatResponse)
 @requires(Permission.CHAT_USE)
 async def chat_endpoint(
@@ -117,7 +163,8 @@ async def chat_endpoint(
     request: Request,
     principal: Annotated[Principal, Depends(get_current_principal)],
     tenant_context: Annotated[TenantContext, Depends(get_tenant_context)],
-    session: Annotated[AsyncSession, Depends(get_tenant_session)],
+    quota: Annotated[TenantQuotaProfile, Depends(_enforce_chat_ingress_limits)],
+    session: Annotated[AsyncSession, Depends(_get_rate_limited_chat_session)],
 ) -> ChatResponse | StreamingResponse | JSONResponse:
     """Execute stages 1..12 over tenant-scoped RAG retrieval in sync or SSE mode."""
     state: AppState = request.app.state.aegis
@@ -138,78 +185,92 @@ async def chat_endpoint(
                 headers={"X-Idempotency-Replayed": "true"},
             )
 
-    if payload.conversation_id is not None:
-        conversation = await ConversationRepository.get_conversation(
-            session,
-            payload.conversation_id,
-        )
-        if conversation is None:
-            raise AegisError(
-                status_code=404,
-                code=ErrorCode.NOT_FOUND,
-                title="Resource not found",
-                detail="Conversation not found.",
-            )
-    else:
-        if principal.user_id is None:
-            raise AegisError(
-                status_code=403,
-                code=ErrorCode.FORBIDDEN,
-                title="Forbidden",
-                detail="Conversation creation requires a user-bound identity.",
-            )
-        try:
-            masked_title_res = await asyncio.wait_for(
-                asyncio.to_thread(
-                    state.pii_engine.mask_batch_ephemeral,
-                    [payload.query.strip()[:80]],
-                    format_preserving=state.settings.pii_format_preserving_default,
-                ),
-                timeout=state.settings.pii_detector_timeout_seconds,
-            )
-        except (TimeoutError, PiiDetectorError) as exc:
-            raise AegisError(
-                status_code=503,
-                code=ErrorCode.DEPENDENCY_UNAVAILABLE,
-                title="Sensitive data protection unavailable",
-                detail="Request refused because sensitive-data inspection failed safely.",
-            ) from exc
-
-        conversation = await ConversationRepository.create_conversation(
-            session,
-            user_id=principal.user_id,
-            title=masked_title_res.masked_texts[0][:80] or "New Conversation",
-            model_alias=payload.model_alias,
-        )
-
     req_id = f"idem:{idem_key[:58]}" if idem_key is not None else get_request_id()
     use_format_preserving = (
         payload.format_preserving_pii
         if payload.format_preserving_pii is not None
         else state.settings.pii_format_preserving_default
     )
-    ctx = PipelineContext(
-        request_id=req_id,
-        principal=principal,
-        tenant_context=tenant_context,
-        required_permission=Permission.CHAT_USE,
-        session=session,
-        state=state,
-        conversation=conversation,
-        query=payload.query.strip(),
-        model_alias=payload.model_alias,
-        max_tokens=payload.max_tokens,
-        temperature=payload.temperature,
-        top_k=payload.top_k,
-        stream=payload.stream,
-        format_preserving_pii=use_format_preserving,
-    )
+
+    async def _prepare_context(*, wfq_scheduled: bool) -> tuple[UUID, PipelineContext]:
+        if payload.conversation_id is not None:
+            conversation = await ConversationRepository.get_conversation(
+                session,
+                payload.conversation_id,
+            )
+            if conversation is None:
+                raise AegisError(
+                    status_code=404,
+                    code=ErrorCode.NOT_FOUND,
+                    title="Resource not found",
+                    detail="Conversation not found.",
+                )
+        else:
+            if principal.user_id is None:
+                raise AegisError(
+                    status_code=403,
+                    code=ErrorCode.FORBIDDEN,
+                    title="Forbidden",
+                    detail="Conversation creation requires a user-bound identity.",
+                )
+            try:
+                masked_title_res = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        state.pii_engine.mask_batch_ephemeral,
+                        [payload.query.strip()[:80]],
+                        format_preserving=state.settings.pii_format_preserving_default,
+                    ),
+                    timeout=state.settings.pii_detector_timeout_seconds,
+                )
+            except (TimeoutError, PiiDetectorError) as exc:
+                raise AegisError(
+                    status_code=503,
+                    code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+                    title="Sensitive data protection unavailable",
+                    detail="Request refused because sensitive-data inspection failed safely.",
+                ) from exc
+
+            conversation = await ConversationRepository.create_conversation(
+                session,
+                user_id=principal.user_id,
+                title=masked_title_res.masked_texts[0][:80] or "New Conversation",
+                model_alias=payload.model_alias,
+            )
+
+        ctx = PipelineContext(
+            request_id=req_id,
+            principal=principal,
+            tenant_context=tenant_context,
+            required_permission=Permission.CHAT_USE,
+            session=session,
+            state=state,
+            conversation=conversation,
+            query=payload.query.strip(),
+            model_alias=payload.model_alias,
+            max_tokens=payload.max_tokens,
+            temperature=payload.temperature,
+            top_k=payload.top_k,
+            stream=payload.stream,
+            format_preserving_pii=use_format_preserving,
+            rate_limit_checked=True,
+            wfq_scheduled=wfq_scheduled,
+            wfq_weight=quota.wfq_weight,
+            concurrent_llm_limit=quota.concurrent_llm_limit,
+        )
+        return conversation.id, ctx
 
     if not payload.stream:
-        await run_stages(ctx, default_full_stages())
+        async with state.wfq_scheduler.schedule(
+            tenant_id=tenant_context.tenant_id,
+            weight=quota.wfq_weight,
+            cost=1,
+            tenant_max_concurrency=quota.concurrent_llm_limit,
+        ):
+            conv_id, ctx = await _prepare_context(wfq_scheduled=True)
+            await run_stages(ctx, default_full_stages())
         citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
         chat_resp = ChatResponse(
-            conversation_id=conversation.id,
+            conversation_id=conv_id,
             message_id=ctx.assistant_message_id,
             answer=ctx.response_text,
             citations=citations,
@@ -246,26 +307,32 @@ async def chat_endpoint(
             )
         return chat_resp
 
-    if idem_key is not None:
-        await store_idempotent_response(
-            session,
-            endpoint="POST:/v1/chat",
-            idempotency_key=idem_key,
-            request_hash=req_hash,
-            status_code=200,
-            response_json={"streamed": True, "request_id": req_id},
-            ttl_seconds=state.settings.idempotency_ttl_seconds,
-        )
+    async with state.wfq_scheduler.schedule(
+        tenant_id=tenant_context.tenant_id,
+        weight=quota.wfq_weight,
+        cost=1,
+        tenant_max_concurrency=quota.concurrent_llm_limit,
+    ):
+        conv_id, ctx = await _prepare_context(wfq_scheduled=False)
+        if idem_key is not None:
+            await store_idempotent_response(
+                session,
+                endpoint="POST:/v1/chat",
+                idempotency_key=idem_key,
+                request_hash=req_hash,
+                status_code=200,
+                response_json={"streamed": True, "request_id": req_id},
+                ttl_seconds=state.settings.idempotency_ttl_seconds,
+            )
 
-    # Pre-stream phase: run stages 1..8 and release request DB transaction cleanly before streaming.
-    await run_stages(ctx, default_pre_stream_stages())
-    await session.commit()
+        # Pre-stream phase: run stages 1..8 and release DB transaction before SSE.
+        await run_stages(ctx, default_pre_stream_stages())
+        await session.commit()
     if ctx.llm_request is None:
         raise RuntimeError("Stage 8 failed to build LLMRequest.")
 
     llm_request = ctx.llm_request
     prompt_citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
-    conv_id = conversation.id
     pre_verdicts = list(ctx.verdicts)
     token_mappings = dict(ctx.pii_token_mappings)
     can_reveal = Permission.PII_REVEAL in principal.effective_permissions
@@ -326,8 +393,9 @@ async def chat_endpoint(
         async with (
             state.wfq_scheduler.schedule(
                 tenant_id=principal.tenant_id,
-                weight=100,
+                weight=quota.wfq_weight,
                 cost=1,
+                tenant_max_concurrency=quota.concurrent_llm_limit,
             ),
             state.llm_bulkhead.acquire(),
         ):
@@ -543,7 +611,7 @@ async def chat_endpoint(
                 required_permission=Permission.CHAT_USE,
                 session=post_session,
                 state=state,
-                conversation=conversation,
+                conversation=ctx.conversation,
                 query=ctx.query,
                 model_alias=ctx.model_alias,
                 requested_model_alias=ctx.requested_model_alias,
