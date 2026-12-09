@@ -32,6 +32,9 @@ module "identity" {
 }
 
 module "data" {
+  #checkov:skip=CKV_AWS_157:Dev environment uses single-AZ RDS for cost control; demo enforces Multi-AZ
+  #checkov:skip=CKV_AWS_293:Dev environment permits make cloud-down destroy without manual lock disable
+  #checkov:skip=CKV2_AWS_50:Dev environment uses single-node Redis for cost control; demo enforces Multi-AZ
   source = "../../modules/data"
 
   name_prefix              = local.name_prefix
@@ -53,6 +56,7 @@ module "data" {
 }
 
 module "compute" {
+  #checkov:skip=CKV_AWS_150:Dev environment permits make cloud-down destroy; demo enforces ALB deletion protection
   source = "../../modules/compute"
 
   name_prefix            = local.name_prefix

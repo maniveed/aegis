@@ -1,6 +1,9 @@
 data "aws_caller_identity" "current" {}
 
 data "aws_iam_policy_document" "flow_logs_kms" {
+  #checkov:skip=CKV_AWS_109:AWS KMS resource key policies apply solely to this CMK where Resource="*" denotes self
+  #checkov:skip=CKV_AWS_111:AWS KMS key policy requires Resource="*" for root key administration on this single CMK
+  #checkov:skip=CKV_AWS_356:AWS KMS key policy restricts principals to this single CMK resource
   statement {
     sid       = "EnableAccountRootAdministration"
     effect    = "Allow"

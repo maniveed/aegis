@@ -109,6 +109,7 @@ resource "aws_vpc_security_group_egress_rule" "ecs_vpce_https" {
 # --- Application Load Balancer & WAFv2 ---
 
 resource "aws_lb" "this" {
+  #checkov:skip=CKV2_AWS_76:AWSManagedRulesKnownBadInputsRuleSet (including Log4JRCE protection) is configured on attached aws_wafv2_web_acl.this
   name                       = substr("${var.name_prefix}-alb", 0, 32)
   load_balancer_type         = "application"
   internal                   = false

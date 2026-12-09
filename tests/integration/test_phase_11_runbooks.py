@@ -193,19 +193,19 @@ async def test_phase_11_all_five_runbooks_and_demo_bootstrap(
                 assert mig_report.ok, mig_report.errors
 
                 # --- Runbook 3: Zero-Downtime DEK Key Rotation ---
+                doc_v1_bytes = (
+                    b"Orbit Oncology Care Guidelines 2026: Patients scheduled for outpatient "
+                    b"infusion therapy require baseline vital signs documented twenty minutes "
+                    b"before treatment. Clinical topic orbitrotationv1alpha."
+                )
                 doc_v1_resp = await api.post(
                     "/v1/documents",
                     headers=orbit_analyst_hdr,
-                    files={
-                        "file": (
-                            "dek_v1.txt",
-                            b"Pre-rotation protocol ORBIT_DEK_V1_MARKER verification.",
-                            "text/plain",
-                        )
-                    },
+                    files={"file": ("dek_v1.txt", doc_v1_bytes, "text/plain")},
                     data={"title": "Pre-Rotation Doc v1"},
                 )
                 assert doc_v1_resp.status_code == 202, doc_v1_resp.text
+                assert doc_v1_resp.json()["status"] == "ready"
                 doc_v1_id = doc_v1_resp.json()["id"]
 
                 rot_resp = await api.post(
@@ -226,39 +226,49 @@ async def test_phase_11_all_five_runbooks_and_demo_bootstrap(
                 assert rot_replay.headers.get("X-Idempotency-Replayed") == "true"
                 assert rot_replay.json()["key_version"] == rot_data["key_version"]
 
+                doc_v2_bytes = (
+                    b"Orbit Hematology Care Guidelines 2026: Patients scheduled for follow-up "
+                    b"blood draw receive hydration counseling thirty minutes before discharge. "
+                    b"Clinical topic orbitrotationv2beta."
+                )
                 doc_v2_resp = await api.post(
                     "/v1/documents",
                     headers=orbit_analyst_hdr,
-                    files={
-                        "file": (
-                            "dek_v2.txt",
-                            b"Post-rotation protocol ORBIT_DEK_V2_MARKER verification.",
-                            "text/plain",
-                        )
-                    },
+                    files={"file": ("dek_v2.txt", doc_v2_bytes, "text/plain")},
                     data={"title": "Post-Rotation Doc v2"},
                 )
                 assert doc_v2_resp.status_code == 202, doc_v2_resp.text
+                assert doc_v2_resp.json()["status"] == "ready"
                 doc_v2_id = doc_v2_resp.json()["id"]
 
-                # Both pre-rotation and post-rotation documents search & decrypt cleanly!
+                # Both pre-rotation (v1) and post-rotation (>=v2) documents decrypt and search.
+                get_v1 = await api.get(f"/v1/documents/{doc_v1_id}", headers=orbit_analyst_hdr)
+                get_v2 = await api.get(f"/v1/documents/{doc_v2_id}", headers=orbit_analyst_hdr)
+                assert get_v1.status_code == 200 and get_v1.json()["key_version"] == 1
+                assert "orbitrotationv1alpha" in get_v1.text
+                assert (
+                    get_v2.status_code == 200
+                    and get_v2.json()["key_version"] >= rot_data["key_version"]
+                )
+                assert "orbitrotationv2beta" in get_v2.text
+
                 search_v1 = await api.post(
                     "/v1/search",
                     headers=orbit_analyst_hdr,
-                    json={"query": "ORBIT_DEK_V1_MARKER pre-rotation"},
+                    json={"query": "orbitrotationv1alpha", "top_k": 10},
                 )
                 assert search_v1.status_code == 200
                 assert any(r["document_id"] == doc_v1_id for r in search_v1.json()["results"])
-                assert "ORBIT_DEK_V1_MARKER" in search_v1.text
+                assert "orbitrotationv1alpha" in search_v1.text
 
                 search_v2 = await api.post(
                     "/v1/search",
                     headers=orbit_analyst_hdr,
-                    json={"query": "ORBIT_DEK_V2_MARKER post-rotation"},
+                    json={"query": "orbitrotationv2beta", "top_k": 10},
                 )
                 assert search_v2.status_code == 200
                 assert any(r["document_id"] == doc_v2_id for r in search_v2.json()["results"])
-                assert "ORBIT_DEK_V2_MARKER" in search_v2.text
+                assert "orbitrotationv2beta" in search_v2.text
 
                 # --- Runbook 4: Tenant Lifecycle Onboarding -> Crypto-Shredding Offboard ---
                 prov_resp = await api.post(

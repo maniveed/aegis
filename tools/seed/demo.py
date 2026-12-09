@@ -58,7 +58,7 @@ async def _drive_live_demo_traffic(
         for prompt in (
             f"Summarize clinic schedule points in {COLLIDING_DOC_TITLE}.",
             "What care protocol applies when onboarding a patient?",
-            "List operational controls from the quarterly briefing.",
+            "What outpatient discharge steps are covered in the clinic briefing?",
         ):
             r = await client.post(
                 "/v1/chat",
