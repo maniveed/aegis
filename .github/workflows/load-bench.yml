@@ -7,15 +7,6 @@ on:
         description: "Snapshot label (before or after)"
         required: false
         default: "after"
-  push:
-    branches: [main]
-    paths:
-      - "tools/loadtest/**"
-      - "ops/compose/**"
-      - "apps/api/aegis/rag/**"
-      - "apps/api/aegis/core/crypto.py"
-      - "apps/api/aegis/db/repositories.py"
-      - ".github/workflows/load-bench.yml"
 
 jobs:
   k6-benchmark:

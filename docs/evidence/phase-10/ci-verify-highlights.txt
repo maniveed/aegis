@@ -1,0 +1,60 @@
+﻿Lint, type-check, unit tests, and secret scan	Run ruff lint and format checks	2026-12-09T10:34:05.9894981Z All checks passed!
+Lint, type-check, unit tests, and secret scan	Run mypy strict type checks	2026-12-09T10:34:35.8558099Z Success: no issues found in 168 source files
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T10:35:43.3810526Z ================== 161 passed, 4 warnings in 65.52s (0:01:05) ==================
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	﻿2026-12-09T10:35:44.2881503Z ##[group]Run uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:44.2882272Z ^[[36;1muv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95^[[0m
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:44.2915200Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:44.2915465Z env:
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:44.2915722Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:44.2916046Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9470581Z PII Evaluation (380 labelled sentences)
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9471859Z Entity            TP    FP    FN  Precision     Recall       F1
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9472763Z ----------------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9473566Z AADHAAR           30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9474306Z API_KEY           25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9475043Z CARD              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9475730Z EMAIL             35     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9476492Z IBAN              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9477174Z IFSC              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9477848Z JWT               20     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9478508Z MRN               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9479325Z PAN               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9480053Z PERSON            25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9480747Z PHONE             40     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9481439Z UPI               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9482144Z ----------------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T10:35:47.9482910Z MICRO_TOTAL      340     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	﻿2026-12-09T10:35:48.1880840Z ##[group]Run uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.1881957Z ^[[36;1muv run --no-sync python -m tools.eval.guardrails_bench --iterations 60^[[0m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.1923618Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.1923890Z env:
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.1924152Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.1924481Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:48.3717040Z ^[[0;93m2026-12-09 10:35:48.350311519 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0723953Z Guardrails Latency Benchmark (N=60 requests)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0724899Z Layer / Mode             p50 (ms)   p95 (ms)  mean (ms)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0725570Z --------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0726303Z L0_Normalizer               0.032      0.044      0.041
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0726928Z L1_Rules_YAML               0.068      0.095      0.255
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0727529Z L2_ONNX_Classifier          1.117      1.184      1.118
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0728142Z L3_Spotlighting             0.021      0.024      0.022
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0728763Z L4_Ingest_Scan              0.931      0.988      0.935
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0729601Z L5_Output_Guard             0.254      5.255      0.834
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0730259Z Request_Guards_ON           1.509      2.267      1.798
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0730906Z Request_Guards_OFF          0.037      0.044      0.038
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0731529Z --------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T10:35:51.0732183Z Added p95 latency per request (ON - OFF): 2.223 ms
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	﻿2026-12-09T10:35:51.6342964Z ##[group]Run curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6344602Z ^[[36;1mcurl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6345652Z ^[[36;1m  | tar -xz -C /tmp gitleaks^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6346269Z ^[[36;1m/tmp/gitleaks git --no-banner --redact --verbose^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6346994Z ^[[36;1m/tmp/gitleaks dir . --no-banner --redact --verbose^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6396392Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6396853Z env:
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6397298Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:51.6397870Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:53.0035057Z ^[[90m10:35AM^[[0m ^[[32mINF^[[0m ^[[1m53 commits scanned.^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:53.0036024Z ^[[90m10:35AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~3461755 bytes (3.46 MB) in 716ms^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:53.0036719Z ^[[90m10:35AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:54.1647215Z ^[[90m10:35AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~5836400 bytes (5.84 MB) in 694ms^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T10:35:54.1648137Z ^[[90m10:35AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m

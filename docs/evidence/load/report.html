@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AEGIS Phase 10 Load &amp; Performance Report</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 2rem auto;
+    max-width: 960px;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+  .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; }
+  .val { font-size: 1.25rem; font-weight: 700; margin-top: 0.25rem; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>AEGIS Phase 10 - Load &amp; Performance Report</h1>
+<p>Generated UTC: <code>2026-12-09T10:40:19.317969+00:00</code> | Hardware:
+  <code>Linux x86_64 (2 vCPU)</code></p>
+<div class="cards">
+  <div class="card"><div>Baseline p95</div><div class="val">15000.8 -&gt; 196.4 ms</div></div>
+  <div class="card"><div>Throughput Knee</div><div class="val">16 RPS</div></div>
+  <div class="card">
+    <div>Noisy-Neighbor Shift</div>
+    <div class="val">+717.1%</div>
+  </div>
+  <div class="card">
+    <div>Cost / 1k Requests</div>
+    <div class="val">$0.025573</div>
+  </div>
+</div>
+<h2>Latency vs Throughput &amp; Saturation Knee</h2>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="100%" style="max-width:760px;background:#0f172a;border-radius:8px;font-family:ui-monospace,Consolas,monospace">
+<text x="16" y="25" fill="#f8fafc" font-size="13" font-weight="bold">Latency vs Throughput (p95 ms vs Target RPS) with Annotated Saturation Knee</text>
+<line x1="64" y1="42" x2="64" y2="244" stroke="#475569" stroke-width="1"/>
+<line x1="64" y1="244" x2="728" y2="244" stroke="#475569" stroke-width="1"/>
+<line x1="64" y1="237.0" x2="728" y2="237.0" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="70" y="232.0" fill="#f59e0b" font-size="10">400ms p95 budget</text>
+<polyline fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,3" points="105.0,169.1 146.0,68.4 207.5,68.4 289.4,68.4 391.9,68.4 525.1,68.4 678.8,68.4"/>
+<circle cx="105.0" cy="169.1" r="3.5" fill="#ef4444"/>
+<circle cx="146.0" cy="68.4" r="3.5" fill="#ef4444"/>
+<circle cx="207.5" cy="68.4" r="3.5" fill="#ef4444"/>
+<circle cx="289.4" cy="68.4" r="3.5" fill="#ef4444"/>
+<circle cx="391.9" cy="68.4" r="3.5" fill="#ef4444"/>
+<circle cx="525.1" cy="68.4" r="3.5" fill="#ef4444"/>
+<circle cx="678.8" cy="68.4" r="3.5" fill="#ef4444"/>
+<text x="525" y="25" fill="#ef4444" font-size="11">Before (7 RPS)</text>
+<polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="105.0,243.1 146.0,241.0 207.5,137.4 289.4,130.3 391.9,68.4 525.1,68.4 678.8,68.3"/>
+<circle cx="105.0" cy="243.1" r="3.5" fill="#22c55e"/>
+<circle cx="146.0" cy="241.0" r="3.5" fill="#22c55e"/>
+<circle cx="207.5" cy="137.4" r="3.5" fill="#22c55e"/>
+<circle cx="289.4" cy="130.3" r="3.5" fill="#22c55e"/>
+<circle cx="391.9" cy="68.4" r="3.5" fill="#22c55e"/>
+<circle cx="525.1" cy="68.4" r="3.5" fill="#22c55e"/>
+<circle cx="678.8" cy="68.3" r="3.5" fill="#22c55e"/>
+<line x1="146.5" y1="42" x2="146.5" y2="244" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+<text x="152.5" y="58" fill="#38bdf8" font-size="11">Knee: 16 RPS</text>
+<text x="356.0" y="280" fill="#94a3b8" font-size="11">Target RPS</text>
+</svg>
+<h2>Before vs After Optimization</h2>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="100%" style="max-width:760px;background:#0f172a;border-radius:8px;font-family:ui-monospace,Consolas,monospace">
+<text x="16" y="24" fill="#f8fafc" font-size="13" font-weight="bold">Before vs After Optimization (Red = Before | Green = After)</text>
+<text x="16" y="60" fill="#cbd5e1" font-size="11">Baseline p95</text>
+<rect x="155" y="46" width="465.0" height="10" fill="#ef4444" rx="2"/>
+<rect x="155" y="59" width="6.1" height="10" fill="#22c55e" rx="2"/>
+<text x="628" y="61" fill="#e2e8f0" font-size="10">15000.8 -> 196.4 ms</text>
+<text x="16" y="100" fill="#cbd5e1" font-size="11">Baseline p99</text>
+<rect x="155" y="86" width="465.0" height="10" fill="#ef4444" rx="2"/>
+<rect x="155" y="99" width="21.4" height="10" fill="#22c55e" rx="2"/>
+<text x="628" y="101" fill="#e2e8f0" font-size="10">15001.2 -> 690.4 ms</text>
+<text x="16" y="140" fill="#cbd5e1" font-size="11">Guards ON p95</text>
+<rect x="155" y="126" width="465.0" height="10" fill="#ef4444" rx="2"/>
+<rect x="155" y="139" width="3.8" height="10" fill="#22c55e" rx="2"/>
+<text x="628" y="141" fill="#e2e8f0" font-size="10">7393.7 -> 60.9 ms</text>
+<text x="16" y="180" fill="#cbd5e1" font-size="11">200 SSE TTFT p95</text>
+<rect x="155" y="166" width="465.0" height="10" fill="#ef4444" rx="2"/>
+<rect x="155" y="179" width="138.8" height="10" fill="#22c55e" rx="2"/>
+<text x="628" y="181" fill="#e2e8f0" font-size="10">29980.9 -> 8949.0 ms</text>
+<text x="16" y="220" fill="#cbd5e1" font-size="11">Knee Throughput</text>
+<rect x="155" y="206" width="213.7" height="10" fill="#ef4444" rx="2"/>
+<rect x="155" y="219" width="465.0" height="10" fill="#22c55e" rx="2"/>
+<text x="628" y="221" fill="#e2e8f0" font-size="10">7.4 -> 16.1 RPS</text>
+</svg>
+<h2>Soak Memory RSS &amp; PostgreSQL Connections</h2>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="100%" style="max-width:760px;background:#0f172a;border-radius:8px;font-family:ui-monospace,Consolas,monospace">
+<text x="16" y="23" fill="#f8fafc" font-size="13" font-weight="bold">Soak Stability: API RSS Memory (MB, blue) &amp; PG Connections (emerald)</text>
+<line x1="58" y1="38" x2="58" y2="184" stroke="#475569"/>
+<line x1="58" y1="184" x2="704" y2="184" stroke="#475569"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="89.8,62.6 165.7,62.6 243.0,62.4 320.3,62.4 396.2,62.4 473.5,62.4 550.8,62.4 628.2,62.3 704.0,62.3"/>
+<polyline fill="none" stroke="#22c55e" stroke-width="2" points="89.8,62.3 165.7,62.3 243.0,62.3 320.3,62.3 396.2,62.3 473.5,62.3 550.8,62.3 628.2,62.3 704.0,62.3"/>
+<text x="555" y="23" fill="#94a3b8" font-size="10">Peak RSS 1609.8MB | Peak PG 37</text>
+</svg>
+<h2>Hybrid Retrieval EXPLAIN (ANALYZE, BUFFERS)</h2>
+<pre>Limit  (cost=31.88..31.89 rows=6 width=62) (actual time=0.149..0.150 rows=6 loops=1)
+  Buffers: shared hit=68
+  -&gt;  Sort  (cost=31.88..31.98 rows=42 width=62) (actual time=0.148..0.149 rows=6 loops=1)
+        Sort Key: ((c.embedding &lt;=&gt; &#x27;[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.223607,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.223607,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.894427,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.223607,0,0,0,0,0,0,0,0,0.223607,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]&#x27;::vector))
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=68
+        -&gt;  Result  (cost=5.15..31.13 rows=42 width=62) (actual time=0.029..0.140 rows=42 loops=1)
+              One-Time Filter: ((NULLIF(current_setting(&#x27;app.tenant_id&#x27;::text, true), &#x27;&#x27;::text))::uuid = &#x27;c22935e8-05d4-4bd4-893d-994f7b39891c&#x27;::uuid)
+              Buffers: shared hit=68
+              -&gt;  Hash Join  (cost=5.15..31.02 rows=42 width=856) (actual time=0.025..0.091 rows=42 loops=1)
+                    Hash Cond: (c.document_id = d.id)
+                    Buffers: shared hit=28
+                    -&gt;  Seq Scan on chunks c  (cost=0.00..25.75 rows=42 width=854) (actual time=0.004..0.064 rows=42 loops=1)
+                          Filter: ((quarantined IS FALSE) AND (tenant_id = &#x27;c22935e8-05d4-4bd4-893d-994f7b39891c&#x27;::uuid))
+                          Rows Removed by Filter: 98
+                          Buffers: shared hit=24
+                    -&gt;  Hash  (cost=4.88..4.88 rows=21 width=66) (actual time=0.015..0.015 rows=21 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                          Buffers: shared hit=4
+                          -&gt;  Seq Scan on documents d  (cost=0.00..4.88 rows=21 width=66) (actual time=0.002..0.011 rows=21 loops=1)
+                                Filter: (tenant_id = &#x27;c22935e8-05d4-4bd4-893d-994f7b39891c&#x27;::uuid)
+                                Rows Removed by Filter: 49
+                                Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.165 ms
+Execution Time: 0.168 ms</pre>
+</body>
+</html>
