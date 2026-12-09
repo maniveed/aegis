@@ -22,6 +22,7 @@ from tools.loadtest.report import (
 from tools.loadtest.runner import _parse_standard_scenario, _parse_stress_steps
 
 from aegis.core.config import Settings
+from aegis.core.redaction import scrub_sensitive_text
 from aegis.main import create_app
 from aegis.privacy.recognizers import FastSpacyNlpEngine, build_presidio_analyzer
 from aegis.privacy.service import PiiEngine
@@ -263,3 +264,10 @@ def test_fast_spacy_clean_cache_and_non_sse_gzip() -> None:
     r_sse = client.get("/_test/sse", headers={"Accept-Encoding": "gzip"})
     assert r_sse.status_code == 200
     assert "content-encoding" not in r_sse.headers
+
+    # Random UUIDs whose trailing 12 chars are all digits must never be Aadhaar-redacted.
+    assert scrub_sensitive_text("tenant 146aeb4a-4e5f-4cd2-bc1a-612732270457") == (
+        "tenant 146aeb4a-4e5f-4cd2-bc1a-612732270457"
+    )
+    assert scrub_sensitive_text("aadhaar 2345 6789 0123") == "aadhaar [REDACTED:AADHAAR]"
+    assert scrub_sensitive_text("call +91 9876543210") == "call [REDACTED:PHONE]"

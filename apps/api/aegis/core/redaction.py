@@ -33,6 +33,8 @@ _FORBIDDEN_KEY_SUBSTRINGS: tuple[str, ...] = (
     "body",
 )
 
+_UUID_PREFIX_LB = r"(?<![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-)"
+
 _SCRUB_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"ae_live_[A-Za-z0-9_-]{6,}"), "[REDACTED:API_KEY]"),
     (
@@ -44,12 +46,18 @@ _SCRUB_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
         "[REDACTED:JWT]",
     ),
     (re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b"), "[REDACTED:PAN]"),
-    (re.compile(r"\b[2-9][0-9]{3}(?:[\s-]?[0-9]{4}){2}\b"), "[REDACTED:AADHAAR]"),
+    (
+        re.compile(_UUID_PREFIX_LB + r"\b[2-9][0-9]{3}(?:[\s-]?[0-9]{4}){2}\b"),
+        "[REDACTED:AADHAAR]",
+    ),
     (
         re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
         "[REDACTED:EMAIL]",
     ),
-    (re.compile(r"(?:(?:\+91|91)[\s-]?)?[6-9][0-9]{9}\b"), "[REDACTED:PHONE]"),
+    (
+        re.compile(_UUID_PREFIX_LB + r"(?:(?:\+91|91)[\s-]?|\b)[6-9][0-9]{9}\b"),
+        "[REDACTED:PHONE]",
+    ),
 )
 
 
