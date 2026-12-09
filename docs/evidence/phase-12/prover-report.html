@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AEGIS Tenant Isolation Prover Report</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 2rem auto;
+    max-width: 1100px;
+    color: #0f172a;
+    background: #f8fafc;
+  }
+  h1 { margin-bottom: 0.25rem; }
+  .meta { color: #475569; margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .card .label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; }
+  .card .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.25rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+  }
+  th, td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+    font-size: 0.9rem;
+  }
+  th { background: #f1f5f9; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>AEGIS Phase 02 &mdash; Tenant Isolation Prover Report</h1>
+  <div class="meta">
+    Generated UTC: <code>2026-12-09T18:43:33.373988+00:00</code> &middot;
+    PostgreSQL: <code>16.16 (Debian 16.16-1.pgdg13+1)</code> &middot;
+    Runtime DB Role: <code>aegis_app</code>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="label">Overall Status</div>
+      <div class="value" style="color:#166534">100% PASS</div>
+    </div>
+    <div class="card">
+      <div class="label">Checks Passed</div>
+      <div class="value">12 / 12</div>
+    </div>
+    <div class="card">
+      <div class="label">Hypothesis Examples</div>
+      <div class="value">15 &times; 8</div>
+    </div>
+    <div class="card">
+      <div class="label">RLS Mutation Caught</div>
+      <div class="value">True</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Vector</th>
+        <th>Layer</th>
+        <th>Assertion</th>
+        <th>Status</th>
+        <th>Duration</th>
+        <th>Evidence Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>MUTATION_DROP_RLS</code></td><td>CI Guard</td><td>Mutation test: temporarily drop RLS and confirm Prover fails</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>53.0 ms</td><td>caught_by_lint=True, caught_by_query=True, restored_verified=True</td></tr>
+<tr><td><code>HYPOTHESIS_STATEFUL</code></td><td>L2 / L3 / L6</td><td>Hypothesis stateful multi-tenant property machine</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>782.7 ms</td><td>Verified 15 randomized traces x 8 steps against strict per-tenant oracle.</td></tr>
+<tr><td><code>SCHEMA_LINT</code></td><td>Catalog</td><td>Every app.* table enforces FORCE RLS &amp; zero BYPASSRLS roles exist</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>4.1 ms</td><td>Verified 19 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*</td></tr>
+<tr><td><code>V1_RAW_SQL_NO_TENANT</code></td><td>L1 / L2</td><td>Raw aegis_app queries without app.tenant_id return 0 rows</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>5.5 ms</td><td>0 rows returned across [&#x27;users&#x27;, &#x27;api_keys&#x27;, &#x27;tenant_keys&#x27;, &#x27;documents&#x27;, &#x27;chunks&#x27;, &#x27;conversations&#x27;, &#x27;messages&#x27;, &#x27;canaries&#x27;, &#x27;ingest_jobs&#x27;, &#x27;pii_vault&#x27;, &#x27;audit_log&#x27;, &#x27;guardrail_policies&#x27;, &#x27;guardrail_events&#x27;, &#x27;usage_events&#x27;, &#x27;cost_ledger&#x27;, &#x27;tenant_budgets&#x27;, &#x27;monthly_statements&#x27;, &#x27;idempotency_records&#x27;, &#x27;tenant_rate_limits&#x27;] without tenant context; direct platform.tenants SELECT denied.</td></tr>
+<tr><td><code>V2_POOL_POISONING</code></td><td>L2</td><td>Transaction-local set_config prevents pooled connection poisoning</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>3.4 ms</td><td>Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.</td></tr>
+<tr><td><code>V3_CROSS_TENANT_DML_SPOOF</code></td><td>L2 / L3</td><td>RLS WITH CHECK blocks cross-tenant INSERT and UPDATE reassignment</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>2.9 ms</td><td>Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.</td></tr>
+<tr><td><code>V4_COMPOSITE_FK_HIJACK</code></td><td>L4</td><td>Composite (tenant_id, parent_id) FKs prevent cross-tenant linking</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>7.2 ms</td><td>Composite FKs rejected cross-tenant Chunk-&gt;Document, Conversation-&gt;User, Message-&gt;Conversation, IngestJob-&gt;Document, and PiiVault-&gt;Conversation links independently of RLS.</td></tr>
+<tr><td><code>V5_API_IDOR_UNIFORM_404</code></td><td>L3 / L5</td><td>Cross-tenant GET/DELETE returns identical 404 and hides colliding titles</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>135.8 ms</td><td>Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.</td></tr>
+<tr><td><code>V6_SPOOF_HEADER_BODY_IGNORED</code></td><td>L1 / Rule Zero</td><td>Spoofed tenant headers, query params, and JSON body fields are ignored</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>108.7 ms</td><td>Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.</td></tr>
+<tr><td><code>V7_CIPHERTEXT_COPY_AAD_FAIL</code></td><td>L6</td><td>Copying encrypted column bytes between tenants fails GCM authentication</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>84.2 ms</td><td>AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.</td></tr>
+<tr><td><code>V9_EVENTS_SSE_ISOLATION</code></td><td>L3 / Telemetry</td><td>Live /v1/events SSE stream delivers strictly caller tenant telemetry</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>190.0 ms</td><td>/v1/events SSE delivered 1 Vertex event(s) and 0 Orbit event(s).</td></tr>
+<tr><td><code>V8_ROTATION_AND_CRYPTO_SHRED</code></td><td>L6</td><td>Key rotation &amp; crypto-shredding destroys tenant data without affecting peers</td><td><span style='background:#14532d;color:#bbf7d0;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;'>PASS</span></td><td>135.3 ms</td><td>Rotated Orbit DEK v1-&gt;v2, crypto-shredded Orbit keys (v1 &amp; v2 unreadable), Vertex unaffected.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

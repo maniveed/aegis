@@ -1,0 +1,13 @@
+# Security Workflow Highlights — Run 48374383740 (commit ead98a4 / v1.0.0, conclusion=success)
+# Jobs: SAST/License/Audit/Hadolint/Trivy-FS (1m17s) + Container/Trivy-Image/Syft (2m35s)
+
+License audit passed: 171 packages audited, 0 denied.
+No known vulnerabilities found
+6:29PM INF no leaks found
+ops/compose/Dockerfile:55 DL3066 info: Non-numeric user-id may not be resolvable by host system
+Running Trivy with options: trivy fs .
+Container runtime user: aegis
+Running Trivy with options: trivy image aegis-api:security-scan
+Artifact security-spdx-sbom has been successfully uploaded! Final size is 410042 bytes. Artifact ID is 16319581168
+Trivy uv.lock (uv): 1 targets scanned, nonzero_CRITICAL_HIGH_fixed=0
+Trivy aegis-api:security-scan (debian 13.8) (debian): 136 targets scanned, nonzero_CRITICAL_HIGH_fixed=0
