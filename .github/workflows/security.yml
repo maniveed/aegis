@@ -1,0 +1,128 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-dependencies:
+    name: SAST, license compliance, dependency audit, Dockerfile lint, and FS Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync frozen dependencies
+        run: uv sync --frozen
+
+      - name: Audit Python package licenses
+        run: uv run --no-sync python -m tools.check_licenses
+
+      - name: Run Bandit SAST scan
+        run: uv run --no-sync bandit -r apps tools -ll -q
+
+      - name: Export pinned PyPI dependencies and run pip-audit
+        run: |
+          uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements-all.txt
+          grep -v '^en-core-web-sm @' /tmp/requirements-all.txt > /tmp/requirements-pypi.txt
+          uv run --no-sync pip-audit -r /tmp/requirements-pypi.txt --strict --disable-pip --no-deps
+
+      - name: Scan git history and workspace for secrets with gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --redact --verbose
+          /tmp/gitleaks dir . --no-banner --redact --verbose
+
+      - name: Lint production Dockerfile with Hadolint
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: ops/compose/Dockerfile
+          failure-threshold: error
+
+      - name: Run Trivy filesystem vulnerability and misconfiguration scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: "."
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  container-image-security:
+    name: Container hardening check, Trivy image scan, and Syft SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build production API image locally
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ops/compose/Dockerfile
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: aegis-api:security-scan
+
+      - name: Verify non-root user and shell-less runtime image
+        run: |
+          uid=$(docker inspect --format='{{.Config.User}}' aegis-api:security-scan)
+          echo "Container runtime user: $uid"
+          echo "$uid" | grep -E '^(10001|aegis)$'
+          if docker run --rm --entrypoint /bin/sh aegis-api:security-scan -c "id" 2>/dev/null; then
+            echo "ERROR: /bin/sh is still present inside runtime container"
+            exit 1
+          fi
+          if docker run --rm --entrypoint /bin/bash aegis-api:security-scan -c "id" 2>/dev/null; then
+            echo "ERROR: /bin/bash is still present inside runtime container"
+            exit 1
+          fi
+
+      - name: Scan built image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: aegis-api:security-scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Generate SPDX SBOM with Syft
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: aegis-api:security-scan
+          format: spdx-json
+          output-file: aegis-api.spdx.json
+
+      - name: Upload Syft SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-spdx-sbom
+          path: aegis-api.spdx.json
+          retention-days: 14

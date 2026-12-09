@@ -1,0 +1,169 @@
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "ops/terraform/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ops/terraform/**"
+      - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target Terraform environment
+        required: false
+        default: demo
+        type: choice
+        options:
+          - dev
+          - demo
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  lint-and-plan:
+    name: Format, validate, tflint, Checkov, and plan summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TARGET_ENV: ${{ github.event.inputs.environment || 'demo' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "<1.13.0"
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform -chdir=ops/terraform fmt -check -recursive
+
+      - name: Initialize without backend and validate all environments
+        run: |
+          for env in dev demo; do
+            echo "=== Validating ops/terraform/envs/${env} ==="
+            terraform -chdir="ops/terraform/envs/${env}" init -backend=false -input=false
+            terraform -chdir="ops/terraform/envs/${env}" validate -no-color
+          done
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: latest
+
+      - name: Run TFLint across modules and environments
+        run: |
+          tflint --init --config="$PWD/ops/terraform/.tflint.hcl"
+          for dir in ops/terraform/modules/* ops/terraform/envs/*; do
+            echo "=== TFLint $dir ==="
+            tflint --config="$PWD/ops/terraform/.tflint.hcl" --chdir="$dir"
+          done
+
+      - name: Run Checkov IaC security scan
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.1347.0
+        with:
+          directory: ops/terraform
+          framework: terraform
+          compact: true
+          quiet: true
+          soft_fail: false
+          skip_results_upload: true
+
+      - name: Configure AWS credentials via OIDC (when AWS_TERRAFORM_ROLE_ARN is set)
+        if: vars.AWS_TERRAFORM_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ap-south-1
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+
+      - name: Run live Terraform plan or generate offline validation plan summary
+        id: tf_plan
+        run: |
+          if [ -n "${{ vars.AWS_TERRAFORM_ROLE_ARN }}" ]; then
+            terraform -chdir="ops/terraform/envs/${TARGET_ENV}" init -input=false
+            terraform -chdir="ops/terraform/envs/${TARGET_ENV}" plan \
+              -var-file="${TARGET_ENV}.tfvars" \
+              -no-color -input=false -out=/tmp/tfplan.bin | tee /tmp/tfplan.txt
+          else
+            {
+              echo "### Offline Validation Plan Summary (\`envs/${TARGET_ENV}\`)"
+              echo ""
+              echo "- **AWS OIDC Role (`AWS_TERRAFORM_ROLE_ARN`)**: not configured in repository variables; executed offline \`fmt\`, \`validate\`, \`tflint\`, and \`Checkov\` gates across \`dev\` and \`demo\`."
+              echo ""
+              echo "#### Modules & Resources Defined"
+              for f in ops/terraform/modules/*/main.tf ops/terraform/envs/*/main.tf; do
+                grep -E '^resource |^module ' "$f" | sed "s|^|- \`$f\`: |" || true
+              done
+            } > /tmp/tfplan.txt
+            cat /tmp/tfplan.txt
+          fi
+          {
+            echo "plan_summary<<EOF"
+            head -n 200 /tmp/tfplan.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Post or update Terraform plan comment on Pull Request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const marker = '<!-- aegis-terraform-plan -->';
+            const body = `${marker}\n#### Terraform Plan (${process.env.TARGET_ENV})\n\n${{ toJSON(steps.tf_plan.outputs.plan_summary) }}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+  apply:
+    name: Terraform Apply (Manual Approval Required)
+    needs: lint-and-plan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_TERRAFORM_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: demo-apply
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "<1.13.0"
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ap-south-1
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+
+      - name: Apply demo infrastructure
+        run: |
+          terraform -chdir=ops/terraform/envs/demo init -input=false
+          terraform -chdir=ops/terraform/envs/demo apply -var-file=demo.tfvars -auto-approve -input=false

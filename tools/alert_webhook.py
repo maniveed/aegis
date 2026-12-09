@@ -46,7 +46,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
     captured: list[dict[str, Any]] = []
-    server = HTTPServer(("0.0.0.0", args.port), make_handler(Path(args.out), captured))  # noqa: S104
+    server = HTTPServer(
+        ("0.0.0.0", args.port),  # noqa: S104  # nosec B104
+        make_handler(Path(args.out), captured),
+    )
     server.serve_forever()
     return 0
 

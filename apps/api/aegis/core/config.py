@@ -40,8 +40,9 @@ class Settings(BaseSettings):
     service_version: str = "0.1.0"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
-    api_host: str = "0.0.0.0"  # noqa: S104 - container bind address by config
+    api_host: str = "0.0.0.0"  # noqa: S104  # nosec B104
     api_port: int = Field(default=8000, ge=1, le=65535)
+    web_concurrency: int = Field(default=4, ge=1, le=32)
     max_body_size_bytes: int = Field(default=1_048_576, ge=1024)
     gzip_enabled: bool = True
     gzip_minimum_size: int = Field(default=512, ge=128, le=65536)

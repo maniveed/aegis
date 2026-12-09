@@ -1,0 +1,175 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-sign-and-release:
+    name: Build, Trivy gate, push GHCR, Syft SBOM, Cosign sign/verify, and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compute lowercase GHCR image name
+        run: |
+          repo_lower="${GITHUB_REPOSITORY,,}"
+          echo "IMAGE_NAME=ghcr.io/${repo_lower}/aegis-api" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata and tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=tag
+            type=sha,prefix=sha-
+
+      - name: Build local release candidate for Trivy gate
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ops/compose/Dockerfile
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: aegis-api:release-candidate
+
+      - name: Scan release candidate with Trivy before registry push
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: aegis-api:release-candidate
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Push production image to GHCR
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ops/compose/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Generate SPDX SBOM from pushed GHCR digest
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: aegis-api-release.spdx.json
+
+      - name: Upload release SPDX SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-spdx-sbom
+          path: aegis-api-release.spdx.json
+          retention-days: 30
+
+      - name: Install Cosign for keyless OIDC image signing
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign GHCR digest keyless with Cosign and attest SPDX SBOM
+        env:
+          IMAGE_DIGEST_REF: ${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}
+        run: |
+          cosign sign --yes "$IMAGE_DIGEST_REF"
+          cosign attest --yes --predicate aegis-api-release.spdx.json --type spdxjson "$IMAGE_DIGEST_REF"
+
+      - name: Generate GitHub build provenance attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Verify Cosign signature and boot pulled digest smoke test
+        env:
+          IMAGE_DIGEST_REF: ${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}
+        run: |
+          cosign verify \
+            --certificate-identity-regexp="^https://github\.com/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@.*$" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+            "$IMAGE_DIGEST_REF"
+          cosign verify-attestation \
+            --type spdxjson \
+            --certificate-identity-regexp="^https://github\.com/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@.*$" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+            "$IMAGE_DIGEST_REF" > /dev/null
+          docker pull "$IMAGE_DIGEST_REF"
+          cid=$(docker run -d -p 18000:8000 \
+            -e AEGIS_ENV=ci \
+            -e AEGIS_VERIFY_DB_ROLE_ON_STARTUP=false \
+            -e AEGIS_OTEL_ENABLED=false \
+            "$IMAGE_DIGEST_REF")
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:18000/v1/healthz | grep '"status":"ok"'; then
+              echo "Pulled signed digest passed /v1/healthz"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$cid"
+          exit 1
+
+      - name: Configure AWS credentials for ECS deployment (optional)
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ap-south-1
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+
+      - name: Deploy digest to ECS and rollback automatically if smoke test fails
+        if: vars.AWS_DEPLOY_ROLE_ARN != ''
+        env:
+          CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME || 'aegis-demo' }}
+          SERVICE_NAME: ${{ vars.ECS_SERVICE_NAME || 'aegis-demo-api' }}
+          IMAGE_DIGEST_REF: ${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}
+          SMOKE_URL: ${{ vars.AEGIS_DEPLOY_URL }}
+        run: |
+          prev_td=$(aws ecs describe-services --cluster "$CLUSTER_NAME" --services "$SERVICE_NAME" --query 'services[0].taskDefinition' --output text)
+          echo "Previous task definition: $prev_td"
+          aws ecs describe-task-definition --task-definition "$prev_td" --query 'taskDefinition' > /tmp/td.json
+          python3 -c '
+          import json, os
+          td = json.load(open("/tmp/td.json"))
+          for k in ("taskDefinitionArn", "revision", "status", "requiresAttributes", "compatibilities", "registeredAt", "registeredBy"):
+              td.pop(k, None)
+          td["containerDefinitions"][0]["image"] = os.environ["IMAGE_DIGEST_REF"]
+          json.dump(td, open("/tmp/td-new.json", "w"))
+          '
+          new_td=$(aws ecs register-task-definition --cli-input-json file:///tmp/td-new.json --query 'taskDefinition.taskDefinitionArn' --output text)
+          aws ecs update-service --cluster "$CLUSTER_NAME" --service "$SERVICE_NAME" --task-definition "$new_td"
+          if ! aws ecs wait services-stable --cluster "$CLUSTER_NAME" --services "$SERVICE_NAME" || ! curl -sf "${SMOKE_URL%/}/v1/healthz"; then
+            echo "Deploy smoke check failed; rolling back to $prev_td"
+            aws ecs update-service --cluster "$CLUSTER_NAME" --service "$SERVICE_NAME" --task-definition "$prev_td" --force-new-deployment
+            exit 1
+          fi

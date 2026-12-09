@@ -1,0 +1,5 @@
+bucket         = "aegis-tfstate-<account-id>-ap-south-1"
+key            = "envs/demo/terraform.tfstate"
+region         = "ap-south-1"
+dynamodb_table = "aegis-tfstate-locks"
+encrypt        = true

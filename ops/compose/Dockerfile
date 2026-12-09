@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -17,26 +17,37 @@ COPY apps ./apps
 RUN uv sync --frozen --no-dev --no-editable
 
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime
+
+LABEL org.opencontainers.image.title="AEGIS Multi-Tenant AI Gateway" \
+      org.opencontainers.image.description="Hardened multi-tenant AI API gateway and worker" \
+      org.opencontainers.image.source="https://github.com/maniveed/aegis" \
+      org.opencontainers.image.licenses="MIT"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
+WORKDIR /app
+
 RUN groupadd --gid 10001 aegis \
     && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin aegis
-
-WORKDIR /app
 
 COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
 COPY --chown=10001:10001 alembic.ini ./
 COPY --chown=10001:10001 apps/api/aegis/db/migrations ./apps/api/aegis/db/migrations
+COPY --chown=10001:10001 tools/__init__.py ./tools/__init__.py
+COPY --chown=10001:10001 tools/alert_webhook.py ./tools/alert_webhook.py
+
+# Strip interactive shell tools from the final runtime image while preserving exec-form commands.
+RUN rm -f /bin/sh /bin/dash /bin/bash /usr/bin/sh /usr/bin/dash /usr/bin/bash /usr/bin/curl /usr/bin/wget \
+    && rm -rf /var/lib/apt/lists/*
 
 USER aegis
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/readyz', timeout=2)"]
 
-CMD ["sh", "-c", "exec uvicorn aegis.main:create_app --factory --host 0.0.0.0 --port 8000 --workers ${AEGIS_WEB_CONCURRENCY:-4} --loop uvloop --http httptools --backlog 2048"]
+CMD ["python", "-m", "aegis.entrypoint"]

@@ -1,0 +1,5319 @@
+{
+  "components": {
+    "schemas": {
+      "AllocatePoolRequest": {
+        "description": "Create and allocate a shared monthly infrastructure pool using largest-remainder.",
+        "properties": {
+          "period": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period",
+            "type": "string"
+          },
+          "pool_micros": {
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Pool Micros",
+            "type": "integer"
+          },
+          "pool_name": {
+            "default": "shared-infra",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Pool Name",
+            "type": "string"
+          },
+          "weight_cpu_ms": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Weight Cpu Ms",
+            "type": "integer"
+          },
+          "weight_requests": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Weight Requests",
+            "type": "integer"
+          },
+          "weight_stored_mib": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Weight Stored Mib",
+            "type": "integer"
+          },
+          "weight_tokens": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Weight Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "pool_micros"
+        ],
+        "title": "AllocatePoolRequest",
+        "type": "object"
+      },
+      "AllocatePoolResponse": {
+        "description": "Largest-remainder allocation result verifying sum(shares) == pool_micros.",
+        "properties": {
+          "allocated_sum_micros": {
+            "title": "Allocated Sum Micros",
+            "type": "integer"
+          },
+          "ledger_rows_written": {
+            "title": "Ledger Rows Written",
+            "type": "integer"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "pool_id": {
+            "format": "uuid",
+            "title": "Pool Id",
+            "type": "string"
+          },
+          "pool_micros": {
+            "title": "Pool Micros",
+            "type": "integer"
+          },
+          "pool_name": {
+            "title": "Pool Name",
+            "type": "string"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/TenantAllocationShare"
+            },
+            "title": "Shares",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pool_id",
+          "period",
+          "pool_name",
+          "pool_micros",
+          "allocated_sum_micros",
+          "ledger_rows_written",
+          "shares"
+        ],
+        "title": "AllocatePoolResponse",
+        "type": "object"
+      },
+      "ApiKeySummary": {
+        "description": "Non-secret API key metadata returned by listing endpoints.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "role",
+          "scopes",
+          "expires_at",
+          "revoked_at",
+          "created_at"
+        ],
+        "title": "ApiKeySummary",
+        "type": "object"
+      },
+      "AuditLogEntryResponse": {
+        "description": "Single immutable tamper-chained audit log record for caller's tenant.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "hash": {
+            "title": "Hash",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "payload_hash": {
+            "title": "Payload Hash",
+            "type": "string"
+          },
+          "prev_hash": {
+            "title": "Prev Hash",
+            "type": "string"
+          },
+          "resource": {
+            "title": "Resource",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "actor",
+          "action",
+          "resource",
+          "trace_id",
+          "payload_hash",
+          "prev_hash",
+          "hash",
+          "ts"
+        ],
+        "title": "AuditLogEntryResponse",
+        "type": "object"
+      },
+      "CanaryOutputPolicyConfig": {
+        "description": "L5 canary tripwire action and alert severity.",
+        "properties": {
+          "action": {
+            "default": "block",
+            "enum": [
+              "block",
+              "flag"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "severity": {
+            "default": "critical",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "title": "CanaryOutputPolicyConfig",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "description": "Chat payload traversing the 12-stage RAG pipeline inside verified TenantContext.",
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "format_preserving_pii": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format Preserving Pii"
+          },
+          "max_tokens": {
+            "default": 1024,
+            "maximum": 8192.0,
+            "minimum": 1.0,
+            "title": "Max Tokens",
+            "type": "integer"
+          },
+          "model_alias": {
+            "default": "fast",
+            "enum": [
+              "fast",
+              "balanced",
+              "reasoning",
+              "local"
+            ],
+            "title": "Model Alias",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "stream": {
+            "default": false,
+            "title": "Stream",
+            "type": "boolean"
+          },
+          "temperature": {
+            "default": 0.2,
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "top_k": {
+            "default": 6,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "ChatResponse": {
+        "description": "Non-streaming chat completion carrying citations, provider info, and stage verdicts.",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "budget_degraded": {
+            "default": false,
+            "title": "Budget Degraded",
+            "type": "boolean"
+          },
+          "citations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "fallback_used": {
+            "title": "Fallback Used",
+            "type": "boolean"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ChatUsageResponse"
+          },
+          "verdicts": {
+            "items": {
+              "$ref": "#/components/schemas/VerdictSummaryResponse"
+            },
+            "title": "Verdicts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "message_id",
+          "answer",
+          "citations",
+          "provider",
+          "model",
+          "fallback_used",
+          "usage",
+          "verdicts"
+        ],
+        "title": "ChatResponse",
+        "type": "object"
+      },
+      "ChatUsageResponse": {
+        "description": "Provider-reported or estimated token usage counts.",
+        "properties": {
+          "estimated": {
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "tokens_cached": {
+            "title": "Tokens Cached",
+            "type": "integer"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tokens_in",
+          "tokens_out",
+          "tokens_cached",
+          "estimated"
+        ],
+        "title": "ChatUsageResponse",
+        "type": "object"
+      },
+      "ChunkResponse": {
+        "description": "Decrypted document chunk ordered sequentially within a document.",
+        "properties": {
+          "chunk_index": {
+            "title": "Chunk Index",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "token_count": {
+            "title": "Token Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "chunk_index",
+          "key_version",
+          "token_count",
+          "text"
+        ],
+        "title": "ChunkResponse",
+        "type": "object"
+      },
+      "ClassifierPolicyConfig": {
+        "description": "Threshold and enablement settings for the L2 ONNX injection classifier.",
+        "properties": {
+          "block_above": {
+            "default": 0.92,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Block Above",
+            "type": "number"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "flag_above": {
+            "default": 0.7,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Flag Above",
+            "type": "number"
+          }
+        },
+        "title": "ClassifierPolicyConfig",
+        "type": "object"
+      },
+      "ClosePeriodRequest": {
+        "description": "Execute deterministic monthly close across all active tenants for YYYY-MM.",
+        "properties": {
+          "period": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "title": "ClosePeriodRequest",
+        "type": "object"
+      },
+      "ClosedTenantChecksum": {
+        "description": "Closed monthly statement checksum metadata for a single tenant.",
+        "properties": {
+          "pdf_sha256": {
+            "title": "Pdf Sha256",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "statement_sha256": {
+            "title": "Statement Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_slug": {
+            "title": "Tenant Slug",
+            "type": "string"
+          },
+          "total_cost_micros": {
+            "title": "Total Cost Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "tenant_slug",
+          "period",
+          "total_cost_micros",
+          "statement_sha256",
+          "pdf_sha256"
+        ],
+        "title": "ClosedTenantChecksum",
+        "type": "object"
+      },
+      "ConversationResponse": {
+        "description": "Conversation summary returned to the owning tenant.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model_alias": {
+            "title": "Model Alias",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "title",
+          "model_alias",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ConversationResponse",
+        "type": "object"
+      },
+      "CostAlertResponse": {
+        "description": "Non-PII budget threshold, anomaly (z > 3), or reconciliation (>1%) alert.",
+        "properties": {
+          "alert_kind": {
+            "title": "Alert Kind",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details_json": {
+            "additionalProperties": true,
+            "title": "Details Json",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metric_value": {
+            "title": "Metric Value",
+            "type": "integer"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "threshold_value": {
+            "title": "Threshold Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "alert_kind",
+          "period",
+          "severity",
+          "metric_value",
+          "threshold_value",
+          "details_json",
+          "created_at"
+        ],
+        "title": "CostAlertResponse",
+        "type": "object"
+      },
+      "CreateApiKeyRequest": {
+        "description": "Payload to mint a scoped, expiring API key within the caller's tenant.",
+        "properties": {
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 90,
+            "title": "Expires In Days"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "default": "service",
+            "enum": [
+              "service",
+              "member",
+              "analyst",
+              "finance_viewer",
+              "platform_admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CreateApiKeyRequest",
+        "type": "object"
+      },
+      "CreateApiKeyResponse": {
+        "description": "Creation response containing plaintext_key returned exactly once.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plaintext_key": {
+            "title": "Plaintext Key",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "role",
+          "scopes",
+          "expires_at",
+          "revoked_at",
+          "created_at",
+          "plaintext_key"
+        ],
+        "title": "CreateApiKeyResponse",
+        "type": "object"
+      },
+      "CreateConversationRequest": {
+        "description": "Payload to start a conversation thread bound to caller's TenantContext.",
+        "properties": {
+          "model_alias": {
+            "default": "fast",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Model Alias",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CreateConversationRequest",
+        "type": "object"
+      },
+      "DocumentDetailResponse": {
+        "description": "Full decrypted document body paired with ordered decrypted chunks.",
+        "properties": {
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkResponse"
+            },
+            "title": "Chunks",
+            "type": "array"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "mime_type",
+          "key_version",
+          "content_sha256",
+          "status",
+          "created_at",
+          "updated_at",
+          "content",
+          "chunks"
+        ],
+        "title": "DocumentDetailResponse",
+        "type": "object"
+      },
+      "DocumentStatusResponse": {
+        "description": "Asynchronous ingestion progress for a tenant document.",
+        "properties": {
+          "chunk_count": {
+            "title": "Chunk Count",
+            "type": "integer"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_status": {
+            "title": "Document Status",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "job_status": {
+            "title": "Job Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "job_id",
+          "document_status",
+          "job_status",
+          "chunk_count",
+          "error_code",
+          "updated_at"
+        ],
+        "title": "DocumentStatusResponse",
+        "type": "object"
+      },
+      "DocumentSummary": {
+        "description": "Non-secret document metadata returned by paginated listing.",
+        "properties": {
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "mime_type",
+          "key_version",
+          "content_sha256",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DocumentSummary",
+        "type": "object"
+      },
+      "DocumentUploadResponse": {
+        "description": "Acknowledgement returned for multipart document uploads queued for Celery ingestion.",
+        "properties": {
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "title",
+          "filename",
+          "mime_type",
+          "content_sha256",
+          "status",
+          "deduplicated"
+        ],
+        "title": "DocumentUploadResponse",
+        "type": "object"
+      },
+      "FeatureUsageItem": {
+        "description": "Per-feature resource counters inside a tenant billing period.",
+        "properties": {
+          "cpu_ms": {
+            "title": "Cpu Ms",
+            "type": "integer"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "requests_count": {
+            "title": "Requests Count",
+            "type": "integer"
+          },
+          "stored_bytes": {
+            "title": "Stored Bytes",
+            "type": "integer"
+          },
+          "tokens_cached": {
+            "title": "Tokens Cached",
+            "type": "integer"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature",
+          "requests_count",
+          "tokens_in",
+          "tokens_out",
+          "tokens_cached",
+          "cpu_ms",
+          "stored_bytes"
+        ],
+        "title": "FeatureUsageItem",
+        "type": "object"
+      },
+      "GuardrailEventResponse": {
+        "description": "Masked guardrail verdict event emitted across L0-L5.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "chunk_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Id"
+          },
+          "classifier_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classifier Score"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "masked_excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masked Excerpt"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "action",
+          "severity",
+          "reason_codes",
+          "classifier_score",
+          "masked_excerpt",
+          "policy_version",
+          "request_id",
+          "conversation_id",
+          "document_id",
+          "chunk_id",
+          "created_at"
+        ],
+        "title": "GuardrailEventResponse",
+        "type": "object"
+      },
+      "GuardrailPolicyResponse": {
+        "description": "Signed active YAML guardrail policy state for the caller's TenantContext.",
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "parsed": {
+            "$ref": "#/components/schemas/TenantGuardrailPolicy"
+          },
+          "policy_yaml": {
+            "title": "Policy Yaml",
+            "type": "string"
+          },
+          "signature_hmac": {
+            "title": "Signature Hmac",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "key_id",
+          "signature_hmac",
+          "policy_yaml",
+          "parsed"
+        ],
+        "title": "GuardrailPolicyResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Liveness response payload.",
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "InfraPoolSummary": {
+        "description": "Shared infrastructure pool definition and allocation status.",
+        "properties": {
+          "allocated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "pool_micros": {
+            "title": "Pool Micros",
+            "type": "integer"
+          },
+          "pool_name": {
+            "title": "Pool Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "period",
+          "pool_name",
+          "pool_micros",
+          "allocated_at"
+        ],
+        "title": "InfraPoolSummary",
+        "type": "object"
+      },
+      "InputPolicyConfig": {
+        "description": "L0-L2 input protection configuration inside a tenant YAML policy.",
+        "properties": {
+          "classifier": {
+            "$ref": "#/components/schemas/ClassifierPolicyConfig"
+          },
+          "normalizer_enabled": {
+            "default": true,
+            "title": "Normalizer Enabled",
+            "type": "boolean"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesPolicyConfig"
+          }
+        },
+        "title": "InputPolicyConfig",
+        "type": "object"
+      },
+      "KeyRotationResponse": {
+        "description": "Metadata of newly minted active DEK version for a tenant.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "kms_key_ref": {
+            "title": "Kms Key Ref",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_version",
+          "status",
+          "kms_key_ref",
+          "created_at"
+        ],
+        "title": "KeyRotationResponse",
+        "type": "object"
+      },
+      "MeResponse": {
+        "description": "Caller identity, verified tenant boundary, role, and effective permissions.",
+        "properties": {
+          "auth_method": {
+            "title": "Auth Method",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_slug": {
+            "title": "Tenant Slug",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "user_id",
+          "subject",
+          "tenant_id",
+          "tenant_slug",
+          "role",
+          "auth_method",
+          "permissions"
+        ],
+        "title": "MeResponse",
+        "type": "object"
+      },
+      "MessageResponse": {
+        "description": "Decrypted turn belonging to a tenant conversation.",
+        "properties": {
+          "citations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "role",
+          "content",
+          "citations",
+          "provider",
+          "model",
+          "tokens_in",
+          "tokens_out",
+          "created_at"
+        ],
+        "title": "MessageResponse",
+        "type": "object"
+      },
+      "MonthlyStatementResponse": {
+        "description": "Immutable monthly statement summary and cryptographic digests.",
+        "properties": {
+          "adjustments_micros": {
+            "title": "Adjustments Micros",
+            "type": "integer"
+          },
+          "closed_at": {
+            "format": "date-time",
+            "title": "Closed At",
+            "type": "string"
+          },
+          "direct_cost_micros": {
+            "title": "Direct Cost Micros",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pdf_sha256": {
+            "title": "Pdf Sha256",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "shared_cost_micros": {
+            "title": "Shared Cost Micros",
+            "type": "integer"
+          },
+          "statement_json": {
+            "additionalProperties": true,
+            "title": "Statement Json",
+            "type": "object"
+          },
+          "statement_sha256": {
+            "title": "Statement Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total_cost_micros": {
+            "title": "Total Cost Micros",
+            "type": "integer"
+          },
+          "total_requests": {
+            "title": "Total Requests",
+            "type": "integer"
+          },
+          "total_tokens": {
+            "title": "Total Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "period",
+          "status",
+          "direct_cost_micros",
+          "shared_cost_micros",
+          "adjustments_micros",
+          "total_cost_micros",
+          "total_requests",
+          "total_tokens",
+          "statement_sha256",
+          "pdf_sha256",
+          "closed_at",
+          "statement_json"
+        ],
+        "title": "MonthlyStatementResponse",
+        "type": "object"
+      },
+      "OffboardTenantResponse": {
+        "description": "Confirmation of tenant offboarding and cryptographic DEK destruction.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "shredded_keys": {
+            "title": "Shredded Keys",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "shredded_keys"
+        ],
+        "title": "OffboardTenantResponse",
+        "type": "object"
+      },
+      "OutputPolicyConfig": {
+        "description": "L5 output inspection policy configuration.",
+        "properties": {
+          "canary": {
+            "$ref": "#/components/schemas/CanaryOutputPolicyConfig"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "pii": {
+            "$ref": "#/components/schemas/PiiOutputPolicyConfig"
+          },
+          "system_prompt_ngram_threshold": {
+            "default": 0.35,
+            "exclusiveMinimum": 0.05,
+            "maximum": 1.0,
+            "title": "System Prompt Ngram Threshold",
+            "type": "number"
+          },
+          "urls": {
+            "$ref": "#/components/schemas/UrlOutputPolicyConfig"
+          }
+        },
+        "title": "OutputPolicyConfig",
+        "type": "object"
+      },
+      "Permission": {
+        "description": "Granular permissions declared on API routes.",
+        "enum": [
+          "chat:use",
+          "doc:read",
+          "doc:write",
+          "doc:delete",
+          "pii:reveal",
+          "guardrail:edit",
+          "user:manage",
+          "apikey:manage",
+          "audit:read",
+          "usage:read",
+          "cost:read",
+          "tenant:provision",
+          "key:rotate"
+        ],
+        "title": "Permission",
+        "type": "string"
+      },
+      "PiiOutputPolicyConfig": {
+        "description": "L5 output unvaulted PII re-scan action.",
+        "properties": {
+          "action": {
+            "default": "redact",
+            "enum": [
+              "redact",
+              "block"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "title": "PiiOutputPolicyConfig",
+        "type": "object"
+      },
+      "PlatformAnchorResponse": {
+        "description": "Summary of one anchored cross-tenant Merkle root record in WORM storage.",
+        "properties": {
+          "anchored_at": {
+            "format": "date-time",
+            "title": "Anchored At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leaf_count": {
+            "title": "Leaf Count",
+            "type": "integer"
+          },
+          "merkle_root": {
+            "title": "Merkle Root",
+            "type": "string"
+          },
+          "retention_until": {
+            "format": "date-time",
+            "title": "Retention Until",
+            "type": "string"
+          },
+          "worm_uri": {
+            "title": "Worm Uri",
+            "type": "string"
+          },
+          "worm_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worm Version Id"
+          }
+        },
+        "required": [
+          "id",
+          "merkle_root",
+          "leaf_count",
+          "worm_uri",
+          "worm_version_id",
+          "retention_until",
+          "anchored_at"
+        ],
+        "title": "PlatformAnchorResponse",
+        "type": "object"
+      },
+      "PlatformCostsResponse": {
+        "description": "Cross-tenant finance summary isolated strictly to platform.* aggregates.",
+        "properties": {
+          "currency": {
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "pools": {
+            "items": {
+              "$ref": "#/components/schemas/InfraPoolSummary"
+            },
+            "title": "Pools",
+            "type": "array"
+          },
+          "tenants": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformTenantCostSummary"
+            },
+            "title": "Tenants",
+            "type": "array"
+          },
+          "total_adjustment_micros": {
+            "title": "Total Adjustment Micros",
+            "type": "integer"
+          },
+          "total_cost_micros": {
+            "title": "Total Cost Micros",
+            "type": "integer"
+          },
+          "total_direct_micros": {
+            "title": "Total Direct Micros",
+            "type": "integer"
+          },
+          "total_shared_micros": {
+            "title": "Total Shared Micros",
+            "type": "integer"
+          },
+          "unit": {
+            "default": "micro_usd",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "total_direct_micros",
+          "total_shared_micros",
+          "total_adjustment_micros",
+          "total_cost_micros",
+          "tenants",
+          "pools"
+        ],
+        "title": "PlatformCostsResponse",
+        "type": "object"
+      },
+      "PlatformTenantCostSummary": {
+        "description": "Content-free per-tenant monthly cost aggregate read via aegis_platform.",
+        "properties": {
+          "adjustment_micros": {
+            "title": "Adjustment Micros",
+            "type": "integer"
+          },
+          "cpu_ms": {
+            "title": "Cpu Ms",
+            "type": "integer"
+          },
+          "direct_cost_micros": {
+            "title": "Direct Cost Micros",
+            "type": "integer"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "requests_count": {
+            "title": "Requests Count",
+            "type": "integer"
+          },
+          "shared_cost_micros": {
+            "title": "Shared Cost Micros",
+            "type": "integer"
+          },
+          "stored_bytes": {
+            "title": "Stored Bytes",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_name": {
+            "title": "Tenant Name",
+            "type": "string"
+          },
+          "tenant_slug": {
+            "title": "Tenant Slug",
+            "type": "string"
+          },
+          "tokens_cached": {
+            "title": "Tokens Cached",
+            "type": "integer"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          },
+          "total_cost_micros": {
+            "title": "Total Cost Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "tenant_slug",
+          "tenant_name",
+          "period",
+          "requests_count",
+          "tokens_in",
+          "tokens_out",
+          "tokens_cached",
+          "cpu_ms",
+          "stored_bytes",
+          "direct_cost_micros",
+          "adjustment_micros",
+          "shared_cost_micros",
+          "total_cost_micros"
+        ],
+        "title": "PlatformTenantCostSummary",
+        "type": "object"
+      },
+      "PlatformVerifyResponse": {
+        "description": "Platform-wide cryptographic audit verification report across all tenants.",
+        "properties": {
+          "anchor_mismatches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Anchor Mismatches",
+            "type": "array"
+          },
+          "broken_tenants": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Broken Tenants",
+            "type": "array"
+          },
+          "checked_anchor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked Anchor Id"
+          },
+          "checked_merkle_root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked Merkle Root"
+          },
+          "tenants_checked": {
+            "title": "Tenants Checked",
+            "type": "integer"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "tenants_checked",
+          "broken_tenants",
+          "anchor_mismatches"
+        ],
+        "title": "PlatformVerifyResponse",
+        "type": "object"
+      },
+      "PriceBookEntryResponse": {
+        "description": "Effective-dated integer micro-USD price book entry.",
+        "properties": {
+          "cached_micros_per_1m": {
+            "title": "Cached Micros Per 1M",
+            "type": "integer"
+          },
+          "effective_from": {
+            "format": "date-time",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_micros_per_1m": {
+            "title": "In Micros Per 1M",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "out_micros_per_1m": {
+            "title": "Out Micros Per 1M",
+            "type": "integer"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "model",
+          "feature",
+          "in_micros_per_1m",
+          "out_micros_per_1m",
+          "cached_micros_per_1m",
+          "effective_from",
+          "effective_to"
+        ],
+        "title": "PriceBookEntryResponse",
+        "type": "object"
+      },
+      "ProvisionTenantRequest": {
+        "description": "Payload to onboard a new isolated tenant.",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "default": "standard",
+            "enum": [
+              "starter",
+              "standard",
+              "enterprise"
+            ],
+            "title": "Plan",
+            "type": "string"
+          },
+          "region": {
+            "default": "ap-south-1",
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Region",
+            "type": "string"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "ProvisionTenantRequest",
+        "type": "object"
+      },
+      "QuarantinedChunkResponse": {
+        "description": "Admin-only view of L4-quarantined document chunk excluded from retrieval.",
+        "properties": {
+          "chunk_id": {
+            "format": "uuid",
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "chunk_index": {
+            "title": "Chunk Index",
+            "type": "integer"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_title": {
+            "title": "Document Title",
+            "type": "string"
+          },
+          "quarantine_layer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quarantine Layer"
+          },
+          "quarantine_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quarantine Reason"
+          },
+          "quarantined_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quarantined At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "document_id",
+          "document_title",
+          "chunk_index",
+          "quarantine_layer",
+          "quarantine_reason",
+          "quarantined_at",
+          "text"
+        ],
+        "title": "QuarantinedChunkResponse",
+        "type": "object"
+      },
+      "RateNowResponse": {
+        "description": "Result of rating pending outbox usage_events for the caller's tenant.",
+        "properties": {
+          "events_rated": {
+            "title": "Events Rated",
+            "type": "integer"
+          },
+          "reconciled_spend_micros": {
+            "title": "Reconciled Spend Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "events_rated",
+          "reconciled_spend_micros"
+        ],
+        "title": "RateNowResponse",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "description": "Readiness response payload detailing core dependency status.",
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "ReconcileProviderItem": {
+        "description": "Optional external provider line item for manual reconciliation comparison.",
+        "properties": {
+          "feature": {
+            "default": "chat",
+            "title": "Feature",
+            "type": "string"
+          },
+          "model": {
+            "default": "*",
+            "title": "Model",
+            "type": "string"
+          },
+          "period": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "reported_micros": {
+            "minimum": 0.0,
+            "title": "Reported Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "provider",
+          "period",
+          "reported_micros"
+        ],
+        "title": "ReconcileProviderItem",
+        "type": "object"
+      },
+      "ReconcileRequest": {
+        "description": "Trigger reconciliation against synthetic mock export or explicit provider export rows.",
+        "properties": {
+          "export_rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReconcileProviderItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Rows"
+          },
+          "inject_variance_bps": {
+            "default": 0,
+            "maximum": 50000.0,
+            "minimum": -10000.0,
+            "title": "Inject Variance Bps",
+            "type": "integer"
+          },
+          "period": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "title": "ReconcileRequest",
+        "type": "object"
+      },
+      "ReconciliationSummaryResponse": {
+        "description": "Per-provider integer micro-USD variance comparison against exported totals.",
+        "properties": {
+          "alert_triggered": {
+            "title": "Alert Triggered",
+            "type": "boolean"
+          },
+          "ledger_micros": {
+            "title": "Ledger Micros",
+            "type": "integer"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_micros": {
+            "title": "Provider Micros",
+            "type": "integer"
+          },
+          "variance_bps": {
+            "title": "Variance Bps",
+            "type": "integer"
+          },
+          "variance_micros": {
+            "title": "Variance Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "provider",
+          "period",
+          "ledger_micros",
+          "provider_micros",
+          "variance_micros",
+          "variance_bps",
+          "alert_triggered"
+        ],
+        "title": "ReconciliationSummaryResponse",
+        "type": "object"
+      },
+      "ReloadPolicyResponse": {
+        "description": "Hot-reload confirmation returned to tenant administrators.",
+        "properties": {
+          "reloaded": {
+            "title": "Reloaded",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "reloaded"
+        ],
+        "title": "ReloadPolicyResponse",
+        "type": "object"
+      },
+      "RetrievalPolicyConfig": {
+        "description": "L3 spotlighting and L4 chunk quarantine configuration.",
+        "properties": {
+          "ingest_scan_enabled": {
+            "default": true,
+            "title": "Ingest Scan Enabled",
+            "type": "boolean"
+          },
+          "quarantine_on": {
+            "items": {
+              "enum": [
+                "flag",
+                "block"
+              ],
+              "type": "string"
+            },
+            "title": "Quarantine On",
+            "type": "array"
+          },
+          "spotlight": {
+            "default": true,
+            "title": "Spotlight",
+            "type": "boolean"
+          }
+        },
+        "title": "RetrievalPolicyConfig",
+        "type": "object"
+      },
+      "Role": {
+        "description": "Canonical AEGIS RBAC roles (Section 3.2 + ADR-0002 service role).",
+        "enum": [
+          "member",
+          "analyst",
+          "tenant_admin",
+          "security_auditor",
+          "finance_viewer",
+          "platform_admin",
+          "service"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
+      "RulesPolicyConfig": {
+        "description": "Rule pack selector and tenant custom deny-list configuration for L1.",
+        "properties": {
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "extra": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Extra",
+            "type": "array"
+          },
+          "pack": {
+            "default": "core-2026.12",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Pack",
+            "type": "string"
+          }
+        },
+        "title": "RulesPolicyConfig",
+        "type": "object"
+      },
+      "SearchHitResponse": {
+        "description": "Decrypted chunk match scored via hybrid vector + FTS RRF.",
+        "properties": {
+          "chunk_id": {
+            "format": "uuid",
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "chunk_index": {
+            "title": "Chunk Index",
+            "type": "integer"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_title": {
+            "title": "Document Title",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "document_title",
+          "chunk_id",
+          "chunk_index",
+          "score",
+          "text"
+        ],
+        "title": "SearchHitResponse",
+        "type": "object"
+      },
+      "SearchRequest": {
+        "description": "Query payload evaluated strictly inside the caller's TenantContext.",
+        "properties": {
+          "query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "top_k": {
+            "default": 6,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "SearchRequest",
+        "type": "object"
+      },
+      "SearchResponse": {
+        "description": "Search response containing tenant-scoped cited chunks.",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHitResponse"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "results"
+        ],
+        "title": "SearchResponse",
+        "type": "object"
+      },
+      "StreamingPolicyConfig": {
+        "description": "Streaming SSE holdback buffer configuration.",
+        "properties": {
+          "holdback_tokens": {
+            "default": 64,
+            "maximum": 512.0,
+            "minimum": 0.0,
+            "title": "Holdback Tokens",
+            "type": "integer"
+          }
+        },
+        "title": "StreamingPolicyConfig",
+        "type": "object"
+      },
+      "TenantAllocationShare": {
+        "description": "Allocated share row for one tenant inside a shared infra pool.",
+        "properties": {
+          "allocated_micros": {
+            "title": "Allocated Micros",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "allocated_micros"
+        ],
+        "title": "TenantAllocationShare",
+        "type": "object"
+      },
+      "TenantAuditVerifyResponse": {
+        "description": "Tenant audit hash-chain & latest anchor inclusion proof verification response.",
+        "properties": {
+          "anchor_mismatches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Anchor Mismatches",
+            "type": "array"
+          },
+          "checked_count": {
+            "title": "Checked Count",
+            "type": "integer"
+          },
+          "first_broken_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Broken Id"
+          },
+          "first_broken_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Broken Seq"
+          },
+          "head_hash": {
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_seq": {
+            "title": "Head Seq",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "valid",
+          "checked_count",
+          "head_seq",
+          "head_hash",
+          "anchor_mismatches"
+        ],
+        "title": "TenantAuditVerifyResponse",
+        "type": "object"
+      },
+      "TenantBudgetResponse": {
+        "description": "Active tenant budget policy state with live reconciled spend.",
+        "properties": {
+          "alert_threshold_pct": {
+            "title": "Alert Threshold Pct",
+            "type": "integer"
+          },
+          "current_spend_micros": {
+            "title": "Current Spend Micros",
+            "type": "integer"
+          },
+          "degrade_model_alias": {
+            "title": "Degrade Model Alias",
+            "type": "string"
+          },
+          "exceed_action": {
+            "title": "Exceed Action",
+            "type": "string"
+          },
+          "last_alert_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Alert Period"
+          },
+          "last_exceeded_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Exceeded Period"
+          },
+          "monthly_limit_micros": {
+            "title": "Monthly Limit Micros",
+            "type": "integer"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "monthly_limit_micros",
+          "alert_threshold_pct",
+          "exceed_action",
+          "degrade_model_alias",
+          "current_spend_micros",
+          "last_alert_period",
+          "last_exceeded_period"
+        ],
+        "title": "TenantBudgetResponse",
+        "type": "object"
+      },
+      "TenantGuardrailPolicy": {
+        "description": "Canonical schema for per-tenant HMAC-signed YAML guardrail policies.",
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/InputPolicyConfig"
+          },
+          "output": {
+            "$ref": "#/components/schemas/OutputPolicyConfig"
+          },
+          "retrieval": {
+            "$ref": "#/components/schemas/RetrievalPolicyConfig"
+          },
+          "streaming": {
+            "$ref": "#/components/schemas/StreamingPolicyConfig"
+          },
+          "version": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "title": "TenantGuardrailPolicy",
+        "type": "object"
+      },
+      "TenantRateLimitResponse": {
+        "description": "Per-tenant RPM, TPM, burst, WFQ weight, and LLM concurrency configuration.",
+        "properties": {
+          "burst_pct": {
+            "title": "Burst Pct",
+            "type": "integer"
+          },
+          "concurrent_llm_limit": {
+            "title": "Concurrent Llm Limit",
+            "type": "integer"
+          },
+          "rpm_limit": {
+            "title": "Rpm Limit",
+            "type": "integer"
+          },
+          "tpm_limit": {
+            "title": "Tpm Limit",
+            "type": "integer"
+          },
+          "wfq_weight": {
+            "title": "Wfq Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rpm_limit",
+          "tpm_limit",
+          "burst_pct",
+          "wfq_weight",
+          "concurrent_llm_limit"
+        ],
+        "title": "TenantRateLimitResponse",
+        "type": "object"
+      },
+      "TenantResponse": {
+        "description": "Tenant metadata returned by platform provisioning routes.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "status",
+          "plan",
+          "region",
+          "created_at"
+        ],
+        "title": "TenantResponse",
+        "type": "object"
+      },
+      "TenantUsageResponse": {
+        "description": "Exact integer micro-USD usage and ledger summary for the caller's tenant.",
+        "properties": {
+          "adjustments_micros": {
+            "title": "Adjustments Micros",
+            "type": "integer"
+          },
+          "currency": {
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "degrade_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degrade Model Alias"
+          },
+          "direct_cost_micros": {
+            "title": "Direct Cost Micros",
+            "type": "integer"
+          },
+          "exceed_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exceed Action"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureUsageItem"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "monthly_limit_micros": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Limit Micros"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "shared_cost_micros": {
+            "title": "Shared Cost Micros",
+            "type": "integer"
+          },
+          "total_cost_micros": {
+            "title": "Total Cost Micros",
+            "type": "integer"
+          },
+          "unit": {
+            "default": "micro_usd",
+            "title": "Unit",
+            "type": "string"
+          },
+          "unrated_estimated_micros": {
+            "title": "Unrated Estimated Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "direct_cost_micros",
+          "shared_cost_micros",
+          "adjustments_micros",
+          "unrated_estimated_micros",
+          "total_cost_micros",
+          "monthly_limit_micros",
+          "exceed_action",
+          "degrade_model_alias",
+          "features"
+        ],
+        "title": "TenantUsageResponse",
+        "type": "object"
+      },
+      "UpdateGuardrailPolicyRequest": {
+        "description": "YAML policy payload to validate, sign with HMAC-SHA256, and hot-reload.",
+        "properties": {
+          "policy_yaml": {
+            "maxLength": 65536,
+            "minLength": 1,
+            "title": "Policy Yaml",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_yaml"
+        ],
+        "title": "UpdateGuardrailPolicyRequest",
+        "type": "object"
+      },
+      "UpdateTenantBudgetRequest": {
+        "description": "Payload updating the verified caller tenant's monthly micro-USD budget policy.",
+        "properties": {
+          "alert_threshold_pct": {
+            "default": 80,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Alert Threshold Pct",
+            "type": "integer"
+          },
+          "degrade_model_alias": {
+            "default": "fast",
+            "enum": [
+              "fast",
+              "balanced",
+              "local",
+              "mock"
+            ],
+            "title": "Degrade Model Alias",
+            "type": "string"
+          },
+          "exceed_action": {
+            "default": "block",
+            "enum": [
+              "block",
+              "degrade"
+            ],
+            "title": "Exceed Action",
+            "type": "string"
+          },
+          "monthly_limit_micros": {
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Monthly Limit Micros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "monthly_limit_micros"
+        ],
+        "title": "UpdateTenantBudgetRequest",
+        "type": "object"
+      },
+      "UpdateTenantRateLimitRequest": {
+        "description": "Payload updating caller tenant RPM/TPM/WFQ rate limits.",
+        "properties": {
+          "burst_pct": {
+            "default": 150,
+            "maximum": 1000.0,
+            "minimum": 100.0,
+            "title": "Burst Pct",
+            "type": "integer"
+          },
+          "concurrent_llm_limit": {
+            "default": 8,
+            "maximum": 256.0,
+            "minimum": 1.0,
+            "title": "Concurrent Llm Limit",
+            "type": "integer"
+          },
+          "rpm_limit": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Rpm Limit",
+            "type": "integer"
+          },
+          "tpm_limit": {
+            "maximum": 100000000.0,
+            "minimum": 100.0,
+            "title": "Tpm Limit",
+            "type": "integer"
+          },
+          "wfq_weight": {
+            "default": 100,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Wfq Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rpm_limit",
+          "tpm_limit"
+        ],
+        "title": "UpdateTenantRateLimitRequest",
+        "type": "object"
+      },
+      "UrlOutputPolicyConfig": {
+        "description": "L5 URL allow-list and markdown image policy.",
+        "properties": {
+          "allow": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Allow",
+            "type": "array"
+          },
+          "images": {
+            "default": "deny",
+            "enum": [
+              "deny",
+              "allow"
+            ],
+            "title": "Images",
+            "type": "string"
+          }
+        },
+        "title": "UrlOutputPolicyConfig",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerdictSummaryResponse": {
+        "description": "Safe stage verdict metadata emitted per pipeline step.",
+        "properties": {
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "name",
+          "outcome",
+          "duration_ms"
+        ],
+        "title": "VerdictSummaryResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "AEGIS AI Gateway",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/api-keys": {
+      "get": {
+        "description": "List non-secret API key metadata belonging strictly to the caller's tenant.",
+        "operationId": "listApiKeys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeySummary"
+                  },
+                  "title": "Response Listapikeys",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Api Keys",
+        "tags": [
+          "api-keys"
+        ]
+      },
+      "post": {
+        "description": "Create a new scoped API key inside the caller's verified tenant.",
+        "operationId": "createApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateApiKeyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Api Key",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/v1/api-keys/{key_id}": {
+      "delete": {
+        "description": "Revoke an API key inside the caller's tenant; foreign/missing IDs return 404.",
+        "operationId": "revokeApiKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Api Key",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "description": "List append-only audit chain entries scoped strictly to caller TenantContext.",
+        "operationId": "listAuditEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogEntryResponse"
+                  },
+                  "title": "Response Listauditevents",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Audit Events",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/audit/verify": {
+      "post": {
+        "description": "Recompute and verify caller tenant's entire SHA-256 audit hash chain + anchor.",
+        "operationId": "verifyTenantAuditChain",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantAuditVerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Tenant Audit",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/chat": {
+      "post": {
+        "description": "Execute stages 1..12 over tenant-scoped RAG retrieval in sync or SSE mode.",
+        "operationId": "chat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Chat Endpoint",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/v1/conversations": {
+      "get": {
+        "description": "List conversations belonging solely to the caller's TenantContext.",
+        "operationId": "listConversations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationResponse"
+                  },
+                  "title": "Response Listconversations",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Conversations",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "post": {
+        "description": "Create a conversation thread strictly within the verified tenant boundary.",
+        "operationId": "createConversation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Conversation",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}": {
+      "get": {
+        "description": "Fetch a conversation; missing and foreign-tenant IDs return an identical 404.",
+        "operationId": "getConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Conversation",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}/messages": {
+      "get": {
+        "description": "Return conversation messages, revealing raw PII only to callers with pii:reveal.",
+        "operationId": "listConversationMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageResponse"
+                  },
+                  "title": "Response Listconversationmessages",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Conversation Messages",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/v1/documents": {
+      "get": {
+        "description": "List document metadata strictly within the caller's TenantContext.",
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentSummary"
+                  },
+                  "title": "Response Listdocuments",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Documents",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "description": "Create a document via synchronous JSON or queued multipart upload (.txt/.md/.pdf/.docx).",
+        "operationId": "createDocument",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DocumentDetailResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DocumentUploadResponse"
+                    }
+                  ],
+                  "title": "Response Createdocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/documents/{document_id}": {
+      "delete": {
+        "description": "Delete a tenant-owned document; missing or cross-tenant IDs return identical 404.",
+        "operationId": "deleteDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Document",
+        "tags": [
+          "documents"
+        ]
+      },
+      "get": {
+        "description": "Fetch and decrypt a document; returns uniform 404 for missing or cross-tenant IDs.",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/documents/{document_id}/status": {
+      "get": {
+        "description": "Return ingestion progress for a tenant document, or uniform 404.",
+        "operationId": "getDocumentStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Document Status",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "description": "Stream content-free stage verdicts, token counts, and micro-USD cost ticks via SSE.",
+        "operationId": "streamTenantEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_events",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Events"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stream Tenant Events",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/v1/guardrails/events": {
+      "get": {
+        "description": "List masked guardrail enforcement events scoped strictly to TenantContext.",
+        "operationId": "listGuardrailEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "layer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Layer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuardrailEventResponse"
+                  },
+                  "title": "Response Listguardrailevents",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Guardrail Events",
+        "tags": [
+          "guardrails"
+        ]
+      }
+    },
+    "/v1/guardrails/policy": {
+      "get": {
+        "description": "Return active verified YAML policy (or default baseline) for the caller's tenant.",
+        "operationId": "getGuardrailPolicy",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuardrailPolicyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Guardrail Policy",
+        "tags": [
+          "guardrails"
+        ]
+      },
+      "put": {
+        "description": "Validate, HMAC-sign, store new policy version, hot-reload cache, and audit.",
+        "operationId": "updateGuardrailPolicy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGuardrailPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuardrailPolicyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Guardrail Policy",
+        "tags": [
+          "guardrails"
+        ]
+      }
+    },
+    "/v1/guardrails/policy/reload": {
+      "post": {
+        "description": "Evict cached policy for TenantContext and hot-reload verified policy from DB.",
+        "operationId": "reloadGuardrailPolicy",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReloadPolicyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reload Guardrail Policy",
+        "tags": [
+          "guardrails"
+        ]
+      }
+    },
+    "/v1/guardrails/quarantined-chunks": {
+      "get": {
+        "description": "Inspect L4-quarantined document chunks visible exclusively to tenant admins.",
+        "operationId": "listQuarantinedChunks",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "document_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuarantinedChunkResponse"
+                  },
+                  "title": "Response Listquarantinedchunks",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quarantined Chunks",
+        "tags": [
+          "guardrails"
+        ]
+      }
+    },
+    "/v1/healthz": {
+      "get": {
+        "description": "Return HTTP 200 when the API event loop is alive and accepting requests.",
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "description": "Return verified caller identity and permissions derived strictly from token/key.",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/platform/audit/anchor": {
+      "post": {
+        "description": "Compute a cross-tenant Merkle root right now and persist it to WORM storage.",
+        "operationId": "createPlatformAuditAnchor",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAnchorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Platform Anchor",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/platform/audit/anchors": {
+      "get": {
+        "description": "List anchored cross-tenant Merkle roots stored in WORM storage (platform_admin only).",
+        "operationId": "listPlatformAuditAnchors",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformAnchorResponse"
+                  },
+                  "title": "Response Listplatformauditanchors",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Platform Anchors",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/platform/audit/verify": {
+      "post": {
+        "description": "Verify every tenant hash chain and latest WORM Merkle anchor across the gateway.",
+        "operationId": "verifyPlatformAuditChains",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformVerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Platform Audit",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/platform/costs": {
+      "get": {
+        "description": "Return content-free monthly tenant cost aggregates (readable by finance_viewer).",
+        "operationId": "getPlatformCosts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCostsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Platform Costs",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/costs/alerts": {
+      "get": {
+        "description": "List non-PII budget threshold, anomaly z-score, and reconciliation variance alerts.",
+        "operationId": "listPlatformCostAlerts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CostAlertResponse"
+                  },
+                  "title": "Response Listplatformcostalerts",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Cost Alerts",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/costs/close": {
+      "post": {
+        "description": "Rate pending events and freeze monthly statements deterministically for all tenants.",
+        "operationId": "runPlatformMonthlyClose",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosePeriodRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClosedTenantChecksum"
+                  },
+                  "title": "Response Runplatformmonthlyclose",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Platform Close",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/costs/pools": {
+      "post": {
+        "description": "Allocate a shared infra cost pool via largest-remainder and write tenant ledger entries.",
+        "operationId": "allocatePlatformCostPool",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocatePoolRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocatePoolResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Allocate Pool",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/costs/price-book": {
+      "get": {
+        "description": "List effective-dated integer micro-USD price book entries.",
+        "operationId": "listPlatformPriceBook",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriceBookEntryResponse"
+                  },
+                  "title": "Response Listplatformpricebook",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Price Book",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/costs/reconcile": {
+      "post": {
+        "description": "Reconcile direct ledger totals against provider export rows (>1% alerts).",
+        "operationId": "reconcilePlatformProviderExport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReconciliationSummaryResponse"
+                  },
+                  "title": "Response Reconcileplatformproviderexport",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reconcile Costs",
+        "tags": [
+          "platform-costs"
+        ]
+      }
+    },
+    "/v1/platform/tenants": {
+      "get": {
+        "description": "List provisioned tenants across the platform (platform_admin only).",
+        "operationId": "listPlatformTenants",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TenantResponse"
+                  },
+                  "title": "Response Listplatformtenants",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Platform Tenants",
+        "tags": [
+          "platform"
+        ]
+      },
+      "post": {
+        "description": "Provision a new active tenant record (platform_admin only).",
+        "operationId": "provisionTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Provision Tenant",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/tenants/{id}": {
+      "delete": {
+        "description": "Offboard a tenant and crypto-shred all wrapped DEKs in app.tenant_keys.",
+        "operationId": "offboardTenant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OffboardTenantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offboard Tenant",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/tenants/{id}/keys/rotate": {
+      "post": {
+        "description": "Mint a new active DEK version for an active tenant (platform_admin only).",
+        "operationId": "rotateTenantKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyRotationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rotate Tenant Key",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/readyz": {
+      "get": {
+        "description": "Verify PostgreSQL and Redis availability before admitting traffic.",
+        "operationId": "readyz",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readyz",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/search": {
+      "post": {
+        "description": "Run hybrid pgvector + PostgreSQL FTS retrieval strictly under FORCE RLS.",
+        "operationId": "searchDocuments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Documents",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "description": "Return exact integer micro-USD usage and cost totals for the caller's tenant.",
+        "operationId": "getTenantUsage",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantUsageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Usage",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/budget": {
+      "get": {
+        "description": "Return active monthly budget configuration and reconciled spend for caller tenant.",
+        "operationId": "getTenantBudget",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBudgetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Budget",
+        "tags": [
+          "usage"
+        ]
+      },
+      "put": {
+        "description": "Create or update the verified caller tenant's monthly integer micro-USD budget.",
+        "operationId": "upsertTenantBudget",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantBudgetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBudgetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Budget",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/rate-limits": {
+      "get": {
+        "description": "Return active RPM, TPM, burst, WFQ weight, and concurrency limits for caller tenant.",
+        "operationId": "getTenantRateLimits",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRateLimitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rate Limits",
+        "tags": [
+          "usage"
+        ]
+      },
+      "put": {
+        "description": "Create or update verified tenant RPM, TPM, burst, and WFQ concurrency limits.",
+        "operationId": "upsertTenantRateLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantRateLimitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRateLimitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upsert Rate Limits",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/rate-now": {
+      "post": {
+        "description": "Synchronously rate any pending outbox usage_events for the caller's tenant.",
+        "operationId": "rateTenantUsageNow",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateNowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rate Now",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/statements": {
+      "get": {
+        "description": "List immutable closed monthly statements for the caller's tenant.",
+        "operationId": "listTenantStatements",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonthlyStatementResponse"
+                  },
+                  "title": "Response Listtenantstatements",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Statements",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/statements/{period}": {
+      "get": {
+        "description": "Retrieve an immutable closed monthly statement by YYYY-MM period.",
+        "operationId": "getTenantStatement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyStatementResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Statement",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/statements/{period}/close": {
+      "post": {
+        "description": "Rate pending events and freeze an immutable deterministic statement for YYYY-MM.",
+        "operationId": "closeTenantStatementPeriod",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyStatementResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Statement Period",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/statements/{period}/pdf": {
+      "get": {
+        "description": "Download deterministic PDF bytes for a closed monthly statement.",
+        "operationId": "downloadTenantStatementPdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Statement Pdf",
+        "tags": [
+          "usage"
+        ]
+      }
+    }
+  }
+}

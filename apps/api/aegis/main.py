@@ -5,9 +5,12 @@ import inspect
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
+from fastapi.routing import APIRoute
 from redis.asyncio import Redis
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -22,6 +25,7 @@ from aegis.core.logging import configure_logging
 from aegis.core.metrics import MetricsRegistry
 from aegis.core.middleware import RequestIdMiddleware
 from aegis.core.rate_limit import RateLimiter
+from aegis.core.rbac import get_auth_policy
 from aegis.core.security import SecurityHardeningMiddleware
 from aegis.core.state import AppState, DependencyProbe
 from aegis.core.telemetry import setup_telemetry
@@ -38,6 +42,50 @@ from aegis.llm.router import LLMRouter, build_llm_router
 from aegis.privacy.service import PiiEngine
 
 logger = logging.getLogger("aegis.app")
+
+
+def _iter_route_policies(app: FastAPI) -> list[tuple[set[str] | None, str, object]]:
+    found: list[tuple[set[str] | None, str, object]] = []
+    for route in app.routes:
+        if isinstance(route, APIRoute):
+            found.append((route.methods, route.path, route.endpoint))
+        elif hasattr(route, "effective_route_contexts"):
+            for ctx in route.effective_route_contexts():
+                if isinstance(ctx.path, str):
+                    found.append((ctx.methods, ctx.path, ctx.endpoint))
+    return found
+
+
+def _configure_openapi(app: FastAPI) -> None:
+    """Clear inherited router security from explicitly @public_route endpoints in OpenAPI."""
+
+    def custom_openapi() -> dict[str, Any]:
+        if app.openapi_schema is not None:
+            return app.openapi_schema
+        schema: dict[str, Any] = get_openapi(
+            title=app.title,
+            version=app.version,
+            openapi_version=app.openapi_version,
+            description=app.description,
+            routes=app.routes,
+        )
+        paths = schema.get("paths", {})
+        if isinstance(paths, dict):
+            for methods, route_path, endpoint in _iter_route_policies(app):
+                policy = get_auth_policy(endpoint)
+                if policy is None or policy.mode != "public":
+                    continue
+                path_item = paths.get(route_path)
+                if not isinstance(path_item, dict):
+                    continue
+                for method in methods or ():
+                    op = path_item.get(method.lower())
+                    if isinstance(op, dict):
+                        op.pop("security", None)
+        app.openapi_schema = schema
+        return schema
+
+    app.openapi = custom_openapi  # type: ignore[method-assign]
 
 
 async def _check_redis(redis_client: Redis) -> None:
@@ -238,4 +286,5 @@ def create_app(
         return Response(content=payload, media_type=content_type)
 
     app.include_router(v1_router)
+    _configure_openapi(app)
     return app

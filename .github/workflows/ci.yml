@@ -5,10 +5,14 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
-    name: Lint, type-check, unit tests, and secret scan
+    name: Lint, type-check, OpenAPI, unit tests, and secret scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,8 +39,45 @@ jobs:
       - name: Run mypy strict type checks
         run: uv run mypy apps tests tools
 
-      - name: Run unit tests
-        run: uv run --no-sync pytest -v tests/unit
+      - name: Check Alembic migrations for FORCE RLS and no BYPASSRLS
+        run: uv run --no-sync python -m tools.check_migrations
+
+      - name: Verify OpenAPI 3.1 contract has zero drift
+        run: uv run --no-sync python -m tools.export_openapi --check --out docs/api/openapi.json
+
+      - name: Extract base OpenAPI contract for breaking-change check
+        if: github.event_name == 'pull_request'
+        id: base_openapi
+        run: |
+          if git show "origin/${{ github.base_ref }}:docs/api/openapi.json" > /tmp/base-openapi.json 2>/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check OpenAPI contract for breaking changes
+        if: github.event_name == 'pull_request' && steps.base_openapi.outputs.exists == 'true'
+        uses: oasdiff/oasdiff-action/breaking@4f50425ca28af94d3ece0bd23d5a59bc321eacd8  # v0.2.4
+        with:
+          base: /tmp/base-openapi.json
+          revision: docs/api/openapi.json
+          fail-on: "ERR"
+          review: "false"
+
+      - name: Run unit tests with coverage gate
+        run: |
+          uv run --no-sync pytest -v \
+            --cov=apps/api/aegis \
+            --cov-report=term-missing \
+            --cov-fail-under=60 \
+            tests/unit
+
+      - name: Upload unit coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-coverage
+          path: .coverage
+          retention-days: 1
 
       - name: Run PII evaluation benchmark
         run: uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
@@ -52,9 +93,10 @@ jobs:
           /tmp/gitleaks dir . --no-banner --redact --verbose
 
   containers:
-    name: Testcontainers and Docker Compose smoke
+    name: Testcontainers, Compose smoke, and make demo verification
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -71,8 +113,20 @@ jobs:
       - name: Sync dependencies from lockfile
         run: uv sync --frozen
 
-      - name: Run Testcontainers integration tests
-        run: uv run pytest -v tests/integration
+      - name: Download unit coverage data
+        uses: actions/download-artifact@v4
+        with:
+          name: unit-coverage
+          path: .
+
+      - name: Run Testcontainers integration tests and combined coverage gate
+        run: |
+          uv run pytest -v \
+            --cov=apps/api/aegis \
+            --cov-append \
+            --cov-report=term-missing \
+            --cov-fail-under=70 \
+            tests/integration
 
       - name: Run Tenant Isolation Prover and generate report artifact
         run: |
@@ -119,6 +173,14 @@ jobs:
             -e ORBIT_API_KEY="$orbit_key" \
             -e K6_SMOKE_DURATION=12s \
             grafana/k6:0.55.0 run /scripts/smoke.js
+          make down
+
+      - name: Verify full observability demo bootstrap (make demo)
+        run: |
+          make demo
+          curl -sf http://localhost:3000/api/health
+          curl -sf http://localhost:9090/-/ready
+          uv run --no-sync python -c "import os, httpx; r = httpx.get('http://localhost:3000/api/search', auth=(os.environ.get('AEGIS_GRAFANA_USER', 'admin'), os.environ.get('AEGIS_GRAFANA_PASSWORD', 'admin')), timeout=10.0); r.raise_for_status(); items = r.json(); assert len(items) >= 5, items; print('Grafana dashboards:', [d.get('title') for d in items])"
 
       - name: Tear down Compose stack
         if: always()
