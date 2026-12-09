@@ -103,7 +103,7 @@ async def _upsert_tenant_row(admin_session: AsyncSession, *, slug: str, name: st
         name=name,
         status="active",
         plan="enterprise",
-        kms_key_ref="local://hkdf-aes256gcm/v1",
+        region="ap-south-1",
     )
     admin_session.add(row)
     await admin_session.flush()
@@ -143,6 +143,7 @@ async def _ensure_load_tenant_resources(
                 email=f"load-{slug}@aegis.example",
                 display_name=f"Load {slug}",
                 role=Role.ANALYST.value,
+                status="active",
             )
             session.add(user)
             await session.flush()
