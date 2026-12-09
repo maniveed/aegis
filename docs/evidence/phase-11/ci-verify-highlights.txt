@@ -1,0 +1,14 @@
+# CI Verify Job Highlights — Run 48355481347 (commit b33763e, conclusion=success)
+# Job: Lint, type-check, OpenAPI, unit tests, and secret scan (2m28s)
+
+All checks passed!
+212 files already formatted
+Success: no issues found in 176 source files
+Migration RLS check passed: 9 migrations, 19 app.* tables enforced with FORCE RLS.
+OpenAPI spec matches docs/api/openapi.json
+TOTAL                                        8939   3095    65%
+Required test coverage of 60% reached. Total coverage: 65.38%
+================== 171 passed, 4 warnings in 85.11s (0:01:25) ==================
+MICRO_TOTAL      340     0     0   100.00%   100.00% 100.00%
+Added p95 latency per request (ON - OFF): 1.25 ms
+4:59PM INF no leaks found

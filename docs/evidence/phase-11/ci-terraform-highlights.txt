@@ -1,0 +1,19 @@
+# Terraform Workflow Highlights — Run 48349537592 (commit d4567eb, conclusion=success)
+# Job: Format, validate, tflint, Checkov, and plan summary
+
+=== Validating ops/terraform/envs/dev ===
+Success! The configuration is valid.
+=== Validating ops/terraform/envs/demo ===
+Success! The configuration is valid.
+TFLint version 0.66.0
+Installed "aws" (source: github.com/terraform-linters/tflint-ruleset-aws, version: 0.50.0)
+=== TFLint ops/terraform/modules/compute ===
+=== TFLint ops/terraform/modules/data ===
+=== TFLint ops/terraform/modules/identity ===
+=== TFLint ops/terraform/modules/network ===
+=== TFLint ops/terraform/modules/observability ===
+=== TFLint ops/terraform/modules/tagging ===
+=== TFLint ops/terraform/envs/demo ===
+=== TFLint ops/terraform/envs/dev ===
+Passed checks: 356, Failed checks: 0, Skipped checks: 20
+- **AWS OIDC Role ()**: not configured in repository variables; executed offline `fmt`, `validate`, `tflint`, and `Checkov` gates across `dev` and `demo`.

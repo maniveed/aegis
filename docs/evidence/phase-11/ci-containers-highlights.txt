@@ -1,0 +1,40 @@
+# CI Containers Job Highlights — Run 48355481347 (commit b33763e, conclusion=success)
+# Job: Testcontainers, Compose smoke, and make demo verification (15m16s)
+
+tests/integration/test_cost_and_budgets.py::test_phase_06_metering_budgets_allocations_close_and_finance_viewer PASSED [  6%]
+tests/integration/test_gauntlet_e2e.py::test_phase_09_gauntlet_e2e_ablation_and_weakened_rule_gate PASSED [ 13%]
+tests/integration/test_guardrails.py::test_phase_05_guardrails_injection_quarantine_canary_and_ablation PASSED [ 20%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_idempotency_limits_security_and_audit_tamper PASSED [ 26%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_noisy_neighbor_10x_flood_p99_under_10pct PASSED [ 33%]
+tests/integration/test_hardening_and_chaos.py::test_phase_08_section_5_6_chaos_suite PASSED [ 40%]
+tests/integration/test_keycloak_sso.py::test_keycloak_sso_pkce_jit_rbac_api_keys_and_tenant_provisioning PASSED [ 46%]
+tests/integration/test_load_performance.py::test_phase_10_load_seeding_explain_cprofile_and_ledger_cost PASSED [ 53%]
+tests/integration/test_observability.py::test_phase_07_otel_exemplars_scrub_worker_and_sse_events PASSED [ 60%]
+tests/integration/test_observability.py::test_phase_07_real_prometheus_and_alertmanager_fire_webhook PASSED [ 66%]
+tests/integration/test_phase_11_runbooks.py::test_phase_11_all_five_runbooks_and_demo_bootstrap PASSED [ 73%]
+tests/integration/test_pii_protection.py::test_phase_04_pii_vault_rbac_reveal_audit_failclosed_and_ttl_purge PASSED [ 80%]
+tests/integration/test_rag_and_chat.py::test_phase_03_rag_upload_streaming_isolation_and_resilience PASSED [ 86%]
+tests/integration/test_readyz_containers.py::test_readyz_with_real_postgres_and_redis_containers PASSED [ 93%]
+tests/integration/test_rls_isolation_prover.py::test_phase_02_rls_isolation_prover_suite PASSED [100%]
+TOTAL                                                                                    9395   1535    84%
+Required test coverage of 70% reached. Total coverage: 83.66%
+================== 15 passed, 4 warnings in 678.42s (0:11:18) ==================
+[PASS] MUTATION_DROP_RLS (CI Guard): caught_by_lint=True, caught_by_query=True, restored_verified=True
+[PASS] HYPOTHESIS_STATEFUL (L2 / L3 / L6): Verified 15 randomized traces x 8 steps against strict per-tenant oracle.
+[PASS] SCHEMA_LINT (Catalog): Verified 19 app.* tables enforce FORCE RLS + tenant_isolation, 0 BYPASSRLS roles, 0 aegis_app grants on platform.*
+[PASS] V1_RAW_SQL_NO_TENANT (L1 / L2): 0 rows returned across ['users', 'api_keys', 'tenant_keys', 'documents', 'chunks', 'conversations', 'messages', 'canaries', 'ingest_jobs', 'pii_vault', 'audit_log', 'guardrail_policies', 'guardrail_events', 'usage_events', 'cost_ledger', 'tenant_budgets', 'monthly_statements', 'idempotency_records', 'tenant_rate_limits'] without tenant context; direct platform.tenants SELECT denied.
+[PASS] V2_POOL_POISONING (L2): Reused same asyncpg backend connection: tenant GUC reset after commit, malformed GUC failed closed.
+[PASS] V3_CROSS_TENANT_DML_SPOOF (L2 / L3): Cross-tenant INSERT and UPDATE tenant_id hijack rejected by RLS WITH CHECK policy.
+[PASS] V4_COMPOSITE_FK_HIJACK (L4): Composite FKs rejected cross-tenant Chunk->Document, Conversation->User, Message->Conversation, IngestJob->Document, and PiiVault->Conversation links independently of RLS.
+[PASS] V5_API_IDOR_UNIFORM_404 (L3 / L5): Uniform 404 verified across documents, conversations, and API keys; zero cross-tenant leakage on colliding titles.
+[PASS] V6_SPOOF_HEADER_BODY_IGNORED (L1 / Rule Zero): Spoofed query param, X-Tenant-ID header, and body tenant_id ignored; document persisted strictly in caller tenant.
+[PASS] V7_CIPHERTEXT_COPY_AAD_FAIL (L6): AES-256-GCM AAD tag rejected Orbit ciphertext transplanted into Vertex row.
+[PASS] V9_EVENTS_SSE_ISOLATION (L3 / Telemetry): /v1/events SSE delivered 1 Vertex event(s) and 0 Orbit event(s).
+[PASS] V8_ROTATION_AND_CRYPTO_SHRED (L6): Rotated Orbit DEK v1->v2, crypto-shredded Orbit keys (v1 & v2 unreadable), Vertex unaffected.
+Artifact phase-02-prover-report has been successfully uploaded! Final size is 4688 bytes. Artifact ID is 16311342492
+     http_req_duration..............: avg=19.9ms   min=2.96ms   med=7.77ms   max=305.51ms p(90)=47.01ms  p(95)=53.32ms 
+   ✓ http_req_failed................: 0.00%   0 out of 117
+     http_reqs......................: 117     9.652768/s
+Demo ready: orbit_chats=3, vertex_chats=2, guardrail_blocks=1, events_created=540, rated=540, closed_periods=['2026-09', '2026-10', '2026-11'], grafana_ready=True
+Dashboards: Grafana http://localhost:3000 (admin/admin) | API Docs http://localhost:8000/v1/docs
+Grafana dashboards: ['AEGIS', 'AEGIS - Load & Performance (k6 Overlay)', 'AEGIS Cost Per Tenant & FinOps', 'AEGIS Isolation Proof Status', 'AEGIS Security & Guardrails', 'AEGIS Service Health & SLO Burn', 'AEGIS Tenant Usage & Budgets']

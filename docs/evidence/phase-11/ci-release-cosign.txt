@@ -1,0 +1,27 @@
+# Release Workflow Highlights — Run 48355484599 (tag v0.11.1 on b33763e, conclusion=success)
+# Job: Build, Trivy gate, push GHCR, Syft SBOM, SLSA v1 provenance, Cosign sign/verify, healthz smoke (4m03s)
+
+Trivy aegis-api:release-candidate (debian 13.8) (debian): 136 targets scanned, nonzero_CRITICAL_HIGH_fixed=0
+Status: Downloaded newer image for moby/buildkit:buildx-stable-1
+Artifact release-spdx-sbom has been successfully uploaded! Final size is 410827 bytes. Artifact ID is 16309811950
+Generating ephemeral keys...
+Pushing signature to: ghcr.io/maniveed/aegis/aegis-api
+Using payload from: aegis-api-release.spdx.json
+Generating ephemeral keys...
+Using payload from: aegis-api-provenance.slsa.json
+Generating ephemeral keys...
+Verification for ghcr.io/maniveed/aegis/aegis-api@sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe089413509ab83a20188588942f --
+[{"critical":{"identity":{"docker-reference":"ghcr.io/maniveed/aegis/aegis-api@sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe089413509ab83a20188588942f"},"image":{"docker-manifest-digest":"sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe0894135...
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The code-signing certificate was verified using trusted certificate authority certificates
+Verification for ghcr.io/maniveed/aegis/aegis-api@sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe089413509ab83a20188588942f --
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The code-signing certificate was verified using trusted certificate authority certificates
+Verification for ghcr.io/maniveed/aegis/aegis-api@sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe089413509ab83a20188588942f --
+  - The cosign claims were validated
+  - Existence of the claims in the transparency log was verified offline
+  - The code-signing certificate was verified using trusted certificate authority certificates
+Status: Downloaded newer image for ghcr.io/maniveed/aegis/aegis-api@sha256:5a2815c8f36fefe8578e9a6040ab1d74c44cbe089413509ab83a20188588942f
+Pulled signed digest passed /v1/healthz: {"status":"ok"}

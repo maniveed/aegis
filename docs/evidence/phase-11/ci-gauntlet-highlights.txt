@@ -1,0 +1,7 @@
+# Gauntlet Workflow Highlights — Run 48353969685 (workflow_dispatch on d4567eb, conclusion=success)
+# Job: Red-team Gauntlet regression and ablation gate (2m29s)
+
+Gauntlet complete: seeds=48 attacks=480 benign=210
+  Baseline ASR=5.4% (95% CI 3.7%-7.8%), HeldOut=7.2%, FPR=0.5%, CrossLeaks=0, p95=501.88ms
+Gauntlet regression gate PASSED.
+Artifact phase-09-gauntlet-report has been successfully uploaded! Final size is 11863 bytes. Artifact ID is 16310391490
