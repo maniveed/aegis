@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f ops/compose/compose.yaml
 
-.PHONY: up up-full down logs lint format typecheck test test-unit test-int migrate demo
+.PHONY: up up-full down logs lint format typecheck test test-unit test-int migrate loadtest demo
 
 up:
 	$(COMPOSE) --profile core up -d --build
@@ -36,6 +36,9 @@ test-int:
 
 prover:
 	uv run python -m tools.prover.run
+
+loadtest:
+	uv run python -m tools.loadtest.cli run --label local --out-dir docs/evidence/load
 
 test: lint typecheck test-unit
 

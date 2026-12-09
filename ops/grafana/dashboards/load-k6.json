@@ -1,0 +1,106 @@
+{
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (status_code) (rate(aegis_http_requests_total{route=\"/v1/chat\"}[1m]))",
+          "legendFormat": "/v1/chat [{{status_code}}]",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (status_code) (rate(aegis_http_requests_total{route=\"/v1/search\"}[1m]))",
+          "legendFormat": "/v1/search [{{status_code}}]",
+          "refId": "B"
+        }
+      ],
+      "title": "Throughput Under Load by Route & Status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(aegis_http_request_duration_seconds_bucket{route=\"/v1/chat\"}[1m])))",
+          "legendFormat": "chat p50",
+          "refId": "A"
+        },
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(aegis_http_request_duration_seconds_bucket{route=\"/v1/chat\"}[1m])))",
+          "legendFormat": "chat p95",
+          "refId": "B"
+        },
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(aegis_http_request_duration_seconds_bucket{route=\"/v1/chat\"}[1m])))",
+          "legendFormat": "chat p99",
+          "refId": "C"
+        }
+      ],
+      "title": "Chat Latency Percentiles (p50 / p95 / p99)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, layer) (rate(aegis_guardrail_duration_seconds_bucket[1m])))",
+          "legendFormat": "guard {{layer}} p95",
+          "refId": "A"
+        }
+      ],
+      "title": "Guardrail Layer Tax (L0-L5 p95)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum by (tenant_id, outcome) (rate(aegis_http_requests_total{status_code=\"429\"}[1m]))",
+          "legendFormat": "429 {{tenant_id}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Rate-Limited Requests (Spike & Noisy-Neighbor 429s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "aegis-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "histogram_quantile(0.95, sum by (le, outcome) (rate(aegis_chat_pipeline_duration_seconds_bucket[1m])))",
+          "legendFormat": "pipeline {{outcome}} p95",
+          "refId": "A"
+        }
+      ],
+      "title": "Chat Pipeline Non-LLM Overhead p95",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["aegis", "loadtest", "k6"],
+  "title": "AEGIS - Load & Performance (k6 Overlay)",
+  "uid": "aegis-load-k6",
+  "version": 1
+}

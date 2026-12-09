@@ -107,6 +107,18 @@ jobs:
           test "$me_status" = "401"
           grep '"code":"unauthorized"' /tmp/me401.json
           docker compose -f ops/compose/compose.yaml --profile core logs api | grep '"request_id":"ci-readyz-final"'
+          export AEGIS_DATABASE_URL="postgresql+asyncpg://aegis:aegis@localhost:5432/aegis"
+          export AEGIS_RUNTIME_DATABASE_URL="postgresql+asyncpg://aegis_app:aegis-app-local@localhost:5432/aegis"
+          export AEGIS_PLATFORM_DATABASE_URL="postgresql+asyncpg://aegis_platform:aegis-platform-local@localhost:5432/aegis"
+          export AEGIS_REDIS_URL="redis://localhost:6379/0"
+          tokens_json=$(uv run --no-sync python -m tools.loadtest.cli seed)
+          orbit_key=$(uv run --no-sync python -c "import json, sys; print(json.loads(sys.argv[1])['orbit_api_key'])" "$tokens_json")
+          docker run --rm --network host -i \
+            -v "$PWD/tools/loadtest:/scripts:ro" \
+            -e AEGIS_BASE_URL=http://localhost:8000 \
+            -e ORBIT_API_KEY="$orbit_key" \
+            -e K6_SMOKE_DURATION=12s \
+            grafana/k6:0.55.0 run /scripts/smoke.js
 
       - name: Tear down Compose stack
         if: always()

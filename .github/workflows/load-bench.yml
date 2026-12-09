@@ -1,0 +1,80 @@
+name: Load Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Snapshot label (before or after)"
+        required: false
+        default: "before"
+  push:
+    branches: [main]
+    paths:
+      - "tools/loadtest/**"
+      - "ops/compose/**"
+      - "apps/api/aegis/rag/**"
+      - "apps/api/aegis/core/crypto.py"
+      - "apps/api/aegis/db/repositories.py"
+      - ".github/workflows/load-bench.yml"
+
+jobs:
+  k6-benchmark:
+    name: Full k6 load, knee, soak, and profiling suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies from lockfile
+        run: uv sync --frozen
+
+      - name: Boot Compose stack and wait for /v1/readyz
+        run: |
+          make up
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/v1/readyz; then
+              echo ""
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run full Phase 10 k6 + EXPLAIN + cProfile + ledger benchmark
+        run: |
+          export AEGIS_DATABASE_URL="postgresql+asyncpg://aegis:aegis@localhost:5432/aegis"
+          export AEGIS_RUNTIME_DATABASE_URL="postgresql+asyncpg://aegis_app:aegis-app-local@localhost:5432/aegis"
+          export AEGIS_PLATFORM_DATABASE_URL="postgresql+asyncpg://aegis_platform:aegis-platform-local@localhost:5432/aegis"
+          export AEGIS_REDIS_URL="redis://localhost:6379/0"
+          LABEL="${{ github.event.inputs.label || 'before' }}"
+          uv run --no-sync python -m tools.loadtest.cli run \
+            --base-url http://localhost:8000 \
+            --label "$LABEL" \
+            --out-dir /tmp/load-report \
+            --worker-config "compose baseline (unoptimized 1-worker before)" \
+            --baseline-rate 16 \
+            --baseline-duration 20s \
+            --stress-steps "8,16,28,44,64,90,120" \
+            --stress-step-seconds 10 \
+            --soak-duration 45s \
+            --stream-vus 200
+
+      - name: Upload load report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-load-report
+          path: /tmp/load-report
+          if-no-files-found: ignore
+
+      - name: Tear down Compose stack
+        if: always()
+        run: make down
