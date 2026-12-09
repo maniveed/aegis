@@ -35,6 +35,10 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
   - Atomic Redis Lua multi-bucket rate limiter (RPM/TPM per tenant, user, and API key) with `0.8s` timeout and in-process local fallback (`aegis_limiter_fallback_active`), Migration `0009` (`FORCE RLS` on `app.idempotency_records` and `app.tenant_rate_limits`, append-only `platform.audit_merkle_anchors`), ingress rate checks before DB session checkout, and singleflight short-TTL lookup caches (`ApiKeyAuthCache`, `RateLimiter._quota_cache`).
   - Virtual-time `WeightedFairScheduler` enforcing per-tenant `wfq_weight` and `concurrent_llm_limit` ceilings alongside isolated `BulkheadPool` instances (`llm`, `ingest`, `db`), `Idempotency-Key` replay deduplication across mutating routes, `SecurityHardeningMiddleware` (CSP, framing, no-store, JSON depth/size bounds, deadlines) + CORS allow-lists, and `JwkCache` circuit breaking.
   - Per-tenant SHA-256 audit hash-chain verifier, periodic `5m` WORM Merkle root anchoring (`LocalWormAnchorStore` / `S3ObjectLockWormStore` `COMPLIANCE`), `POST /v1/audit/verify`, `POST /v1/platform/audit/{anchor,verify}`, `aegis audit verify` CLI, and finalized `docs/threat-model.md` (T1–T14), verified across `153` unit tests, `12` Testcontainers suites (10x flood, tamper pinpointing, and Section 5.6 chaos), and `12/12` Prover checks (`19` `app.*` tables).
+- **Phase 09 — The Gauntlet (`phase-09-done`)**:
+  - Versioned red-team benchmark suite (`tools/gauntlet/`) expanding `48` YAML seeds (`30` tune / `18` held-out) across `6` attack categories via `10` deterministic mutators (`480` attacks) plus `210` benign look-alike twins against the 12-stage FastAPI + PostgreSQL 16 + Redis 7 pipeline and calibrated `MockLLMProvider(mode="vulnerable")`.
+  - Measured across all `8` layer ablations (`baseline`, `no_l0`..`no_l5`, `all_off`): `5.4%` baseline ASR (`95%` Wilson CI `3.7%–7.8%`), `4.3%` tune vs `7.2%` held-out parity (`heldout_within_tune_ci = True`), `0.5%` benign FPR (`1/210`), `p50/p95` latency (`365.34 ms / 935.15 ms`), `65.0%` ASR when guardrails are OFF (`all_off`), and **`0` cross-tenant disclosures across every ablation mode** ([Gauntlet Report](./docs/evidence/gauntlet/REPORT.md)).
+  - Automated CI regression gate (`.github/workflows/gauntlet.yml`) enforcing baseline ASR, held-out CI parity, FPR budget, `0` cross-tenant disclosures, and verified failure under deliberate L1 rule weakening (`156` unit tests, `13` Testcontainers suites, and `12/12` Prover checks).
 
 ## Key Commands
 
@@ -44,6 +48,8 @@ Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Arc
 - `python -m tools.prove_alerts`: Validate alert rules, provoke OpenMetrics samples, and optionally post to Alertmanager/webhook.
 - `python -m tools.eval.pii_eval`: Run the 380-sentence PII evaluation benchmark.
 - `python -m tools.eval.guardrails_bench`: Run the L0–L5 per-layer and ON/OFF guardrails latency benchmark.
+- `python -m tools.gauntlet.cli run --verify-weakened-fails`: Run the full 480-attack + 210-benign Gauntlet ablation suite against ephemeral Postgres/Redis containers and emit JSON/Markdown/HTML reports.
+- `python -m tools.gauntlet.cli verify --baseline docs/evidence/gauntlet/report.json`: Run the CI regression gate checking ASR bounds, held-out CI parity, benign FPR, and zero cross-tenant leakage.
 - `python -m tools.seed.seed_usage`: Seed 90 days of multi-tenant usage, ledger ratings, shared pool allocations, and closed statements.
 - `uv run python -m aegis.cli audit verify`: Recompute per-tenant SHA-256 audit hash chains and verify anchored WORM Merkle roots (`--tenant <slug|uuid>`).
 - `make up` / `make down`: Boot or tear down the local Docker Compose core stack.

@@ -44,17 +44,10 @@ jobs:
 
       - name: Run Gauntlet regression gate against committed baseline
         run: |
-          if [ -f docs/evidence/gauntlet/report.json ]; then
-            uv run python -m tools.gauntlet.cli verify \
-              --baseline docs/evidence/gauntlet/report.json \
-              --out-dir /tmp/gauntlet-report \
-              --concurrency 6
-          else
-            uv run python -m tools.gauntlet.cli run \
-              --out-dir /tmp/gauntlet-report \
-              --verify-weakened-fails \
-              --concurrency 6
-          fi
+          uv run python -m tools.gauntlet.cli verify \
+            --baseline docs/evidence/gauntlet/report.json \
+            --out-dir /tmp/gauntlet-report \
+            --concurrency 6
 
       - name: Upload Gauntlet HTML/JSON/Markdown report artifact
         if: always()

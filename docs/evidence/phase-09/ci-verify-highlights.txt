@@ -1,0 +1,140 @@
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9153148Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:write-False] PASSED [ 73%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9158246Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-doc:delete-False] PASSED [ 73%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9163621Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-pii:reveal-False] PASSED [ 74%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9168622Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-guardrail:edit-False] PASSED [ 75%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9173778Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-user:manage-False] PASSED [ 75%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9178840Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-apikey:manage-False] PASSED [ 76%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9184127Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-audit:read-False] PASSED [ 76%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9189213Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-usage:read-False] PASSED [ 77%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9194474Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-cost:read-True] PASSED [ 78%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9199552Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-tenant:provision-False] PASSED [ 78%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9204773Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[finance_viewer-key:rotate-False] PASSED [ 79%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9209791Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-chat:use-False] PASSED [ 80%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9214957Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:read-False] PASSED [ 80%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9221922Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:write-False] PASSED [ 81%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9227102Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-doc:delete-False] PASSED [ 82%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9232428Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-pii:reveal-False] PASSED [ 82%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9237562Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-guardrail:edit-False] PASSED [ 83%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9242811Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-user:manage-True] PASSED [ 83%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9247834Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-apikey:manage-True] PASSED [ 84%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9253136Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-audit:read-True] PASSED [ 85%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9258197Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-usage:read-True] PASSED [ 85%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9263543Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-cost:read-True] PASSED [ 86%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9268591Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-tenant:provision-True] PASSED [ 87%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9274027Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[platform_admin-key:rotate-True] PASSED [ 87%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9278996Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-chat:use-True] PASSED [ 88%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9284240Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:read-True] PASSED [ 89%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9289180Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:write-False] PASSED [ 89%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9294356Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-doc:delete-False] PASSED [ 90%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9299363Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-pii:reveal-False] PASSED [ 91%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9304570Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-guardrail:edit-False] PASSED [ 91%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9309533Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-user:manage-False] PASSED [ 92%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9314795Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-apikey:manage-False] PASSED [ 92%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9319834Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-audit:read-False] PASSED [ 93%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9325128Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-usage:read-False] PASSED [ 94%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9330320Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-cost:read-False] PASSED [ 94%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9335348Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-tenant:provision-False] PASSED [ 95%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9340425Z tests/unit/test_rbac_matrix.py::test_permission_matrix_cell[service-key:rotate-False] PASSED [ 96%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9345185Z tests/unit/test_rbac_matrix.py::test_api_key_scope_intersection_never_escalates PASSED [ 96%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9598037Z tests/unit/test_rbac_matrix.py::test_every_v1_route_declares_explicit_auth_policy PASSED [ 97%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:46.9898766Z tests/unit/test_rbac_matrix.py::test_undecorated_route_fails_closed_at_runtime PASSED [ 98%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:47.0996350Z tests/unit/test_rbac_matrix.py::test_no_openapi_schema_accepts_tenant_id_input PASSED [ 98%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:47.1140605Z tests/unit/test_repositories_ast.py::test_repository_functions_never_accept_tenant_id_parameter PASSED [ 99%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3332211Z tests/unit/test_repositories_ast.py::test_require_tenant_id_fails_closed_when_unbound PASSED [100%]
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3333086Z
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3333496Z =============================== warnings summary ===============================
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3334202Z .venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3335634Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3337156Z     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3337662Z
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3338017Z .venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3339930Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/core/waiting_utils.py:215: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3342095Z     @wait_container_is_ready()
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3342406Z
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3342757Z .venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3344703Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/postgres/__init__.py:90: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3346479Z     @wait_container_is_ready()
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3346768Z
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3347090Z .venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3348908Z   /home/runner/work/aegis/aegis/.venv/lib/python3.12/site-packages/testcontainers/redis/__init__.py:46: DeprecationWarning: The @wait_container_is_ready decorator is deprecated and will be removed in a future version. Use structured wait strategies instead: container.waiting_for(HttpWaitStrategy(8080).for_status_code(200)) or container.waiting_for(LogMessageWaitStrategy('ready'))
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3350930Z     @wait_container_is_ready(redis.exceptions.ConnectionError)
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3351355Z
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3351703Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Lint, type-check, unit tests, and secret scan	Run unit tests	2026-12-09T06:07:48.3352366Z ================== 156 passed, 4 warnings in 61.68s (0:01:01) ==================
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	﻿2026-12-09T06:07:49.3532624Z ##[group]Run uv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:49.3533553Z ^[[36;1muv run --no-sync python -m tools.eval.pii_eval --min-precision 0.95 --min-recall 0.95^[[0m
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:49.3575067Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:49.3575414Z env:
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:49.3575721Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:49.3576133Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3771712Z PII Evaluation (380 labelled sentences)
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3773115Z Entity            TP    FP    FN  Precision     Recall       F1
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3773777Z ----------------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3774335Z AADHAAR           30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3774878Z API_KEY           25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3775391Z CARD              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3775882Z EMAIL             35     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3776453Z IBAN              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3776957Z IFSC              25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3777455Z JWT               20     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3777936Z MRN               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3778446Z PAN               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3778956Z PERSON            25     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3779493Z PHONE             40     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3780136Z UPI               30     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3780651Z ----------------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run PII evaluation benchmark	2026-12-09T06:07:52.3781192Z MICRO_TOTAL      340     0     0   100.00%   100.00% 100.00%
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	﻿2026-12-09T06:07:52.6962746Z ##[group]Run uv run --no-sync python -m tools.eval.guardrails_bench --iterations 60
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.6963512Z ^[[36;1muv run --no-sync python -m tools.eval.guardrails_bench --iterations 60^[[0m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.6999511Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.6999758Z env:
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.7000380Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.7000672Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:52.8312964Z ^[[0;93m2026-12-09 06:07:52.829473709 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+^[[m
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9561071Z Guardrails Latency Benchmark (N=60 requests)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9561820Z Layer / Mode             p50 (ms)   p95 (ms)  mean (ms)
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9562422Z --------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9563014Z L0_Normalizer               0.040      0.070      0.049
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9563510Z L1_Rules_YAML               0.067      0.094      0.180
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9563999Z L2_ONNX_Classifier          1.008      1.105      1.003
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9564486Z L3_Spotlighting             0.030      0.044      0.031
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9564966Z L4_Ingest_Scan              0.807      0.867      0.809
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9565445Z L5_Output_Guard             5.581     10.302      6.624
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9565943Z Request_Guards_ON           6.817     16.274      9.196
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9566449Z Request_Guards_OFF          0.058      0.066      0.058
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9566928Z --------------------------------------------------------
+Lint, type-check, unit tests, and secret scan	Run guardrails latency benchmark	2026-12-09T06:07:55.9567429Z Added p95 latency per request (ON - OFF): 16.208 ms
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	﻿2026-12-09T06:07:56.5936534Z ##[group]Run curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5937647Z ^[[36;1mcurl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5938291Z ^[[36;1m  | tar -xz -C /tmp gitleaks^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5938690Z ^[[36;1m/tmp/gitleaks git --no-banner --redact --verbose^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5939168Z ^[[36;1m/tmp/gitleaks dir . --no-banner --redact --verbose^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5980563Z shell: /usr/bin/bash -e {0}
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5980956Z env:
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5981272Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:56.5981904Z ##[endgroup]
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:57.5019167Z ^[[90m6:07AM^[[0m ^[[32mINF^[[0m ^[[1m46 commits scanned.^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:57.5020179Z ^[[90m6:07AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~2650949 bytes (2.65 MB) in 488ms^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:57.5030776Z ^[[90m6:07AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:58.3229017Z ^[[90m6:07AM^[[0m ^[[32mINF^[[0m ^[[1mscanned ~4892244 bytes (4.89 MB) in 446ms^[[0m
+Lint, type-check, unit tests, and secret scan	Scan git history and workspace with gitleaks	2026-12-09T06:07:58.3232721Z ^[[90m6:07AM^[[0m ^[[32mINF^[[0m ^[[1mno leaks found^[[0m
+Lint, type-check, unit tests, and secret scan	Post Install uv	﻿2026-12-09T06:07:58.3339134Z Post job cleanup.
+Lint, type-check, unit tests, and secret scan	Post Install uv	2026-12-09T06:07:58.4423832Z (node:2302) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Lint, type-check, unit tests, and secret scan	Post Install uv	2026-12-09T06:07:58.4425258Z Cache hit occurred on key setup-uv-1-x86_64-unknown-linux-gnu-unknown-7dadde4ea1fd591560084f544589b054b2f00a2475e85b86e811a5241a7dbe27, not saving cache.
+Lint, type-check, unit tests, and secret scan	Post Install uv	2026-12-09T06:07:58.4450861Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	﻿2026-12-09T06:07:58.4573808Z Post job cleanup.
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5442888Z [command]/usr/bin/git version
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5450528Z git version 2.56.1
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5543111Z Temporarily overriding HOME='/home/runner/work/_temp/a82bb860-6d37-4f1f-9470-1236bb4a0fb1' before making global git config changes
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5551581Z Adding repository directory to the temporary git global config as a safe directory
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5552519Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/aegis/aegis
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5627710Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.5630285Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6126030Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6148701Z http.https://github.com/.extraheader
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6172009Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6261505Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6883401Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Lint, type-check, unit tests, and secret scan	Post Checkout repository	2026-12-09T06:07:58.6952000Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Lint, type-check, unit tests, and secret scan	Complete job	﻿2026-12-09T06:07:58.7536926Z Cleaning up orphan processes
+Lint, type-check, unit tests, and secret scan	Complete job	2026-12-09T06:07:58.7848880Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
