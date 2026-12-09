@@ -63,7 +63,7 @@ jobs:
             --base-url http://localhost:8000 \
             --label "$LABEL" \
             --out-dir /tmp/load-report \
-            --worker-config "4 uvicorn workers (uvloop+httptools), FastSpacy batch+clean cache, single-CTE RRF, session DEK/KEK cache, gzip" \
+            --worker-config "4 uvicorn workers (uvloop+httptools), FastSpacy batch+cache, CTE RRF, DEK/KEK+budget pre-incr, bulkhead=64, gzip" \
             --baseline-rate 16 \
             --baseline-duration 20s \
             --stress-steps "8,16,28,44,64,90,120" \

@@ -321,11 +321,11 @@ async def seed_load_environment(settings: Settings | None = None) -> LoadCredent
             settings=cfg,
             tenant_id=t_noisy.id,
             slug="load-noisy",
-            rpm_limit=60,
-            tpm_limit=100_000,
+            rpm_limit=12,
+            tpm_limit=50_000,
             burst_pct=100,
-            wfq_weight=20,
-            concurrent_llm_limit=2,
+            wfq_weight=10,
+            concurrent_llm_limit=1,
             seed_docs_count=8,
         )
         steady_key = await _ensure_load_tenant_resources(

@@ -372,11 +372,14 @@ async def apply_budget_post_call(
     delta_micros: int,
     period: str | None = None,
     trace_id: str | None = None,
+    pre_incremented_spend: int | None = None,
 ) -> None:
     """Update Redis spend counter post-call and emit 80% crossing alert once per period."""
     tenant_id = require_tenant_id()
     resolved_period = period or current_billing_period()
-    if delta_micros > 0:
+    if pre_incremented_spend is not None:
+        updated: int | None = pre_incremented_spend
+    elif delta_micros > 0:
         updated = await increment_redis_spend(
             redis,
             tenant_id=tenant_id,

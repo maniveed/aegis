@@ -10,8 +10,10 @@ from aegis.core.rbac import Permission
 from aegis.core.tenancy import tenant_session_scope
 from aegis.cost.budgets import (
     apply_budget_post_call,
+    current_billing_period,
     evaluate_budget_gate,
     get_tenant_budget,
+    increment_redis_spend,
     record_budget_alert_event,
 )
 from aegis.cost.rating import estimate_event_cost_micros, record_usage_event
@@ -855,8 +857,8 @@ class MeterAuditEmitStage:
         model_name = ctx.model or f"mock-{ctx.model_alias}"
         cpu_ms = max(1, int(sum(v.duration_ms for v in ctx.verdicts)))
         req_id = ctx.request_id or f"chat:{ctx.conversation.id}:{uuid4().hex[:12]}"
-        # Resolve effective price & pre-warm tenant budget before inserting usage_events so
-        # the platform.cost_daily_aggregates row lock taken by the trigger is held briefly.
+        # Compute cost & pre-increment Redis before usage_events insert so the aggregate
+        # trigger row lock finishes immediately on commit with zero network waits.
         delta_micros, _ = await estimate_event_cost_micros(
             ctx.session,
             provider=provider_name,
@@ -866,6 +868,16 @@ class MeterAuditEmitStage:
             tokens_out=ctx.tokens_out,
             tokens_cached=ctx.tokens_cached,
         )
+        await get_tenant_budget(ctx.session)
+        resolved_period = current_billing_period()
+        pre_spend: int | None = None
+        if delta_micros > 0:
+            pre_spend = await increment_redis_spend(
+                ctx.state.redis,
+                tenant_id=ctx.tenant_context.tenant_id,
+                period=resolved_period,
+                delta_micros=delta_micros,
+            )
         metrics = getattr(ctx.state, "metrics", None)
         if metrics is not None:
             metrics.record_usage_metrics(
@@ -914,6 +926,8 @@ class MeterAuditEmitStage:
             ctx.state.redis,
             actor=_actor_label(ctx),
             delta_micros=delta_micros,
+            period=resolved_period,
             trace_id=ctx.request_id,
+            pre_incremented_spend=pre_spend,
         )
         return "ok"
