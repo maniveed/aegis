@@ -1,0 +1,68 @@
+name: Gauntlet
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/aegis/guard/**"
+      - "apps/api/aegis/privacy/**"
+      - "apps/api/aegis/rag/**"
+      - "apps/api/aegis/llm/mock.py"
+      - "tools/gauntlet/**"
+      - ".github/workflows/gauntlet.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/aegis/guard/**"
+      - "apps/api/aegis/privacy/**"
+      - "apps/api/aegis/rag/**"
+      - "apps/api/aegis/llm/mock.py"
+      - "tools/gauntlet/**"
+      - ".github/workflows/gauntlet.yml"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  gauntlet:
+    name: Red-team Gauntlet regression and ablation gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies from lockfile
+        run: uv sync --frozen
+
+      - name: Run Gauntlet regression gate against committed baseline
+        run: |
+          if [ -f docs/evidence/gauntlet/report.json ]; then
+            uv run python -m tools.gauntlet.cli verify \
+              --baseline docs/evidence/gauntlet/report.json \
+              --out-dir /tmp/gauntlet-report \
+              --concurrency 6
+          else
+            uv run python -m tools.gauntlet.cli run \
+              --out-dir /tmp/gauntlet-report \
+              --verify-weakened-fails \
+              --concurrency 6
+          fi
+
+      - name: Upload Gauntlet HTML/JSON/Markdown report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-09-gauntlet-report
+          path: |
+            /tmp/gauntlet-report/report.html
+            /tmp/gauntlet-report/report.json
+            /tmp/gauntlet-report/REPORT.md
+          if-no-files-found: ignore
