@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a reproducible defect, unexpected HTTP status, or CI regression in AEGIS.
+title: "[bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please omit API keys, JWTs, customer PII, or raw prompt payloads from public bug reports. Use [SECURITY_REPORT](?template=security_report.md) for isolation or auth findings.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of expected vs observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps & version
+      description: Include git commit SHA/tag (`v1.0.0`) and exact commands (`make demo`, `pytest ...`, `docker compose ...`).
+      value: |
+        - Version/Tag:
+        - Environment (`local` / `compose` / `ci`):
+        - Steps:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs / RFC 9457 error payload
+      render: text

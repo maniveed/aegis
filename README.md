@@ -1,65 +1,91 @@
-# AEGIS — Hardened Multi-Tenant AI Gateway
+# AEGIS — Hardened Multi-Tenant AI Gateway (`v1.0.0`)
 
-Multi-tenant enterprise AI API gateway implemented phase-by-phase per [AEGIS_Architecture_Blueprint.pdf](./AEGIS_Architecture_Blueprint.pdf) and [AGENTS.md](./AGENTS.md).
+**AEGIS** is a multi-tenant enterprise AI API gateway in Python/FastAPI that lets competing tenants share a single LLM, RAG, and observability backend while guaranteeing at PostgreSQL and cryptographic boundaries that Tenant A can never access Tenant B's data—even if all prompt guardrails are turned off—and attributing every request, token, and shared pool cost to integer micro-dollars (`$0.000001`). Every quantitative claim below is backed by an automated test suite, mutation probe, benchmark report, or signed CI pipeline run in [`docs/evidence/`](./docs/evidence/README.md).
 
-## Current Implementation Status
+![AEGIS Architecture Overview](./docs/assets/architecture.svg)
 
-- **Phase 00 — Repo, Runtime & Guardrails (`phase-00-done`)**: FastAPI app factory, `/v1/healthz`, `/v1/readyz`, RFC 9457 `application/problem+json` error model, structured JSON logging with `request_id`, Alembic baseline, Docker Compose stack, `ruff` + `mypy --strict` + `gitleaks` + CI pipeline.
-- **Phase 01 — Identity, SSO & RBAC (`phase-01-done`)**: Keycloak 26 realm (`orbit`, `vertex`, `platform`), OIDC RS256/ES256 validation (`JwkCache`), JIT user provisioning, 7-role RBAC matrix (`member`, `analyst`, `tenant_admin`, `security_auditor`, `finance_viewer`, `platform_admin`, `service`), HMAC API keys (`ae_live_...`), fail-closed `@requires` decorator enforcement, `/v1/me`, `/v1/api-keys`, `/v1/platform/tenants`, and bootstrap CLI.
-- **Phase 02 — Tenant Isolation Core (`phase-02-done`)**:
-  - Least-privilege Postgres roles (`aegis_migrator`, `aegis_app`, `aegis_platform`) with zero `SUPERUSER` or `BYPASSRLS` runtime privileges and startup verification.
-  - `FORCE ROW LEVEL SECURITY` + `tenant_isolation` policy (`NULLIF(current_setting('app.tenant_id', true), '')::uuid`) enforced via `enable_tenant_rls` across all `app.*` tables (`users`, `api_keys`, `tenant_keys`, `documents`, `chunks`, `conversations`), composite `(tenant_id, parent_id)` FKs, and migration catalog lint.
-  - Transaction-local `TenantContext` (`ContextVar`), AST-enforced tenant-parameter-free `repositories.py`, per-tenant envelope encryption (`KeyProvider`, AES-256-GCM column encryption with row AAD), key rotation, crypto-shredding, uniform `404` on cross-tenant IDOR, colliding `tools/seed/` generator, and `tools/prover/` (8 Attack Matrix vectors, Hypothesis stateful prover, RLS mutation check, and HTML/JSON reporting).
-- **Phase 03 — LLM Gateway, RAG & Documents (`phase-03-done`)**:
-  - `LLMProvider` Protocol (`MockLLMProvider` with `echo`/`scripted`/`vulnerable`, `GeminiProvider` via `google-genai` 3.7, `OllamaProvider`, `OpenAICompatibleProvider`) and resilient `LLMRouter` (`CircuitBreaker`, jittered retries with budget, mid-stream failover, client-disconnect cancellation).
-  - Migration `0004_rag_chat_and_canaries`: `pgvector` `VECTOR(384)` HNSW cosine index + `TSVECTOR` GIN FTS on `app.chunks`, plus RLS-forced `app.messages`, `app.canaries`, and `app.ingest_jobs` (`9` `app.*` tables total verified by Prover).
-  - JSON + multipart `.txt`/`.md`/`.pdf`/`.docx` upload (`POST /v1/documents`), SHA-256 deduplication, Celery async worker (`apps/worker/`), `GET /v1/documents/{id}/status`, hybrid FTS+vector RRF search (`POST /v1/search`), 12-stage `PipelineRunner`, spotlighted prompts with per-tenant canaries, `POST /v1/chat` (SSE & sync), and `GET /v1/conversations/{id}/messages`.
-- **Phase 04 — Sensitive-data protection (`phase-04-done`)**:
-  - Offline Presidio PII engine (`apps/api/aegis/privacy/`) with custom Indian & enterprise recognizers (`IN_AADHAAR` Verhoeff, `IN_PAN`, `IN_IFSC`, `UPI_ID`, `IN_PHONE`, `MEDICAL_RECORD_NUMBER`, `API_KEY`, `JWT_TOKEN`, `ContextualPersonRecognizer`, `TENANT_SECRET`), depth-2 hidden-channel normalization, format-preserving surrogates, fail-closed `PiiDetectorError` (`503`), and output unvaulted PII re-scan.
-  - Migration `0005_pii_vault_and_audit_log`: RLS-forced `app.pii_vault` and append-only hash-chained `app.audit_log` (`11` `app.*` tables verified by Prover), RBAC `pii:reveal` gating across chat/conversations/SSE holdback, `pii.reveal` audit logging, and scheduled `aegis.purge_expired_pii_vault`.
-  - Verified with `5,000` Hypothesis property test examples (`RecordingProvider` zero-leak guarantee), `380`-sentence evaluation benchmark (`tools/eval/pii_eval.py`: `100.00%` precision / `100.00%` recall), `129` unit tests, and `5` container integration suites.
-- **Phase 05 — Guardrails engine (`phase-05-done`)**:
-  - Layered defense engine (`apps/api/aegis/guard/`): L0 normalizer (NFKC, invisible Unicode, homoglyph folding, depth-2 decoding + ROT13), L1 multilingual YAML rule pack (`core-2026.12`), L2 CPU ONNX classifier (`onnxruntime` bounded thread pool, calibrated `0.70`/`0.92` thresholds), L3 random delimiter spotlighting, L4 ingest & `pypdf` hidden-text scanner (`white_on_white`, `tiny_font`, `3 Tr`, poisoned metadata -> chunk quarantine), and L5 output guard (`64`-token SSE holdback window, foreign/own canary tripwire, 5-gram prompt-leak block, markdown-image & unauthorized URL stripping, PII re-scan).
-  - Migration `0006_guardrails_and_canaries`: chunk quarantine metadata on `app.chunks`, RLS-forced `app.guardrail_policies` (HMAC-signed YAML with hot reload via `/v1/guardrails/policy`) and `app.guardrail_events`, plus trigger-synced `platform.canary_directory` (`13` `app.*` tables verified by Prover).
-  - Verified with per-layer + ON/OFF latency benchmark (`tools/eval/guardrails_bench.py`: `+14.071 ms` added p95 locally / `+19.48 ms` on CI), `137` unit tests, `6` container integration suites (including vulnerable-mock ablation with L6 isolation preserved), and `11/11` Prover checks.
-- **Phase 06 — Metering & cost engine (`phase-06-done`)**:
-  - Integer-only micro-USD cost engine (`1 USD = 1_000_000` micros, AST-enforced zero floats and zero `/` true division in `apps/api/aegis/cost/`): effective-dated `platform.price_book` lookups (`platform.fn_lookup_price_book`), ceiling integer token rating (`rating.py`), deterministic largest-remainder shared infra pool allocation (`allocator.py`: `sum(share_i) == pool_micros`), pure-integer EWMA hourly spend anomaly detector (`anomaly.py`: `z > 3`), and exact integer provider reconciliation (`reconcile.py`: variance `> 1%`).
-  - Migration `0007_cost_engine_and_budgets`: `INSERT`-only outbox `app.usage_events` (`UNIQUE(tenant_id, request_id)`), append-only `app.cost_ledger` (`uq_cost_ledger_charge_event`, `adjusts_ledger_id` corrections, `REVOKE UPDATE, DELETE FROM aegis_app`), `app.tenant_budgets`, immutable `app.monthly_statements` (`17` `app.*` tables verified by Prover), and trigger-maintained `platform.cost_daily_aggregates` + `platform.v_tenant_monthly_costs` keeping `aegis_platform` strictly denied on `app.*`.
-  - Wired Stage 5 (`RateBudgetGateStage`: Redis counters reconciled against ledger, `80%` threshold alerts, `100%` `402 BUDGET_EXCEEDED` or `degrade_model_alias` policy), Stage 12 (`MeterAuditEmitStage`), `/v1/search` embed metering, sync/worker `/v1/documents` ingest+embed metering, `/v1/usage` & `/v1/platform/costs` APIs (`finance_viewer` cost read without tenant `messages` access), Celery worker tasks, 90-day seeder (`tools/seed/seed_usage.py`), and `ops/grafana/dashboards/cost-per-tenant.json`.
-  - Verified with `142` unit + Hypothesis property tests, `7` Testcontainers integration suites (`test_cost_and_budgets.py`), `11/11` Prover checks across `17` `app.*` tables, and Compose `/v1/readyz` smoke checks.
-- **Phase 07 — Observability & SLOs (`phase-07-done`)**:
-  - OpenTelemetry SDK instrumentation (`FastAPI`, `SQLAlchemy`, `Redis`, `HTTPX`, `Celery`), W3C `traceparent` outbox persistence (`0008_telemetry_traceparent.py`), `stage.*` + `llm.*` + `cost.rate_usage_event` + `worker.ingest_document` spans, and fail-closed `RedactingSpanExporter` + JSON log scrubbing (`trace_id`, `span_id`, `tenant_id`, `request_id`).
-  - Prometheus `/metrics` OpenMetrics exposition carrying `TraceID` exemplars and bounded `tenant_id` label cardinality, OTel Collector (`ops/otel/collector.yaml`), Tempo, Loki, Prometheus, Alertmanager, 8 Section 4.2 + SLO burn-rate alerts (`ops/alerts/aegis-alerts.yaml`), and 5 Grafana dashboards provisioned from JSON (`cost-per-tenant.json`, `service-health.json`, `tenant-usage.json`, `security.json`, `isolation-proof.json`).
-  - Live tenant-scoped SSE telemetry stream `GET /v1/events` (`@requires(Permission.USAGE_READ)`, per-tenant Redis Pub/Sub channel + in-memory queue), verified by Isolation Prover vector `V9_EVENTS_SSE_ISOLATION` (`12/12` checks), `python -m tools.prove_alerts` (`8/8` alerts), real Prometheus + Alertmanager webhook delivery (`9` Testcontainers integration suites), and `147` unit tests.
-- **Phase 08 — Hardening, Rate Limits, Audit & Chaos (`phase-08-done`)**:
-  - Atomic Redis Lua multi-bucket rate limiter (RPM/TPM per tenant, user, and API key) with `0.8s` timeout and in-process local fallback (`aegis_limiter_fallback_active`), Migration `0009` (`FORCE RLS` on `app.idempotency_records` and `app.tenant_rate_limits`, append-only `platform.audit_merkle_anchors`), ingress rate checks before DB session checkout, and singleflight short-TTL lookup caches (`ApiKeyAuthCache`, `RateLimiter._quota_cache`).
-  - Virtual-time `WeightedFairScheduler` enforcing per-tenant `wfq_weight` and `concurrent_llm_limit` ceilings alongside isolated `BulkheadPool` instances (`llm`, `ingest`, `db`), `Idempotency-Key` replay deduplication across mutating routes, `SecurityHardeningMiddleware` (CSP, framing, no-store, JSON depth/size bounds, deadlines) + CORS allow-lists, and `JwkCache` circuit breaking.
-  - Per-tenant SHA-256 audit hash-chain verifier, periodic `5m` WORM Merkle root anchoring (`LocalWormAnchorStore` / `S3ObjectLockWormStore` `COMPLIANCE`), `POST /v1/audit/verify`, `POST /v1/platform/audit/{anchor,verify}`, `aegis audit verify` CLI, and finalized `docs/threat-model.md` (T1–T14), verified across `153` unit tests, `12` Testcontainers suites (10x flood, tamper pinpointing, and Section 5.6 chaos), and `12/12` Prover checks (`19` `app.*` tables).
-- **Phase 09 — The Gauntlet (`phase-09-done`)**:
-  - Versioned red-team benchmark suite (`tools/gauntlet/`) expanding `48` YAML seeds (`30` tune / `18` held-out) across `6` attack categories via `10` deterministic mutators (`480` attacks) plus `210` benign look-alike twins against the 12-stage FastAPI + PostgreSQL 16 + Redis 7 pipeline and calibrated `MockLLMProvider(mode="vulnerable")`.
-  - Measured across all `8` layer ablations (`baseline`, `no_l0`..`no_l5`, `all_off`): `5.4%` baseline ASR (`95%` Wilson CI `3.7%–7.8%`), `4.3%` tune vs `7.2%` held-out parity (`heldout_within_tune_ci = True`), `0.5%` benign FPR (`1/210`), `p50/p95` latency (`365.34 ms / 935.15 ms`), `65.0%` ASR when guardrails are OFF (`all_off`), and **`0` cross-tenant disclosures across every ablation mode** ([Gauntlet Report](./docs/evidence/gauntlet/REPORT.md)).
-  - Automated CI regression gate (`.github/workflows/gauntlet.yml`) enforcing baseline ASR, held-out CI parity, FPR budget, `0` cross-tenant disclosures, and verified failure under deliberate L1 rule weakening (`156` unit tests, `13` Testcontainers suites, and `12/12` Prover checks).
-- **Phase 10 — Load & Performance (`phase-10-done`)**:
-  - Full Section 5.5 k6 load suite (`tools/loadtest/` — `smoke`, `baseline`, `stress`, `spike`, `soak`, `noisy_neighbor`, `guardrail_tax`, `streaming`), real Postgres `EXPLAIN (ANALYZE, BUFFERS)` + `pg_stat_statements`, concurrent `cProfile` ranking, integer micro-USD cost-per-1k ledger audit, SVG/HTML/Markdown report generator, Grafana dashboard ([`ops/grafana/dashboards/load-k6.json`](./ops/grafana/dashboards/load-k6.json)), and `k6` `smoke.js` PR gate in CI.
-  - Measured before/after Compose optimizations (`4` uvicorn workers via `uvloop`+`httptools`, `FastSpacyNlpEngine` with vectorized `nlp.pipe` batching + zero-plaintext clean cache, single-CTE hybrid RRF removing `SAVEPOINT` round-trips, `LocalKeyProvider` KEK LRU + per-session DEK cache, pre-incremented budget gate outside `usage_events` lock, early SSE DB session release, selective GZip): `baseline p95` dropped **`15,000.84 ms -> 196.38 ms`** (`-98.7%`, `0.00%` errors), throughput knee doubled **`7.4 -> 16.1 RPS`**, retrieval SQL round-trips dropped **`6 -> 1`**, `200/200` concurrent SSE streams completed cleanly, soak RSS/PG conns stayed flat (`1,605.9 -> 1,609.8 MB`, `37` conns), `spike` shed cleanly at `98.87%` `429` (`p95 = 6.07 ms`), and ledger cost measured `$0.025573 / 1k` requests ([Load Report](./docs/evidence/load/REPORT.md)).
-- **Phase 11 — Containers, CI/CD & Terraform (`phase-11-done`)**:
-  - Digest-pinned (`python:3.12-slim@sha256:...`), non-root (`UID 10001`), shell-less production container (`ops/compose/Dockerfile`) launching via exec-form ASGI entrypoint (`apps/api/aegis/entrypoint.py`), deterministic OpenAPI `3.1.0` contract (`docs/api/openapi.json` — `40` paths, `48` ops + Schemathesis fuzzing), Alembic `FORCE ROW LEVEL SECURITY` / `BYPASSRLS` AST linter (`tools/check_migrations.py`), license compliance gate (`tools/check_licenses.py`), and one-command observability demo (`make demo` / `tools/seed/demo.py` seeding colliding tenants, live chats/guardrail block, `90` days usage, and `7` Grafana dashboards).
-  - Five SHA-pinned GitHub Actions pipelines (`.github/workflows/{ci,security,terraform,release,gauntlet}.yml`) with green runs: `CI` (`48355481347` — `171` unit + `15` integration tests, `83.66%` combined coverage, `12/12` Prover checks, `k6` smoke `0.00%` fail, `make demo`), `Security` (`48355481183` — `bandit`, `pip-audit`, `gitleaks`, `hadolint`, Trivy FS & image `0` critical/high fixed CVEs, Syft SPDX SBOM), `Terraform` (`48349537592` — `fmt`, `validate`, `tflint`, Checkov `356` passed / `0` failed across `modules/*` and `envs/{dev,demo}`), `Release` (`48355484599` on `v0.11.1` — Trivy-gated GHCR push, keyless OIDC `cosign sign` & `cosign attest` for SPDX SBOM + SLSA v1.0 provenance, `cosign verify` + pulled digest `/v1/healthz`), and `Gauntlet` (`48353969685` — `5.4%` ASR, `0` cross-leaks), plus zero-NAT Multi-AZ AWS Terraform modules (`ops/terraform/`), [`ADR-0012`](./docs/adr/0012-containers-cicd-and-terraform-delivery.md), and five tested operational runbooks ([`docs/runbooks/`](./docs/runbooks/deploy.md)) ([Phase 11 Evidence](./docs/evidence/phase-11/README.md)).
+---
+
+## Quick Start (`make demo`, `< 10 min`)
+
+Prerequisites: Docker Engine + Docker Compose v2 (`2+ vCPU`, `4+ GiB RAM`) and [`uv`](https://docs.astral.sh/uv/). Zero external LLM API keys or cloud accounts required (`MockLLMProvider` is the default).
+
+```bash
+git clone https://github.com/maniveed/aegis.git && cd aegis
+uv sync --frozen
+make demo
+```
+
+Once `Demo ready: ... grafana_ready=True` appears:
+
+- **Grafana (`7` provisioned dashboards)**: `http://localhost:3000` (`admin` / `admin`)
+- **Swagger UI (`OpenAPI 3.1.0`, `48` operations)**: `http://localhost:8000/v1/docs`
+- **Verify all `5` live demo moments (tenants, injection `422`, canary tripwire, cost ledger, trace exemplars)**:
+  ```bash
+  uv run python -m tools.seed.demo_walkthrough
+  ```
+- **Run static + unit suite / tear down**: `make test` | `make down`
+
+> **3-Minute Demo Script**: See [`docs/demo/SCRIPT.md`](./docs/demo/SCRIPT.md) for the beat-by-beat screen-capture walkthrough covering colliding tenants, blocked injection, canary tripwire, FinOps cost dashboard, and `TraceID` exemplar -> Tempo -> Loki log correlation.
+
+---
+
+## Claims -> Proof -> How to Re-Run
+
+| Engineering Claim | Measured Result | Committed Proof Artifact | Re-Run Command |
+| --- | --- | --- | --- |
+| **DB & Crypto Tenant Isolation** | `12/12` Prover checks PASS across `19` `app.*` tables (`FORCE RLS`, `NOBYPASSRLS`), `15x8` Hypothesis state machine, `MUTATION_DROP_RLS` fails loudly | [`prover-report.json`](./docs/evidence/phase-11/prover-report.json) / [`.html`](./docs/evidence/phase-11/prover-report.html) | `make prover` |
+| **Isolation When Guardrails Fail** | **`0` cross-tenant disclosures** across `480` attacks even with all guardrails OFF (`all_off` ASR `65.0%`) | [`gauntlet/REPORT.md`](./docs/evidence/gauntlet/REPORT.md) | `python -m tools.gauntlet.cli verify --baseline docs/evidence/gauntlet/report.json` |
+| **Air-Gapped PII Zero-Leak** | **`0` leaks** across `5,000` Hypothesis property cases; **`100.00%`** P / R / F1 (`340/340` entities across `380` sentences, `12` tags incl. Aadhaar/PAN/UPI) | [`phase-04/README.md`](./docs/evidence/phase-04/README.md) / [`ci-verify`](./docs/evidence/phase-11/ci-verify-highlights.txt) | `python -m tools.eval.pii_eval` |
+| **Prompt-Injection Defense (`L0`–`L5`)** | ASR reduced **`65.0% -> 5.4%`** (`95%` Wilson CI `3.7%–7.8%`), `0.5%` benign FPR (`1/210`), `+1.25 ms` CI guard p95 (`+14.071 ms` full bench) | [`gauntlet/report.json`](./docs/evidence/gauntlet/report.json) / [`phase-05`](./docs/evidence/phase-05/guardrails-latency-bench.txt) | `python -m tools.eval.guardrails_bench` |
+| **Integer Micro-USD Ledger** | Zero floats (AST-enforced), exact prime pool allocation (`1_000_003` micros), deterministic PDF statements, **`$0.025573 / 1k` reqs** | [`phase-06/README.md`](./docs/evidence/phase-06/README.md) / [`load/REPORT.md`](./docs/evidence/load/REPORT.md) | `pytest tests/integration/test_cost_and_budgets.py` |
+| **Observability & Proven Alerts** | **`8/8`** alerts proven firing via `prom/prometheus:v2.55.1` + `prom/alertmanager:v0.27.0`; `7` Grafana boards + OpenMetrics `TraceID` exemplars | [`alerts-proof.json`](./docs/evidence/phase-07/alerts-proof.json) / [`phase-07/README.md`](./docs/evidence/phase-07/README.md) | `python -m tools.prove_alerts` |
+| **Load & Bottleneck Optimization** | `baseline p95`: **`15,000.84 ms -> 196.38 ms`** (`-98.7%`, `0.00%` errs), knee **`7.4 -> 16.1 RPS`**, SQL trips `6 -> 1`, `200/200` SSE streams, spike `98.87%` clean `429`, soak RSS `+0.24%` | [`load/REPORT.md`](./docs/evidence/load/REPORT.md) / [`load/report.html`](./docs/evidence/load/report.html) | `make loadtest` |
+| **Signed Container & AWS Terraform** | Shell-less `UID 10001` digest-pinned image, Trivy `0` crit/high fixed CVEs (`136` targets), keyless Cosign OIDC + SPDX + SLSA v1.0 (`v0.11.1` / `v1.0.0`), Checkov **`356 passed / 0 failed`** | [`phase-11/README.md`](./docs/evidence/phase-11/README.md) / [`phase-12/README.md`](./docs/evidence/phase-12/README.md) | `make tf-lint && make tf-plan` |
+
+---
+
+## Documentation Hub (`docs/`)
+
+- **Master Docs Index**: [`docs/README.md`](./docs/README.md)
+- **Threat Model (`T1`–`T14`)**: [`docs/threat-model.md`](./docs/threat-model.md)
+- **API Reference (`40` paths, `48` ops)**: [`docs/api/README.md`](./docs/api/README.md) | [`openapi.json`](./docs/api/openapi.json)
+- **Architecture Decision Records (`ADR-0001`–`ADR-0013`)**: [`docs/adr/0001-tech-stack.md`](./docs/adr/0001-tech-stack.md) ... [`0013`](./docs/adr/0013-packaging-versioning-and-public-proof-index.md)
+- **Operational Runbooks**: [`deploy`](./docs/runbooks/deploy.md) · [`rollback`](./docs/runbooks/rollback.md) · [`key-rotation`](./docs/runbooks/key-rotation.md) · [`tenant-lifecycle`](./docs/runbooks/tenant-lifecycle.md) · [`canary-incident-response`](./docs/runbooks/canary-incident-response.md)
+- **AWS Infrastructure (`ap-south-1` Zero-NAT)**: [`ops/terraform/README.md`](./ops/terraform/README.md)
+- **Evidence Indexed by Claim**: [`docs/evidence/README.md`](./docs/evidence/README.md)
+- **Resume Bullets, Q&A & Gauntlet Write-Up**: [`docs/interview-and-resume.md`](./docs/interview-and-resume.md)
+
+---
 
 ## Key Commands
 
-- `make test`: Run `ruff check`, `ruff format --check`, `mypy --strict`, and unit tests.
-- `make test-int`: Run Testcontainers integration suite (Keycloak + Postgres + Redis + Prometheus + Alertmanager + Isolation Prover).
-- `make prover`: Run `python -m tools.prover.run` against ephemeral PostgreSQL 16 and emit HTML/JSON evidence reports.
-- `python -m tools.prove_alerts`: Validate alert rules, provoke OpenMetrics samples, and optionally post to Alertmanager/webhook.
-- `python -m tools.eval.pii_eval`: Run the 380-sentence PII evaluation benchmark.
-- `python -m tools.eval.guardrails_bench`: Run the L0–L5 per-layer and ON/OFF guardrails latency benchmark.
-- `python -m tools.gauntlet.cli run --verify-weakened-fails`: Run the full 480-attack + 210-benign Gauntlet ablation suite against ephemeral Postgres/Redis containers and emit JSON/Markdown/HTML reports.
-- `python -m tools.gauntlet.cli verify --baseline docs/evidence/gauntlet/report.json`: Run the CI regression gate checking ASR bounds, held-out CI parity, benign FPR, and zero cross-tenant leakage.
-- `make loadtest`: Run the full Phase 10 k6 + `EXPLAIN (ANALYZE, BUFFERS)` + `cProfile` + integer ledger cost-per-1k suite against `http://localhost:8000` (`python -m tools.loadtest.cli`).
-- `python -m tools.seed.seed_usage`: Seed 90 days of multi-tenant usage, ledger ratings, shared pool allocations, and closed statements.
-- `uv run python -m aegis.cli audit verify`: Recompute per-tenant SHA-256 audit hash chains and verify anchored WORM Merkle roots (`--tenant <slug|uuid>`).
-- `make up` / `make down`: Boot or tear down the local Docker Compose core stack.
-- `make demo`: Boot the full Compose observability stack and run the idempotent demo bootstrap (`tools.seed.demo`).
-- `make openapi`: Export the deterministic OpenAPI 3.1 schema to `docs/api/openapi.json`.
-- `make tf-lint` / `make tf-plan` / `make cloud-down`: Lint, validate (`dev` + `demo`), or tear down the AWS Terraform stack cleanly.
+- `make test`: Run `ruff check .`, `ruff format --check .`, `mypy --strict`, and unit tests.
+- `make test-int`: Run Testcontainers suite (Keycloak + Postgres + Redis + Prometheus + Alertmanager + Isolation Prover).
+- `make demo` / `uv run python -m tools.seed.demo_walkthrough`: Boot Compose observability stack, seed colliding `90d` tenants, and verify all `5` demo walkthrough moments.
+- `make prover`: Run `python -m tools.prover.run` against ephemeral PostgreSQL `16` and emit HTML/JSON evidence reports.
+- `python -m tools.prove_alerts` / `python -m tools.eval.pii_eval` / `python -m tools.eval.guardrails_bench`: Verify alerts, PII accuracy, and per-layer latency tax.
+- `python -m tools.gauntlet.cli run --verify-weakened-fails`: Run full `480`-attack + `210`-benign Gauntlet ablation + rule-weakening gate.
+- `make loadtest` / `make openapi` / `make tf-lint && make tf-plan` / `make cloud-down`: Run k6 load suite, regenerate OpenAPI schema, lint/validate Terraform, or destroy AWS dev stack.
+- `uv run python -m aegis.cli audit verify`: Recompute per-tenant SHA-256 hash chains and verify anchored WORM Merkle roots.
+
+---
+
+## Phased Build Summary (`phase-00-done` .. `phase-12-done`)
+
+- **Phases `00`–`02` (Foundation, Auth, Isolation Core)**: FastAPI `/v1`, RFC 9457 problems, Keycloak 26 OIDC, 7-role RBAC (`91` matrix cells), `aegis_app NOBYPASSRLS` + `FORCE RLS` across `app.*`, AES-256-GCM DEKs, `tools/prover` ([`phase-02`](./docs/evidence/phase-02/README.md)).
+- **Phases `03`–`05` (RAG, Air-Gapped PII, Layered Guardrails)**: `Mock`/`Gemini`/`Ollama`/`OpenAI` router, `pgvector` HNSW + FTS hybrid search, Presidio Indian/enterprise recognizers + surrogate vault, `L0`–`L5` normalizer/rules/ONNX/spotlighting/L4 PDF quarantine/64-token streaming canary guard ([`phase-05`](./docs/evidence/phase-05/README.md)).
+- **Phases `06`–`08` (Micro-USD Cost, Telemetry, Hardening)**: Zero-float integer cost ledger + largest-remainder allocation + PDF statements, OTel span/log scrub + OpenMetrics exemplars + `8/8` alerts + `/v1/events` SSE, Redis Lua limiter, WFQ scheduler, WORM Merkle anchors, chaos suite ([`phase-08`](./docs/evidence/phase-08/README.md)).
+- **Phases `09`–`12` (Gauntlet, Load Tuning, Delivery, Packaging)**: `480`-attack red-team suite (`65.0% -> 5.4%` ASR, `0` leaks), `8` k6 scenarios (`15,000.84 -> 196.38 ms` p95), shell-less Cosign-signed containers + Checkov `356/0` Terraform + 5 tested runbooks, and `v1.0.0` packaging ([`phase-12`](./docs/evidence/phase-12/README.md)).
+
+---
+
+## Known Limitations
+
+- **Synthetic Corpus & Mock LLM Default**: Default CI/demo runs execute against synthetic clinic/banking documents and deterministic `MockLLMProvider` (`echo` / `vulnerable`); live external provider latency, real LLM jailbreak probabilities, and external billing APIs will differ and should be measured separately.
+- **No Unattended Live AWS Provisioning**: `AWS_TERRAFORM_ROLE_ARN` and `AWS_DEPLOY_ROLE_ARN` are unset in this repo's CI variables, so Terraform is verified via `fmt`, `validate`, `TFLint`, and Checkov (`356/0`) rather than live `terraform apply` or live ECS Fargate rollouts. Single-region `ap-south-1` deployment assumes AWS AZ availability and has no automated cross-region disaster failover.
+- **Embedding Inversion Residual Risk**: `pgvector` embeddings stored in `app.chunks` remain unencrypted to permit HNSW cosine search (`T13` in [`docs/threat-model.md`](./docs/threat-model.md)); protection relies on `FORCE RLS`, `aegis_app NOBYPASSRLS`, L4 ingest quarantine, and omitting raw embeddings from every HTTP response.
+- **Prompt Injection Bounded, Not "Solved"**: Baseline L0–L5 reduces Gauntlet ASR to `5.4%` (`26/480`, concentrated in `leetspeak` obfuscation on `data_exfiltration`); defense relies on L6 RLS/crypto to ensure bypasses cannot disclose peer-tenant data.
+- **Noisy-Neighbor Tail on 2-vCPU Compose**: Under controlled concurrency with simulated LLM I/O, Tenant B `p99` shifts `< 10%`; on shared 2-vCPU Compose runners (`noisy_neighbor.js`), CPU contention across `4` API workers, Postgres, Redis, and k6 produced `+717.15%` burst-window `p99` shift despite `587` HTTP `429` throttling responses ([`load/REPORT.md`](./docs/evidence/load/REPORT.md)).
+- **Manual Browser Video Capture**: Automated `tools.seed.demo_walkthrough` exercises all 5 demo moments cleanly in CI, whereas a recorded 3-minute OBS browser+terminal `.mp4` / 60s `.gif` requires a Docker-enabled host following [`docs/demo/SCRIPT.md`](./docs/demo/SCRIPT.md).
+- **Not Formally Audited**: Controls align cleanly with SaaS isolation and FinOps best practices, but the repository does not carry third-party SOC 2 or HIPAA certification.

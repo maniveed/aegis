@@ -1,0 +1,8 @@
+# Default owner across repository files, workflows, security gates, and Terraform modules.
+* @maniveed
+/.github/workflows/ @maniveed
+/ops/terraform/ @maniveed
+/apps/api/aegis/db/ @maniveed
+/apps/api/aegis/core/ @maniveed
+/apps/api/aegis/guard/ @maniveed
+/apps/api/aegis/cost/ @maniveed

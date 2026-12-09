@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-label="AEGIS Hardened Multi-Tenant AI Gateway Architecture">
+  <defs>
+    <style>
+      .title { font: 700 20px system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #94a3b8; }
+      .sec-label { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; letter-spacing: 0.08em; }
+      .card-title { font: 700 13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #f1f5f9; }
+      .card-body { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #cbd5e1; }
+      .pill { font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .arrow { stroke: #64748b; stroke-width: 1.8; fill: none; }
+      .arrow-sec { stroke: #10b981; stroke-width: 1.8; fill: none; }
+      .arrow-warn { stroke: #f59e0b; stroke-width: 1.8; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#10b981" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" rx="14" fill="#0f172a" />
+  <text x="28" y="36" class="title">AEGIS — Hardened Multi-Tenant AI Gateway (v1.0.0)</text>
+  <text x="28" y="56" class="subtitle">Defense-in-depth isolation: token-derived TenantContext -&gt; PostgreSQL FORCE RLS + per-tenant AES-256-GCM DEKs -&gt; L0-L5 guardrails -&gt; integer micro-USD ledger -&gt; OTel &amp; Cosign delivery</text>
+
+  <!-- Band 1: Edge & Auth -->
+  <rect x="24" y="74" width="1072" height="106" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.5" />
+  <text x="38" y="92" class="sec-label">1. EDGE, IDENTITY &amp; QUOTA BOUNDARY</text>
+
+  <rect x="38" y="102" width="215" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+  <text x="50" y="122" class="card-title">Callers &amp; IdP (OIDC / API Keys)</text>
+  <text x="50" y="139" class="card-body">Keycloak 26 / AWS Cognito</text>
+  <text x="50" y="155" class="card-body">RS256/ES256 JWT | HMAC ae_live_*</text>
+
+  <line x1="253" y1="134" x2="283" y2="134" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="285" y="102" width="245" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+  <text x="297" y="122" class="card-title">WAFv2 / ALB + HTTP Hardening</text>
+  <text x="297" y="139" class="card-body">TLS 1.3 | CSP | JSON depth/size</text>
+  <text x="297" y="155" class="card-body">RequestId + Idempotency-Key</text>
+
+  <line x1="530" y1="134" x2="560" y2="134" class="arrow-sec" marker-end="url(#arr-em)" />
+
+  <rect x="562" y="102" width="260" height="64" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
+  <text x="574" y="122" class="card-title">TenantContext &amp; 7-Role RBAC</text>
+  <text x="574" y="139" class="card-body">Token-only tenant_id (Rule Zero)</text>
+  <text x="574" y="155" class="card-body">@requires(...) fail-closed 401/403</text>
+
+  <line x1="822" y1="134" x2="852" y2="134" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="854" y="102" width="228" height="64" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+  <text x="866" y="122" class="card-title">Redis Lua Limiter &amp; Budget</text>
+  <text x="866" y="139" class="card-body">RPM/TPM buckets + local fallback</text>
+  <text x="866" y="155" class="card-body">Micro-USD budget gate (402/degrade)</text>
+
+  <!-- Band 2: 12-Stage Pipeline -->
+  <rect x="24" y="194" width="1072" height="118" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.5" />
+  <text x="38" y="212" class="sec-label">2. TWELVE-STAGE REQUEST PIPELINE (/v1/chat SYNC &amp; SSE, /v1/search, /v1/documents)</text>
+
+  <rect x="38" y="222" width="200" height="76" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+  <text x="50" y="242" class="card-title">L0-L2 Input Guard (Stage 6)</text>
+  <text x="50" y="259" class="card-body">NFKC/homoglyph/b64 depth 2</text>
+  <text x="50" y="274" class="card-body">6-lang YAML rules + ONNX CPU</text>
+  <text x="50" y="289" class="card-body">Blocks attack -&gt; HTTP 422</text>
+
+  <line x1="238" y1="260" x2="262" y2="260" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="264" y="222" width="196" height="76" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2" />
+  <text x="276" y="242" class="card-title">PII Engine &amp; Vault (Stg 7)</text>
+  <text x="276" y="259" class="card-body">Air-gapped Presidio + IN*</text>
+  <text x="276" y="274" class="card-body">Fail-closed 503 before LLM</text>
+  <text x="276" y="289" class="card-body">Encrypted surrogates + reveal</text>
+
+  <line x1="460" y1="260" x2="484" y2="260" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="486" y="222" width="196" height="76" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+  <text x="498" y="242" class="card-title">L3 Spotlight + RAG (Stg 8)</text>
+  <text x="498" y="259" class="card-body">Single-CTE RRF + pgvector HNSW</text>
+  <text x="498" y="274" class="card-body">Non-quarantined chunks only</text>
+  <text x="498" y="289" class="card-body">Per-req random delimiters</text>
+
+  <line x1="682" y1="260" x2="706" y2="260" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="708" y="222" width="184" height="76" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.2" />
+  <text x="720" y="242" class="card-title">LLMRouter + WFQ (Stg 9)</text>
+  <text x="720" y="259" class="card-body">Mock / Gemini / Ollama / OAI</text>
+  <text x="720" y="274" class="card-body">WFQ scheduler + bulkheads</text>
+  <text x="720" y="289" class="card-body">Breaker + stream failover</text>
+
+  <line x1="892" y1="260" x2="914" y2="260" class="arrow" marker-end="url(#arr)" />
+
+  <rect x="916" y="222" width="166" height="76" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="1.2" />
+  <text x="928" y="242" class="card-title">L5 Guard &amp; Meter (10-12)</text>
+  <text x="928" y="259" class="card-body">64-tok holdback + canary</text>
+  <text x="928" y="274" class="card-body">URL/image strip + PII check</text>
+  <text x="928" y="289" class="card-body">Outbox + SHA-256 audit</text>
+
+  <!-- Vertical connectors Band 1 -> Band 2 -> Band 3 -->
+  <line x1="692" y1="166" x2="692" y2="194" class="arrow-sec" marker-end="url(#arr-em)" />
+  <line x1="350" y1="312" x2="350" y2="340" class="arrow-sec" marker-end="url(#arr-em)" />
+  <line x1="740" y1="312" x2="740" y2="340" class="arrow" marker-end="url(#arr)" />
+
+  <!-- Band 3: Storage, Async & Crypto Isolation -->
+  <rect x="24" y="340" width="528" height="148" rx="10" fill="#0d2320" stroke="#10b981" stroke-width="1.6" />
+  <text x="38" y="360" class="sec-label" fill="#6ee7b7">3. DATABASE &amp; CRYPTOGRAPHIC ISOLATION (L6 CRASH STRUCTURE)</text>
+
+  <rect x="38" y="370" width="246" height="104" rx="8" fill="#132a27" stroke="#10b981" stroke-width="1.2" />
+  <text x="50" y="390" class="card-title">PostgreSQL 16 (FORCE RLS)</text>
+  <text x="50" y="407" class="card-body">Role aegis_app: NOBYPASSRLS</text>
+  <text x="50" y="422" class="card-body">19 app.* tables w/ FORCE RLS</text>
+  <text x="50" y="437" class="card-body">SET LOCAL app.tenant_id tx</text>
+  <text x="50" y="452" class="card-body">Composite (tenant_id, id) FKs</text>
+  <text x="50" y="467" class="card-body">Append-only outbox/ledger/audit</text>
+
+  <rect x="296" y="370" width="242" height="104" rx="8" fill="#132a27" stroke="#10b981" stroke-width="1.2" />
+  <text x="308" y="390" class="card-title">Crypto, Workers &amp; WORM</text>
+  <text x="308" y="407" class="card-body">Per-tenant DEK (AES-256-GCM)</text>
+  <text x="308" y="422" class="card-body">AAD: tenant|table|col|row_id</text>
+  <text x="308" y="437" class="card-body">Celery L4 PDF/DOCX quarantine</text>
+  <text x="308" y="452" class="card-body">Largest-remainder close + PDF</text>
+  <text x="308" y="467" class="card-body">S3 Object Lock Merkle anchors</text>
+
+  <!-- Band 3 Right: Observability & Verification -->
+  <rect x="568" y="340" width="528" height="148" rx="10" fill="#171936" stroke="#818cf8" stroke-width="1.5" />
+  <text x="582" y="360" class="sec-label" fill="#a5b4fc">4. ZERO-PII TELEMETRY, SLO ALERTS &amp; LIVE STREAM</text>
+
+  <rect x="582" y="370" width="248" height="104" rx="8" fill="#1e2246" stroke="#818cf8" stroke-width="1.2" />
+  <text x="594" y="390" class="card-title">OpenTelemetry + Prometheus</text>
+  <text x="594" y="407" class="card-body">RedactingSpanExporter (fail-closed)</text>
+  <text x="594" y="422" class="card-body">W3C traceparent via DB outbox</text>
+  <text x="594" y="437" class="card-body">/metrics TraceID exemplars</text>
+  <text x="594" y="452" class="card-body">Cardinality-bounded tenant_id</text>
+  <text x="594" y="467" class="card-body">8/8 Alertmanager alerts proven</text>
+
+  <rect x="842" y="370" width="240" height="104" rx="8" fill="#1e2246" stroke="#818cf8" stroke-width="1.2" />
+  <text x="854" y="390" class="card-title">Grafana Stack &amp; /v1/events</text>
+  <text x="854" y="407" class="card-body">Tempo traces + Loki JSON logs</text>
+  <text x="854" y="422" class="card-body">7 provisioned FinOps/SLO boards</text>
+  <text x="854" y="437" class="card-body">Tenant-scoped Redis SSE bus</text>
+  <text x="854" y="452" class="card-body">Zero prompt text or secrets</text>
+  <text x="854" y="467" class="card-body">Prover V9 SSE isolation verified</text>
+
+  <!-- Band 4: Supply Chain, Proof & AWS Terraform -->
+  <rect x="24" y="502" width="1072" height="96" rx="10" fill="#111c33" stroke="#334155" stroke-width="1.5" />
+  <text x="38" y="522" class="sec-label">5. AUTOMATED PROOF GATES, SUPPLY CHAIN &amp; ZERO-NAT AWS TERRAFORM</text>
+
+  <rect x="38" y="532" width="335" height="52" rx="6" fill="#1e293b" stroke="#475569" />
+  <text x="50" y="551" class="card-title">Automated Assurance Gates</text>
+  <text x="50" y="569" class="card-body">Prover 12/12 + MUTATION | Gauntlet 480 atk | k6</text>
+
+  <rect x="388" y="532" width="338" height="52" rx="6" fill="#1e293b" stroke="#475569" />
+  <text x="400" y="551" class="card-title">Hardened Container &amp; Supply Chain</text>
+  <text x="400" y="569" class="card-body">Digest-pinned | No shell | UID 10001 | Trivy+Cosign</text>
+
+  <rect x="741" y="532" width="341" height="52" rx="6" fill="#1e293b" stroke="#475569" />
+  <text x="753" y="551" class="card-title">Terraform ap-south-1 (Checkov 356/0)</text>
+  <text x="753" y="569" class="card-body">2 AZ Zero-NAT + PrivateLink | KMS | WAFv2 | Budgets</text>
+</svg>

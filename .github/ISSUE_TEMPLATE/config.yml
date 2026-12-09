@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Architecture & Evidence Index
+    url: https://github.com/maniveed/aegis/blob/main/docs/README.md
+    about: Browse threat model, ADRs, runbooks, and verified proof reports before opening an issue.

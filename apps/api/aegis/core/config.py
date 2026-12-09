@@ -37,7 +37,7 @@ class Settings(BaseSettings):
 
     env: Literal["local", "ci", "dev", "demo", "prod"] = "local"
     service_name: str = "aegis-api"
-    service_version: str = "0.1.0"
+    service_version: str = "1.0.0"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     api_host: str = "0.0.0.0"  # noqa: S104  # nosec B104
