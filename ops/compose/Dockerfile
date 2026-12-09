@@ -39,9 +39,18 @@ COPY --chown=10001:10001 apps/api/aegis/db/migrations ./apps/api/aegis/db/migrat
 COPY --chown=10001:10001 tools/__init__.py ./tools/__init__.py
 COPY --chown=10001:10001 tools/alert_webhook.py ./tools/alert_webhook.py
 
-# Strip interactive shell tools from the final runtime image while preserving exec-form commands.
-RUN rm -f /bin/sh /bin/dash /bin/bash /usr/bin/sh /usr/bin/dash /usr/bin/bash /usr/bin/curl /usr/bin/wget \
-    && rm -rf /var/lib/apt/lists/*
+# Apply Debian security patches and strip interactive shell tools while preserving exec-form commands.
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libc6 \
+        libc-bin \
+        libssl3t64 \
+        libzstd1 \
+        openssl \
+        openssl-provider-legacy \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /bin/sh /bin/dash /bin/bash /usr/bin/sh /usr/bin/dash /usr/bin/bash /usr/bin/curl /usr/bin/wget
 
 USER aegis
 

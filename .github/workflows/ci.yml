@@ -65,6 +65,8 @@ jobs:
           review: "false"
 
       - name: Run unit tests with coverage gate
+        env:
+          COVERAGE_FILE: coverage.sqlite
         run: |
           uv run --no-sync pytest -v \
             --cov=apps/api/aegis \
@@ -76,7 +78,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unit-coverage
-          path: .coverage
+          path: coverage.sqlite
           retention-days: 1
 
       - name: Run PII evaluation benchmark
@@ -120,6 +122,8 @@ jobs:
           path: .
 
       - name: Run Testcontainers integration tests and combined coverage gate
+        env:
+          COVERAGE_FILE: coverage.sqlite
         run: |
           uv run pytest -v \
             --cov=apps/api/aegis \

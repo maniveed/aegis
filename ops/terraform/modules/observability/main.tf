@@ -127,10 +127,10 @@ resource "aws_cloudwatch_dashboard" "overview" {
         width  = 12
         height = 6
         properties = {
-          title   = "ALB Request & 5XX Counts"
-          region  = var.aws_region
-          stat    = "Sum"
-          period  = 60
+          title  = "ALB Request & 5XX Counts"
+          region = var.aws_region
+          stat   = "Sum"
+          period = 60
           metrics = [
             ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", var.alb_arn_suffix],
             ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "LoadBalancer", var.alb_arn_suffix],
@@ -142,10 +142,10 @@ resource "aws_cloudwatch_dashboard" "overview" {
         width  = 12
         height = 6
         properties = {
-          title   = "ECS API CPU & RDS Connections"
-          region  = var.aws_region
-          stat    = "Average"
-          period  = 60
+          title  = "ECS API CPU & RDS Connections"
+          region = var.aws_region
+          stat   = "Average"
+          period = 60
           metrics = [
             ["AWS/ECS", "CPUUtilization", "ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_api_service_name],
             ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", var.postgres_instance_id],

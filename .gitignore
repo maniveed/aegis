@@ -15,6 +15,7 @@ dist/
 .ruff_cache/
 htmlcov/
 .coverage
+coverage.sqlite
 coverage.xml
 
 # Environment and secrets

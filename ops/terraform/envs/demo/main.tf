@@ -35,22 +35,22 @@ module "identity" {
 module "data" {
   source = "../../modules/data"
 
-  name_prefix                = local.name_prefix
-  aws_region                 = var.aws_region
-  vpc_id                     = module.network.vpc_id
-  data_subnet_ids            = module.network.data_subnet_ids
-  app_subnet_cidrs           = var.app_subnet_cidrs
-  rds_monitoring_role_arn    = module.identity.rds_monitoring_role_arn
-  rds_instance_class         = "db.t4g.small"
-  rds_allocated_storage_gb   = 50
-  rds_multi_az               = true
-  redis_node_type            = "cache.t4g.micro"
-  redis_multi_az             = true
-  backup_retention_days      = 14
-  audit_retention_days       = 365
-  audit_object_lock_mode     = "COMPLIANCE"
-  deletion_protection        = true
-  tags                       = module.tagging.tags
+  name_prefix              = local.name_prefix
+  aws_region               = var.aws_region
+  vpc_id                   = module.network.vpc_id
+  data_subnet_ids          = module.network.data_subnet_ids
+  app_subnet_cidrs         = var.app_subnet_cidrs
+  rds_monitoring_role_arn  = module.identity.rds_monitoring_role_arn
+  rds_instance_class       = "db.t4g.small"
+  rds_allocated_storage_gb = 50
+  rds_multi_az             = true
+  redis_node_type          = "cache.t4g.micro"
+  redis_multi_az           = true
+  backup_retention_days    = 14
+  audit_retention_days     = 365
+  audit_object_lock_mode   = "COMPLIANCE"
+  deletion_protection      = true
+  tags                     = module.tagging.tags
 }
 
 module "compute" {

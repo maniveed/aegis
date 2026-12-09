@@ -44,7 +44,7 @@ jobs:
           terraform_wrapper: false
 
       - name: Check Terraform formatting
-        run: terraform -chdir=ops/terraform fmt -check -recursive
+        run: terraform -chdir=ops/terraform fmt -check -diff -recursive
 
       - name: Initialize without backend and validate all environments
         run: |
