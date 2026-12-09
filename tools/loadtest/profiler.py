@@ -398,7 +398,9 @@ async def capture_explain_and_pg_stats(
             measured_round_trips = query_count
 
             # Capture EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) directly against hybrid candidate SQL.
-            qvec_literal = "[" + ",".join(f"{x:.6f}" for x in deterministic_embed("clinic")) + "]"
+            qvec_literal = (
+                "[" + ",".join(f"{x:.6f}" for x in deterministic_embed(["clinic"])[0]) + "]"
+            )
             explain_sql = text(
                 "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) "
                 "WITH vec AS ("

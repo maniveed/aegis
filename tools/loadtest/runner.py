@@ -154,7 +154,13 @@ def _build_k6_cmd(
 
 
 def _metric_values(summary: dict[str, Any], name: str) -> dict[str, Any]:
-    return dict(summary.get("metrics", {}).get(name, {}).get("values", {}))
+    raw = summary.get("metrics", {}).get(name, {})
+    if not isinstance(raw, dict):
+        return {}
+    nested = raw.get("values")
+    if isinstance(nested, dict):
+        return dict(nested)
+    return dict(raw)
 
 
 def _parse_standard_scenario(
@@ -179,8 +185,8 @@ def _parse_standard_scenario(
         p50_ms=round(float(lat.get("med", 0.0)), 2),
         p95_ms=round(float(lat.get("p(95)", 0.0)), 2),
         p99_ms=round(float(lat.get("p(99)", 0.0)), 2),
-        error_rate=round(float(err.get("rate", 0.0)), 5),
-        rate_limited_429_rate=round(float(rl.get("rate", 0.0)), 5),
+        error_rate=round(float(err.get("value", err.get("rate", 0.0))), 5),
+        rate_limited_429_rate=round(float(rl.get("value", rl.get("rate", 0.0))), 5),
         passed_thresholds=passed_thresholds,
     )
 

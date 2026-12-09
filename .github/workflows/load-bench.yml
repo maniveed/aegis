@@ -39,6 +39,10 @@ jobs:
 
       - name: Boot Compose stack and wait for /v1/readyz
         run: |
+          export AEGIS_RATE_LIMIT_USER_RPM=100000
+          export AEGIS_RATE_LIMIT_API_KEY_RPM=100000
+          export AEGIS_RATE_LIMIT_USER_TPM=100000000
+          export AEGIS_RATE_LIMIT_API_KEY_TPM=100000000
           make up
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8000/v1/readyz; then

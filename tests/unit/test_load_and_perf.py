@@ -18,6 +18,7 @@ from tools.loadtest.report import (
     load_bundle_json,
     write_load_report_bundle,
 )
+from tools.loadtest.runner import _parse_standard_scenario, _parse_stress_steps
 
 _ROOT = Path(__file__).resolve().parents[2]
 _LOAD_DIR = _ROOT / "tools" / "loadtest"
@@ -154,3 +155,50 @@ def test_ledger_cost_helper_uses_strictly_integer_money_math() -> None:
                 assert not isinstance(sub, ast.Div), (
                     f"True division found in cost helper {node.name}"
                 )
+
+
+def test_k6_flat_v055_summary_parsing() -> None:
+    """Runner parses flat k6 v0.55.0 --summary-export metrics (with 'value' rates)."""
+    baseline_summary = {
+        "metrics": {
+            "http_reqs": {"count": 274, "rate": 10.84},
+            "baseline_chat_ms": {"med": 4552.98, "p(95)": 7476.85, "p(99)": 8669.32},
+            "baseline_error_rate": {"passes": 54, "fails": 220, "value": 0.19708},
+            "spike_429_rate": {"passes": 124, "fails": 100, "value": 0.55856},
+        }
+    }
+    parsed = _parse_standard_scenario(
+        name="baseline",
+        summary=baseline_summary,
+        duration_seconds=20.0,
+        passed_thresholds=False,
+        latency_metric="baseline_chat_ms",
+        err_metric="baseline_error_rate",
+        rl_metric="spike_429_rate",
+    )
+    assert parsed.total_requests == 274
+    assert parsed.achieved_rps == 10.84
+    assert parsed.p50_ms == 4552.98
+    assert parsed.p95_ms == 7476.85
+    assert parsed.p99_ms == 8669.32
+    assert parsed.error_rate == 0.19708
+    assert parsed.rate_limited_429_rate == 0.55856
+
+    stress_summary = {
+        "metrics": {
+            "step_lat_0": {"med": 85.52, "p(95)": 131.8, "p(99)": 233.01},
+            "step_ok_0": {"count": 80, "rate": 8.0},
+            "step_rl_0": {"count": 0, "rate": 0.0},
+            "step_err_0": {"count": 0, "rate": 0.0},
+            "step_lat_1": {"med": 140.2, "p(95)": 245.5, "p(99)": 380.1},
+            "step_ok_1": {"count": 150, "rate": 15.0},
+            "step_rl_1": {"count": 5, "rate": 0.5},
+            "step_err_1": {"count": 0, "rate": 0.0},
+        }
+    }
+    steps = _parse_stress_steps(summary=stress_summary, steps=[8.0, 16.0], step_seconds=10.0)
+    assert len(steps) == 2
+    assert steps[0].achieved_rps == 8.0
+    assert steps[0].p95_ms == 131.8
+    assert steps[1].ok_count == 150
+    assert steps[1].rate_limited_count == 5
