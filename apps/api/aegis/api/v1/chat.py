@@ -141,21 +141,6 @@ async def _enforce_chat_ingress_limits(
     return quota
 
 
-async def _get_rate_limited_chat_session(
-    request: Request,
-    principal: Annotated[Principal, Depends(get_current_principal)],
-    _quota: Annotated[TenantQuotaProfile, Depends(_enforce_chat_ingress_limits)],
-) -> AsyncIterator[AsyncSession]:
-    """Borrow an RLS DB session only after ingress token-bucket rate limits pass."""
-    session_factory = request.app.state.aegis.session_factory
-    async with tenant_session_scope(
-        session_factory,
-        tenant_id=principal.tenant_id,
-        principal=principal,
-    ) as session:
-        yield session
-
-
 @router.post("", operation_id="chat", response_model=ChatResponse)
 @requires(Permission.CHAT_USE)
 async def chat_endpoint(
@@ -164,27 +149,11 @@ async def chat_endpoint(
     principal: Annotated[Principal, Depends(get_current_principal)],
     tenant_context: Annotated[TenantContext, Depends(get_tenant_context)],
     quota: Annotated[TenantQuotaProfile, Depends(_enforce_chat_ingress_limits)],
-    session: Annotated[AsyncSession, Depends(_get_rate_limited_chat_session)],
 ) -> ChatResponse | StreamingResponse | JSONResponse:
     """Execute stages 1..12 over tenant-scoped RAG retrieval in sync or SSE mode."""
     state: AppState = request.app.state.aegis
     idem_key = extract_idempotency_key(request)
     req_hash = compute_request_hash(payload.model_dump(mode="json"))
-    if idem_key is not None:
-        cached = await lookup_idempotent_response(
-            session,
-            endpoint="POST:/v1/chat",
-            idempotency_key=idem_key,
-            request_hash=req_hash,
-            metrics=state.metrics,
-        )
-        if cached is not None and not payload.stream:
-            return JSONResponse(
-                status_code=cached[0],
-                content=cached[1],
-                headers={"X-Idempotency-Replayed": "true"},
-            )
-
     req_id = f"idem:{idem_key[:58]}" if idem_key is not None else get_request_id()
     use_format_preserving = (
         payload.format_preserving_pii
@@ -192,7 +161,11 @@ async def chat_endpoint(
         else state.settings.pii_format_preserving_default
     )
 
-    async def _prepare_context(*, wfq_scheduled: bool) -> tuple[UUID, PipelineContext]:
+    async def _prepare_context(
+        session: AsyncSession,
+        *,
+        wfq_scheduled: bool,
+    ) -> tuple[UUID, PipelineContext]:
         if payload.conversation_id is not None:
             conversation = await ConversationRepository.get_conversation(
                 session,
@@ -260,60 +233,96 @@ async def chat_endpoint(
         return conversation.id, ctx
 
     if not payload.stream:
-        async with state.wfq_scheduler.schedule(
+        async with (
+            state.wfq_scheduler.schedule(
+                tenant_id=tenant_context.tenant_id,
+                weight=quota.wfq_weight,
+                cost=1,
+                tenant_max_concurrency=quota.concurrent_llm_limit,
+            ),
+            tenant_session_scope(
+                state.session_factory,
+                tenant_id=principal.tenant_id,
+                principal=principal,
+            ) as session,
+        ):
+            if idem_key is not None:
+                cached = await lookup_idempotent_response(
+                    session,
+                    endpoint="POST:/v1/chat",
+                    idempotency_key=idem_key,
+                    request_hash=req_hash,
+                    metrics=state.metrics,
+                )
+                if cached is not None:
+                    return JSONResponse(
+                        status_code=cached[0],
+                        content=cached[1],
+                        headers={"X-Idempotency-Replayed": "true"},
+                    )
+            conv_id, ctx = await _prepare_context(session, wfq_scheduled=True)
+            await run_stages(ctx, default_full_stages())
+            citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
+            chat_resp = ChatResponse(
+                conversation_id=conv_id,
+                message_id=ctx.assistant_message_id,
+                answer=ctx.response_text,
+                citations=citations,
+                provider=ctx.provider,
+                model=ctx.model,
+                fallback_used=ctx.fallback_used,
+                usage=ChatUsageResponse(
+                    tokens_in=ctx.tokens_in,
+                    tokens_out=ctx.tokens_out,
+                    tokens_cached=ctx.tokens_cached,
+                    estimated=ctx.estimated_usage,
+                ),
+                verdicts=[
+                    VerdictSummaryResponse(
+                        stage=v.stage,
+                        name=v.name,
+                        outcome=v.outcome,
+                        duration_ms=round(v.duration_ms, 2),
+                    )
+                    for v in ctx.verdicts
+                ],
+                reason_codes=list(dict.fromkeys(ctx.guardrail_reason_codes)),
+                budget_degraded=ctx.budget_degraded,
+            )
+            if idem_key is not None:
+                await store_idempotent_response(
+                    session,
+                    endpoint="POST:/v1/chat",
+                    idempotency_key=idem_key,
+                    request_hash=req_hash,
+                    status_code=200,
+                    response_json=chat_resp.model_dump(mode="json"),
+                    ttl_seconds=state.settings.idempotency_ttl_seconds,
+                )
+            return chat_resp
+
+    async with (
+        state.wfq_scheduler.schedule(
             tenant_id=tenant_context.tenant_id,
             weight=quota.wfq_weight,
             cost=1,
             tenant_max_concurrency=quota.concurrent_llm_limit,
-        ):
-            conv_id, ctx = await _prepare_context(wfq_scheduled=True)
-            await run_stages(ctx, default_full_stages())
-        citations = list(ctx.prompt.citations) if ctx.prompt is not None else []
-        chat_resp = ChatResponse(
-            conversation_id=conv_id,
-            message_id=ctx.assistant_message_id,
-            answer=ctx.response_text,
-            citations=citations,
-            provider=ctx.provider,
-            model=ctx.model,
-            fallback_used=ctx.fallback_used,
-            usage=ChatUsageResponse(
-                tokens_in=ctx.tokens_in,
-                tokens_out=ctx.tokens_out,
-                tokens_cached=ctx.tokens_cached,
-                estimated=ctx.estimated_usage,
-            ),
-            verdicts=[
-                VerdictSummaryResponse(
-                    stage=v.stage,
-                    name=v.name,
-                    outcome=v.outcome,
-                    duration_ms=round(v.duration_ms, 2),
-                )
-                for v in ctx.verdicts
-            ],
-            reason_codes=list(dict.fromkeys(ctx.guardrail_reason_codes)),
-            budget_degraded=ctx.budget_degraded,
-        )
+        ),
+        tenant_session_scope(
+            state.session_factory,
+            tenant_id=principal.tenant_id,
+            principal=principal,
+        ) as session,
+    ):
         if idem_key is not None:
-            await store_idempotent_response(
+            await lookup_idempotent_response(
                 session,
                 endpoint="POST:/v1/chat",
                 idempotency_key=idem_key,
                 request_hash=req_hash,
-                status_code=200,
-                response_json=chat_resp.model_dump(mode="json"),
-                ttl_seconds=state.settings.idempotency_ttl_seconds,
+                metrics=state.metrics,
             )
-        return chat_resp
-
-    async with state.wfq_scheduler.schedule(
-        tenant_id=tenant_context.tenant_id,
-        weight=quota.wfq_weight,
-        cost=1,
-        tenant_max_concurrency=quota.concurrent_llm_limit,
-    ):
-        conv_id, ctx = await _prepare_context(wfq_scheduled=False)
+        conv_id, ctx = await _prepare_context(session, wfq_scheduled=False)
         if idem_key is not None:
             await store_idempotent_response(
                 session,
@@ -325,9 +334,8 @@ async def chat_endpoint(
                 ttl_seconds=state.settings.idempotency_ttl_seconds,
             )
 
-        # Pre-stream phase: run stages 1..8 and release DB transaction before SSE.
+        # Pre-stream phase: run stages 1..8 and release DB transaction cleanly before SSE.
         await run_stages(ctx, default_pre_stream_stages())
-        await session.commit()
     if ctx.llm_request is None:
         raise RuntimeError("Stage 8 failed to build LLMRequest.")
 

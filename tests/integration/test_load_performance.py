@@ -1,5 +1,6 @@
 """Real PostgreSQL + Redis Testcontainers verification for Phase 10 load & profiling."""
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -30,14 +31,13 @@ async def test_phase_10_load_seeding_explain_cprofile_and_ledger_cost() -> None:
         RedisContainer("redis:7-alpine") as rd,
     ):
         admin_url = pg.get_connection_url(driver="asyncpg")
-        sync_url = pg.get_connection_url(driver="psycopg2")
         redis_host = rd.get_container_host_ip()
         redis_port = int(rd.get_exposed_port(6379))
         redis_url = f"redis://{redis_host}:{redis_port}/0"
 
         cfg = Config("alembic.ini")
-        cfg.set_main_option("sqlalchemy.url", sync_url)
-        command.upgrade(cfg, "head")
+        cfg.set_main_option("sqlalchemy.url", admin_url)
+        await asyncio.to_thread(command.upgrade, cfg, "head")
 
         settings = Settings(
             env="ci",
@@ -61,7 +61,7 @@ async def test_phase_10_load_seeding_explain_cprofile_and_ledger_cost() -> None:
             label="integration-probe",
         )
         assert explain_summary.execution_ms >= 0.0
-        assert explain_summary.sql_round_trips >= 1
+        assert explain_summary.sql_round_trips == 1
         assert "Limit" in explain_summary.plan_text
 
         # Execute real /v1/chat requests through full 12-stage stack and confirm non-guard tenant.

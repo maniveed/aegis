@@ -6,7 +6,7 @@ on:
       label:
         description: "Snapshot label (before or after)"
         required: false
-        default: "before"
+        default: "after"
   push:
     branches: [main]
     paths:
@@ -58,12 +58,12 @@ jobs:
           export AEGIS_RUNTIME_DATABASE_URL="postgresql+asyncpg://aegis_app:aegis-app-local@localhost:5432/aegis"
           export AEGIS_PLATFORM_DATABASE_URL="postgresql+asyncpg://aegis_platform:aegis-platform-local@localhost:5432/aegis"
           export AEGIS_REDIS_URL="redis://localhost:6379/0"
-          LABEL="${{ github.event.inputs.label || 'before' }}"
+          LABEL="${{ github.event.inputs.label || 'after' }}"
           uv run --no-sync python -m tools.loadtest.cli run \
             --base-url http://localhost:8000 \
             --label "$LABEL" \
             --out-dir /tmp/load-report \
-            --worker-config "compose baseline (unoptimized 1-worker before)" \
+            --worker-config "4 uvicorn workers (uvloop+httptools), FastSpacy batch+clean cache, single-CTE RRF, session DEK/KEK cache, gzip" \
             --baseline-rate 16 \
             --baseline-duration 20s \
             --stress-steps "8,16,28,44,64,90,120" \

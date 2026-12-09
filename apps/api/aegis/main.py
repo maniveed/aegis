@@ -1,5 +1,6 @@
 """FastAPI application factory and lifespan lifecycle hooks."""
 
+import asyncio
 import inspect
 import logging
 from collections.abc import AsyncIterator
@@ -8,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
+from starlette.middleware.gzip import GZipMiddleware
 
 from aegis.api.v1.router import v1_router
 from aegis.audit.worm import build_worm_store
@@ -83,6 +85,8 @@ def create_app(
         if resolved_settings.verify_db_role_on_startup and postgres_probe is None:
             await assert_non_privileged_role(db_engine)
             await assert_non_privileged_role(platform_engine)
+            if pii_engine is None:
+                await asyncio.to_thread(resolved_pii_engine.warm_up)
 
         redis_client: Redis = Redis.from_url(
             resolved_settings.redis_url,
@@ -197,6 +201,11 @@ def create_app(
         lifespan=lifespan,
     )
     register_exception_handlers(app)
+    if resolved_settings.gzip_enabled:
+        app.add_middleware(
+            GZipMiddleware,
+            minimum_size=resolved_settings.gzip_minimum_size,
+        )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_allowed_origins),

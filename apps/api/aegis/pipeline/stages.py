@@ -855,22 +855,8 @@ class MeterAuditEmitStage:
         model_name = ctx.model or f"mock-{ctx.model_alias}"
         cpu_ms = max(1, int(sum(v.duration_ms for v in ctx.verdicts)))
         req_id = ctx.request_id or f"chat:{ctx.conversation.id}:{uuid4().hex[:12]}"
-        await record_usage_event(
-            ctx.session,
-            request_id=req_id,
-            feature="chat",
-            provider=provider_name,
-            model=model_name,
-            model_alias=ctx.model_alias,
-            conversation_id=ctx.conversation.id,
-            tokens_in=ctx.tokens_in,
-            tokens_out=ctx.tokens_out,
-            tokens_cached=ctx.tokens_cached,
-            requests_count=1,
-            cpu_ms=cpu_ms,
-            stored_bytes=0,
-            estimated=ctx.estimated_usage,
-        )
+        # Resolve effective price & pre-warm tenant budget before inserting usage_events so
+        # the platform.cost_daily_aggregates row lock taken by the trigger is held briefly.
         delta_micros, _ = await estimate_event_cost_micros(
             ctx.session,
             provider=provider_name,
@@ -879,13 +865,6 @@ class MeterAuditEmitStage:
             tokens_in=ctx.tokens_in,
             tokens_out=ctx.tokens_out,
             tokens_cached=ctx.tokens_cached,
-        )
-        await apply_budget_post_call(
-            ctx.session,
-            ctx.state.redis,
-            actor=_actor_label(ctx),
-            delta_micros=delta_micros,
-            trace_id=ctx.request_id,
         )
         metrics = getattr(ctx.state, "metrics", None)
         if metrics is not None:
@@ -914,4 +893,27 @@ class MeterAuditEmitStage:
                 budget_degraded=ctx.budget_degraded,
                 request_id=ctx.request_id,
             )
+        await record_usage_event(
+            ctx.session,
+            request_id=req_id,
+            feature="chat",
+            provider=provider_name,
+            model=model_name,
+            model_alias=ctx.model_alias,
+            conversation_id=ctx.conversation.id,
+            tokens_in=ctx.tokens_in,
+            tokens_out=ctx.tokens_out,
+            tokens_cached=ctx.tokens_cached,
+            requests_count=1,
+            cpu_ms=cpu_ms,
+            stored_bytes=0,
+            estimated=ctx.estimated_usage,
+        )
+        await apply_budget_post_call(
+            ctx.session,
+            ctx.state.redis,
+            actor=_actor_label(ctx),
+            delta_micros=delta_micros,
+            trace_id=ctx.request_id,
+        )
         return "ok"

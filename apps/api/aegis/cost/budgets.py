@@ -4,6 +4,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import cast
 from uuid import UUID, uuid4
 
 from redis.asyncio import Redis
@@ -214,15 +215,28 @@ async def upsert_tenant_budget(
         .returning(TenantBudget)
     )
     row = (await session.execute(stmt)).scalar_one()
+    budget_cache = cast(
+        dict[UUID, TenantBudget | None],
+        session.info.setdefault("_aegis_budget_cache", {}),
+    )
+    budget_cache[tenant_id] = row
     return row
 
 
 async def get_tenant_budget(session: AsyncSession) -> TenantBudget | None:
     """Load the active tenant's budget policy under FORCE RLS."""
     tenant_id = require_tenant_id()
-    return (
+    budget_cache = cast(
+        dict[UUID, TenantBudget | None],
+        session.info.setdefault("_aegis_budget_cache", {}),
+    )
+    if tenant_id in budget_cache:
+        return budget_cache[tenant_id]
+    row = (
         await session.execute(select(TenantBudget).where(TenantBudget.tenant_id == tenant_id))
     ).scalar_one_or_none()
+    budget_cache[tenant_id] = row
+    return row
 
 
 async def record_budget_alert_event(

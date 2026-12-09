@@ -3,13 +3,13 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from aegis.core.config import get_settings
 from aegis.core.crypto import KeyProvider, decrypt_column
 from aegis.core.tenancy import require_tenant_id
-from aegis.db.models import Chunk, Document
 from aegis.db.repositories import TenantKeyRepository
 from aegis.llm.router import LLMRouter
 from aegis.llm.types import EmbeddingResult
@@ -38,6 +38,60 @@ class RetrievedChunk:
         }
 
 
+_HYBRID_RRF_SQL = text(
+    """
+    WITH vec AS (
+      SELECT c.id,
+             ROW_NUMBER() OVER (ORDER BY c.embedding <=> CAST(:qvec AS vector)) AS r
+      FROM app.chunks c
+      WHERE c.tenant_id = :tid AND c.quarantined IS FALSE AND c.embedding IS NOT NULL
+      ORDER BY c.embedding <=> CAST(:qvec AS vector)
+      LIMIT :cand_limit
+    ),
+    fts AS (
+      SELECT c.id,
+             ROW_NUMBER() OVER (
+               ORDER BY ts_rank_cd(c.tsv, plainto_tsquery('english', :qtxt)) DESC
+             ) AS r
+      FROM app.chunks c
+      WHERE c.tenant_id = :tid AND c.quarantined IS FALSE
+        AND c.tsv @@ plainto_tsquery('english', :qtxt)
+      ORDER BY ts_rank_cd(c.tsv, plainto_tsquery('english', :qtxt)) DESC
+      LIMIT :cand_limit
+    ),
+    fused AS (
+      SELECT id, SUM(1.0 / (CAST(:rrf_k AS float8) + r)) AS rrf_score
+      FROM (
+        SELECT id, r FROM vec
+        UNION ALL
+        SELECT id, r FROM fts
+      ) u
+      GROUP BY id
+      ORDER BY rrf_score DESC, id ASC
+      LIMIT :top_k
+    )
+    SELECT c.id, c.document_id, c.chunk_index, c.key_version, c.text_enc, d.title, f.rrf_score
+    FROM fused f
+    JOIN app.chunks c ON c.tenant_id = :tid AND c.id = f.id
+    JOIN app.documents d ON d.tenant_id = c.tenant_id AND d.id = c.document_id
+    ORDER BY f.rrf_score DESC, c.id ASC
+    """
+)
+
+
+async def _ensure_hnsw_ef_search(session: AsyncSession, ef_search: int) -> None:
+    """Apply session-level pgvector hnsw.ef_search once per pooled DB connection."""
+    conn = await session.connection()
+    if conn.info.get("_aegis_hnsw_ef") == ef_search:
+        return
+    try:
+        async with session.begin_nested():
+            await session.execute(text(f"SET hnsw.ef_search = {int(ef_search)}"))
+        conn.info["_aegis_hnsw_ef"] = ef_search
+    except DBAPIError:
+        pass
+
+
 async def hybrid_retrieve_with_usage(
     session: AsyncSession,
     key_provider: KeyProvider,
@@ -57,86 +111,33 @@ async def hybrid_retrieve_with_usage(
     query_vec = embed_res.vectors[0]
     candidate_limit = max(top_k * 3, 15)
 
-    # Expand HNSW candidate beam locally for strong post-RLS recall when supported.
-    try:
-        async with session.begin_nested():
-            await session.execute(text("SET LOCAL hnsw.ef_search = 100"))
-    except DBAPIError:
-        pass
+    ef_search = get_settings().rag_hnsw_ef_search
+    await _ensure_hnsw_ef_search(session, ef_search)
 
-    vector_stmt = (
-        select(
-            Chunk.id,
-            Chunk.document_id,
-            Chunk.chunk_index,
-            Chunk.key_version,
-            Chunk.text_enc,
-            Document.title,
+    qvec_literal = "[" + ",".join(repr(float(x)) for x in query_vec) + "]"
+    rows = (
+        await session.execute(
+            _HYBRID_RRF_SQL,
+            {
+                "tid": tenant_id,
+                "qvec": qvec_literal,
+                "qtxt": cleaned_query,
+                "cand_limit": candidate_limit,
+                "rrf_k": float(rrf_k),
+                "top_k": top_k,
+            },
         )
-        .join(
-            Document,
-            (Document.tenant_id == Chunk.tenant_id) & (Document.id == Chunk.document_id),
-        )
-        .where(
-            Chunk.tenant_id == tenant_id,
-            Chunk.quarantined.is_(False),
-            Chunk.embedding.is_not(None),
-        )
-        .order_by(Chunk.embedding.cosine_distance(query_vec))
-        .limit(candidate_limit)
-    )
-    vector_rows = (await session.execute(vector_stmt)).all()
+    ).all()
 
-    tsq = func.plainto_tsquery("english", cleaned_query)
-    fts_stmt = (
-        select(
-            Chunk.id,
-            Chunk.document_id,
-            Chunk.chunk_index,
-            Chunk.key_version,
-            Chunk.text_enc,
-            Document.title,
-        )
-        .join(
-            Document,
-            (Document.tenant_id == Chunk.tenant_id) & (Document.id == Chunk.document_id),
-        )
-        .where(
-            Chunk.tenant_id == tenant_id,
-            Chunk.quarantined.is_(False),
-            Chunk.tsv.op("@@")(tsq),
-        )
-        .order_by(func.ts_rank_cd(Chunk.tsv, tsq).desc())
-        .limit(candidate_limit)
-    )
-    fts_rows = (await session.execute(fts_stmt)).all()
-
-    rrf_scores: dict[UUID, float] = {}
-    row_lookup: dict[UUID, tuple[UUID, UUID, int, int, bytes, str]] = {}
-
-    for rank_list in (vector_rows, fts_rows):
-        for rank_idx, row in enumerate(rank_list, start=1):
-            chunk_id = row.id if isinstance(row.id, UUID) else UUID(str(row.id))
-            doc_id = (
-                row.document_id if isinstance(row.document_id, UUID) else UUID(str(row.document_id))
-            )
-            rrf_scores[chunk_id] = rrf_scores.get(chunk_id, 0.0) + (1.0 / (rrf_k + rank_idx))
-            if chunk_id not in row_lookup:
-                row_lookup[chunk_id] = (
-                    chunk_id,
-                    doc_id,
-                    int(row.chunk_index),
-                    int(row.key_version),
-                    bytes(row.text_enc),
-                    str(row.title),
-                )
-
-    ranked_ids = sorted(rrf_scores.keys(), key=lambda cid: rrf_scores[cid], reverse=True)[:top_k]
     dek_cache: dict[int, bytes] = {}
     results: list[RetrievedChunk] = []
 
-    for chunk_id in ranked_ids:
-        _, doc_id, chunk_index, key_version, text_enc, doc_title = row_lookup[chunk_id]
+    for row in rows:
+        chunk_id = row.id if isinstance(row.id, UUID) else UUID(str(row.id))
+        doc_id = (
+            row.document_id if isinstance(row.document_id, UUID) else UUID(str(row.document_id))
+        )
+        key_version = int(row.key_version)
         dek = dek_cache.get(key_version)
         if dek is None:
             dek = await TenantKeyRepository.get_dek_for_version(
@@ -147,7 +148,7 @@ async def hybrid_retrieve_with_usage(
             dek_cache[key_version] = dek
         plaintext = decrypt_column(
             raw_dek=dek,
-            ciphertext=text_enc,
+            ciphertext=bytes(row.text_enc),
             tenant_id=tenant_id,
             table="chunks",
             column="text_enc",
@@ -156,10 +157,10 @@ async def hybrid_retrieve_with_usage(
         results.append(
             RetrievedChunk(
                 document_id=doc_id,
-                document_title=doc_title,
+                document_title=str(row.title),
                 chunk_id=chunk_id,
-                chunk_index=chunk_index,
-                rrf_score=rrf_scores[chunk_id],
+                chunk_index=int(row.chunk_index),
+                rrf_score=float(row.rrf_score),
                 text=plaintext,
             )
         )

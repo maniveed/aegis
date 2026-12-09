@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import hmac
 import re
+import threading
+from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from uuid import UUID
@@ -72,11 +74,43 @@ class PiiEngine:
         analyzer: AnalyzerEngine | None = None,
         spacy_model: str = "en_core_web_sm",
         timeout_seconds: float = 5.0,
+        clean_cache_size: int = 4096,
     ) -> None:
         self._spacy_model = spacy_model
         self._timeout_seconds = timeout_seconds
         self._analyzer: AnalyzerEngine | None = analyzer
         self._empty_artifacts: NlpArtifacts | None = None
+        self._clean_cache_size = clean_cache_size
+        self._clean_digest_cache: OrderedDict[bytes, None] = OrderedDict()
+        self._clean_cache_lock = threading.Lock()
+
+    @staticmethod
+    def _clean_digest(*, canonical_text: str, tenant_deny_list: Sequence[str]) -> bytes:
+        deny_part = "\x00".join(sorted(tenant_deny_list)) if tenant_deny_list else ""
+        h = hashlib.sha256()
+        h.update(canonical_text.encode("utf-8"))
+        if deny_part:
+            h.update(b"\x01")
+            h.update(deny_part.encode("utf-8"))
+        return h.digest()
+
+    def _is_clean_cached(self, digest: bytes) -> bool:
+        if self._clean_cache_size <= 0:
+            return False
+        with self._clean_cache_lock:
+            if digest in self._clean_digest_cache:
+                self._clean_digest_cache.move_to_end(digest)
+                return True
+        return False
+
+    def _remember_clean_digest(self, digest: bytes) -> None:
+        if self._clean_cache_size <= 0:
+            return
+        with self._clean_cache_lock:
+            self._clean_digest_cache[digest] = None
+            self._clean_digest_cache.move_to_end(digest)
+            while len(self._clean_digest_cache) > self._clean_cache_size:
+                self._clean_digest_cache.popitem(last=False)
 
     def _get_analyzer(self) -> AnalyzerEngine:
         if self._analyzer is None:
@@ -149,6 +183,7 @@ class PiiEngine:
         tenant_deny_list: Sequence[str] = (),
         known_literals: dict[str, set[str]] | None = None,
         depth: int = 0,
+        nlp_artifacts: NlpArtifacts | None = None,
     ) -> list[PiiDetection]:
         if not canonical_text or not canonical_text.strip():
             return []
@@ -166,6 +201,7 @@ class PiiEngine:
             entities=entities,
             score_threshold=0.35,
             ad_hoc_recognizers=ad_hoc or None,
+            nlp_artifacts=nlp_artifacts,
         )
         direct_hits = filter_presidio_results(canonical_text, raw_results)
 
@@ -252,16 +288,30 @@ class PiiEngine:
         *,
         tenant_deny_list: Sequence[str] = (),
         known_literals: dict[str, set[str]] | None = None,
+        nlp_artifacts: NlpArtifacts | None = None,
     ) -> tuple[str, list[PiiDetection]]:
         """Normalize text and run Presidio + hidden-channel detection synchronously."""
         try:
             canonical = strip_invisible_and_nfkc(text)
+            if not canonical or not canonical.strip():
+                return canonical, []
+            can_use_cache = not known_literals
+            digest = (
+                self._clean_digest(canonical_text=canonical, tenant_deny_list=tenant_deny_list)
+                if can_use_cache
+                else b""
+            )
+            if can_use_cache and self._is_clean_cached(digest):
+                return canonical, []
             detections = self._detect_canonical(
                 canonical,
                 tenant_deny_list=tenant_deny_list,
                 known_literals=known_literals,
                 depth=0,
+                nlp_artifacts=nlp_artifacts,
             )
+            if can_use_cache and not detections:
+                self._remember_clean_digest(digest)
             return canonical, detections
         except PiiDetectorError:
             raise
@@ -513,14 +563,55 @@ class PiiEngine:
         texts: Sequence[str],
         tenant_deny_list: Sequence[str],
     ) -> list[tuple[str, list[PiiDetection]]]:
+        analyzer = self._get_analyzer()
+        canonicals = [strip_invisible_and_nfkc(item) for item in texts]
+        digests = [
+            self._clean_digest(canonical_text=c, tenant_deny_list=tenant_deny_list)
+            if c and c.strip()
+            else b""
+            for c in canonicals
+        ]
+        uncached_indices: list[int] = [
+            idx
+            for idx, (c, dg) in enumerate(zip(canonicals, digests, strict=True))
+            if c and c.strip() and not self._is_clean_cached(dg)
+        ]
+        batched_artifacts: dict[int, NlpArtifacts] = {}
+        nlp_engine = getattr(analyzer, "nlp_engine", None)
+        if len(uncached_indices) > 1 and nlp_engine is not None:
+            uncached_texts = [canonicals[idx] for idx in uncached_indices]
+            try:
+                processed = list(
+                    nlp_engine.process_batch(
+                        uncached_texts,
+                        language="en",
+                        batch_size=len(uncached_texts),
+                    )
+                )
+                if len(processed) == len(uncached_indices):
+                    for idx, (_raw_txt, artifacts) in zip(uncached_indices, processed, strict=True):
+                        batched_artifacts[idx] = artifacts
+            except Exception:
+                batched_artifacts.clear()
+
         known_literals: dict[str, set[str]] = {}
         out: list[tuple[str, list[PiiDetection]]] = []
-        for item in texts:
-            canonical, dets = self.detect_sync(
-                item,
+        for idx, canonical in enumerate(canonicals):
+            if not canonical or not canonical.strip():
+                out.append((canonical, []))
+                continue
+            if not known_literals and self._is_clean_cached(digests[idx]):
+                out.append((canonical, []))
+                continue
+            dets = self._detect_canonical(
+                canonical,
                 tenant_deny_list=tenant_deny_list,
                 known_literals=known_literals,
+                depth=0,
+                nlp_artifacts=batched_artifacts.get(idx),
             )
+            if not known_literals and not dets:
+                self._remember_clean_digest(digests[idx])
             for det in dets:
                 if det.entity_type in {"PERSON", "TENANT_SECRET"}:
                     known_literals.setdefault(det.entity_type, set()).add(det.canonical_value)

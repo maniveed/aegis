@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import cast
 from uuid import UUID, uuid4
 
 from sqlalchemy import select, text
@@ -54,6 +55,15 @@ async def lookup_effective_rate(
     occurred_at: datetime,
 ) -> PriceRate | None:
     """Resolve effective-dated price book row at occurred_at via SECURITY DEFINER lookup."""
+    rate_cache = cast(
+        dict[tuple[str, str, str, int], PriceRate | None],
+        session.info.setdefault("_aegis_rate_cache", {}),
+    )
+    bucket = int(occurred_at.timestamp()) // 60
+    cache_key = (provider, model, feature, bucket)
+    if cache_key in rate_cache:
+        return rate_cache[cache_key]
+
     row = (
         await session.execute(
             text(
@@ -69,13 +79,16 @@ async def lookup_effective_rate(
         )
     ).first()
     if row is None:
+        rate_cache[cache_key] = None
         return None
-    return PriceRate(
+    rate = PriceRate(
         price_book_id=row.price_book_id,
         in_micros_per_1m=int(row.in_micros_per_1m),
         out_micros_per_1m=int(row.out_micros_per_1m),
         cached_micros_per_1m=int(row.cached_micros_per_1m),
     )
+    rate_cache[cache_key] = rate
+    return rate
 
 
 async def estimate_event_cost_micros(

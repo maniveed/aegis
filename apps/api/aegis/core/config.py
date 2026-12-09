@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"  # noqa: S104 - container bind address by config
     api_port: int = Field(default=8000, ge=1, le=65535)
     max_body_size_bytes: int = Field(default=1_048_576, ge=1024)
+    gzip_enabled: bool = True
+    gzip_minimum_size: int = Field(default=512, ge=128, le=65536)
 
     database_url: str = "postgresql+asyncpg://aegis:aegis@localhost:5432/aegis"
     runtime_database_url: str | None = None
@@ -76,6 +78,7 @@ class Settings(BaseSettings):
     chunk_size_tokens: int = Field(default=180, ge=20, le=2000)
     chunk_overlap_tokens: int = Field(default=30, ge=0, le=500)
     rag_top_k: int = Field(default=6, ge=1, le=50)
+    rag_hnsw_ef_search: int = Field(default=100, ge=10, le=500)
 
     llm_default_provider: Literal["mock", "ollama", "gemini", "openai"] = "mock"
     llm_fallback_provider: Literal["mock", "ollama", "gemini", "openai"] | None = None

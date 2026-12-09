@@ -4,6 +4,7 @@ import ast
 import json
 from pathlib import Path
 
+from fastapi.testclient import TestClient
 from tools.loadtest.models import (
     ExplainSummary,
     HotspotFrame,
@@ -19,6 +20,11 @@ from tools.loadtest.report import (
     write_load_report_bundle,
 )
 from tools.loadtest.runner import _parse_standard_scenario, _parse_stress_steps
+
+from aegis.core.config import Settings
+from aegis.main import create_app
+from aegis.privacy.recognizers import FastSpacyNlpEngine, build_presidio_analyzer
+from aegis.privacy.service import PiiEngine
 
 _ROOT = Path(__file__).resolve().parents[2]
 _LOAD_DIR = _ROOT / "tools" / "loadtest"
@@ -202,3 +208,58 @@ def test_k6_flat_v055_summary_parsing() -> None:
     assert steps[0].p95_ms == 131.8
     assert steps[1].ok_count == 150
     assert steps[1].rate_limited_count == 5
+
+
+def test_fast_spacy_clean_cache_and_non_sse_gzip() -> None:
+    """Verify pruned spaCy pipeline, zero-plaintext clean cache, and SSE GZip exclusion."""
+    analyzer = build_presidio_analyzer(spacy_model="en_core_web_sm")
+    assert isinstance(analyzer.nlp_engine, FastSpacyNlpEngine)
+    pipes = analyzer.nlp_engine.get_nlp("en").pipe_names
+    assert "ner" in pipes
+    assert "parser" not in pipes
+    assert "lemmatizer" not in pipes
+
+    engine = PiiEngine(analyzer=analyzer)
+    clean_text = "Oncology protocol overview without sensitive identifiers."
+    canon1, dets1 = engine.detect_sync(clean_text)
+    assert canon1 == clean_text
+    assert dets1 == []
+    assert len(engine._clean_digest_cache) == 1
+    assert all(isinstance(k, bytes) and len(k) == 32 for k in engine._clean_digest_cache)
+
+    # Custom tenant deny list invalidates cleanly without stale hit.
+    _, dets_denied = engine.detect_sync(clean_text, tenant_deny_list=("Oncology",))
+    assert any(d.entity_type == "TENANT_SECRET" for d in dets_denied)
+
+    # Batch path scans multiple chunks while catching embedded person names.
+    batch = engine._detect_many_sync(
+        [clean_text, "Dr. Priya Nair reviewed the oncology summary."],
+        tenant_deny_list=(),
+    )
+    assert batch[0][1] == []
+    assert any(d.entity_type == "PERSON" for d in batch[1][1])
+
+    # Non-SSE routes gzip payloads above minimum size; SSE keeps Content-Encoding unbuffered.
+    from starlette.responses import StreamingResponse
+
+    app = create_app(Settings(env="ci", gzip_enabled=True, gzip_minimum_size=128))
+
+    @app.get("/_test/large-json")
+    async def _large_json() -> dict[str, str]:
+        return {"data": "a" * 512}
+
+    @app.get("/_test/sse")
+    async def _sse() -> StreamingResponse:
+        async def _gen() -> object:
+            yield "event: token\ndata: " + ("x" * 512) + "\n\n"
+
+        return StreamingResponse(_gen(), media_type="text/event-stream")  # type: ignore[arg-type]
+
+    client = TestClient(app)
+    r_json = client.get("/_test/large-json", headers={"Accept-Encoding": "gzip"})
+    assert r_json.status_code == 200
+    assert r_json.headers.get("content-encoding") == "gzip"
+
+    r_sse = client.get("/_test/sse", headers={"Accept-Encoding": "gzip"})
+    assert r_sse.status_code == 200
+    assert "content-encoding" not in r_sse.headers

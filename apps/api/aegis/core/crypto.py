@@ -105,15 +105,23 @@ class LocalKeyProvider:
         if not master_secret:
             raise ValueError("LocalKeyProvider master secret must be non-empty.")
         self._master_bytes = master_secret.encode("utf-8")
+        self._kek_cache: dict[UUID, bytes] = {}
 
     def _derive_kek(self, tenant_id: UUID) -> bytes:
+        cached = self._kek_cache.get(tenant_id)
+        if cached is not None:
+            return cached
         hkdf = HKDF(
             algorithm=hashes.SHA256(),
             length=_DEK_LEN,
             salt=None,
             info=f"aegis:tenant-kek:v1:{tenant_id}".encode(),
         )
-        return hkdf.derive(self._master_bytes)
+        derived = hkdf.derive(self._master_bytes)
+        if len(self._kek_cache) >= 4096:
+            self._kek_cache.clear()
+        self._kek_cache[tenant_id] = derived
+        return derived
 
     @staticmethod
     def _wrap_aad(tenant_id: UUID) -> bytes:

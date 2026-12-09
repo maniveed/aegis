@@ -7,6 +7,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+import spacy
 from presidio_analyzer import (
     AnalyzerEngine,
     EntityRecognizer,
@@ -23,6 +24,8 @@ from presidio_analyzer.predefined_recognizers import (
     PhoneRecognizer,
     SpacyRecognizer,
 )
+from spacy.language import Language
+from spacy.tokens import Doc
 
 from aegis.privacy.checksums import shannon_entropy, verhoeff_check
 
@@ -454,6 +457,36 @@ class ContextualPersonRecognizer(EntityRecognizer):
         return results
 
 
+class FastSpacyNlpEngine(SpacyNlpEngine):
+    """SpacyNlpEngine loading only tok2vec+ner (no tagger/parser/lemmatizer CPU overhead)."""
+
+    def load(self) -> None:
+        """Load configured spaCy models with unused linguistic components disabled."""
+        nlp_map: dict[str, Language] = {}
+        disabled = ["tagger", "parser", "attribute_ruler", "lemmatizer"]
+        for model in self.models:
+            self._validate_model_params(model)
+            self._download_spacy_model_if_needed(model["model_name"])
+            nlp_map[model["lang_code"]] = spacy.load(model["model_name"], disable=disabled)
+        self.nlp = nlp_map  # type: ignore[assignment]
+
+    def _doc_to_nlp_artifact(self, doc: Doc, language: str) -> NlpArtifacts:
+        lemmas = [token.lower_ for token in doc]
+        tokens_indices = [token.idx for token in doc]
+        entities = self._get_entities(doc)
+        scores = self._get_scores_for_entities(doc)
+        entities, scores = self._get_updated_entities(entities, scores)
+        return NlpArtifacts(
+            entities=entities,
+            tokens=doc,
+            tokens_indices=tokens_indices,
+            lemmas=lemmas,
+            nlp_engine=self,
+            language=language,
+            scores=scores,
+        )
+
+
 def build_presidio_analyzer(*, spacy_model: str = "en_core_web_sm") -> AnalyzerEngine:
     """Build air-gapped curated Presidio AnalyzerEngine without public-suffix network I/O."""
     ner_cfg = NerModelConfiguration(
@@ -477,7 +510,7 @@ def build_presidio_analyzer(*, spacy_model: str = "en_core_web_sm") -> AnalyzerE
             "LANGUAGE",
         ]
     )
-    nlp_engine = SpacyNlpEngine(
+    nlp_engine = FastSpacyNlpEngine(
         models=[{"lang_code": "en", "model_name": spacy_model}],
         ner_model_configuration=ner_cfg,
     )

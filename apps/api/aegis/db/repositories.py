@@ -43,6 +43,12 @@ from aegis.llm.embeddings import deterministic_embed
 from aegis.rag.canaries import generate_canary_token, hash_canary_token
 
 
+def _invalidate_session_key_caches(session: AsyncSession) -> None:
+    session.info.pop("_aegis_dek_cache", None)
+    session.info.pop("_aegis_active_dek_cache", None)
+    session.info.pop("_aegis_hmac_cache", None)
+
+
 class TenantKeyRepository:
     """Repository for per-tenant wrapped DEKs, key rotation, and crypto-shredding."""
 
@@ -65,14 +71,32 @@ class TenantKeyRepository:
     ) -> tuple[int, bytes]:
         """Load active tenant DEK or atomically create version 1 if none exist yet."""
         tenant_id = require_tenant_id()
+        active_cache = cast(
+            dict[tuple[UUID, int], tuple[int, bytes]],
+            session.info.setdefault("_aegis_active_dek_cache", {}),
+        )
+        cache_key = (tenant_id, id(key_provider))
+        cached_active = active_cache.get(cache_key)
+        if cached_active is not None:
+            return cached_active
+
+        dek_cache = cast(
+            dict[tuple[UUID, int, int], bytes],
+            session.info.setdefault("_aegis_dek_cache", {}),
+        )
         existing = await TenantKeyRepository.get_active_key(session)
         if existing is not None:
-            raw_dek = await key_provider.unwrap_dek(
-                tenant_id=tenant_id,
-                wrapped_dek=existing.wrapped_dek,
-                kms_key_ref=existing.kms_key_ref,
-            )
-            return existing.key_version, raw_dek
+            ver_key = (tenant_id, id(key_provider), existing.key_version)
+            cached_raw = dek_cache.get(ver_key)
+            if cached_raw is None:
+                cached_raw = await key_provider.unwrap_dek(
+                    tenant_id=tenant_id,
+                    wrapped_dek=existing.wrapped_dek,
+                    kms_key_ref=existing.kms_key_ref,
+                )
+                dek_cache[ver_key] = cached_raw
+            active_cache[cache_key] = (existing.key_version, cached_raw)
+            return existing.key_version, cached_raw
 
         shredded_check = (
             await session.execute(
@@ -109,6 +133,8 @@ class TenantKeyRepository:
             wrapped_dek=winning.wrapped_dek,
             kms_key_ref=winning.kms_key_ref,
         )
+        dek_cache[(tenant_id, id(key_provider), winning.key_version)] = resolved_dek
+        active_cache[cache_key] = (winning.key_version, resolved_dek)
         return winning.key_version, resolved_dek
 
     @staticmethod
@@ -119,6 +145,15 @@ class TenantKeyRepository:
     ) -> bytes:
         """Unwrap the tenant DEK for a specific version, failing closed if shredded/absent."""
         tenant_id = require_tenant_id()
+        dek_cache = cast(
+            dict[tuple[UUID, int, int], bytes],
+            session.info.setdefault("_aegis_dek_cache", {}),
+        )
+        ver_key = (tenant_id, id(key_provider), key_version)
+        cached = dek_cache.get(ver_key)
+        if cached is not None:
+            return cached
+
         stmt = select(TenantKey).where(
             TenantKey.tenant_id == tenant_id,
             TenantKey.key_version == key_version,
@@ -126,11 +161,13 @@ class TenantKeyRepository:
         record = (await session.execute(stmt)).scalar_one_or_none()
         if record is None or record.status == "shredded" or not record.wrapped_dek:
             raise DecryptionError("Tenant DEK missing or shredded.")
-        return await key_provider.unwrap_dek(
+        raw = await key_provider.unwrap_dek(
             tenant_id=tenant_id,
             wrapped_dek=record.wrapped_dek,
             kms_key_ref=record.kms_key_ref,
         )
+        dek_cache[ver_key] = raw
+        return raw
 
     @staticmethod
     async def rotate_dek(
@@ -172,6 +209,7 @@ class TenantKeyRepository:
         )
         session.add(new_key)
         await session.flush()
+        _invalidate_session_key_caches(session)
         return new_key
 
     @staticmethod
@@ -208,6 +246,7 @@ class TenantKeyRepository:
             )
         )
         await session.flush()
+        _invalidate_session_key_caches(session)
         return len(rows)
 
     @staticmethod
@@ -217,6 +256,14 @@ class TenantKeyRepository:
     ) -> bytes:
         """Return a stable per-tenant HMAC key derived from earliest non-shredded DEK."""
         tenant_id = require_tenant_id()
+        hmac_cache = cast(
+            dict[tuple[UUID, int], bytes],
+            session.info.setdefault("_aegis_hmac_cache", {}),
+        )
+        hmac_key = hmac_cache.get((tenant_id, id(key_provider)))
+        if hmac_key is not None:
+            return hmac_key
+
         stmt = (
             select(TenantKey)
             .where(TenantKey.tenant_id == tenant_id, TenantKey.status != "shredded")
@@ -226,7 +273,9 @@ class TenantKeyRepository:
         earliest = (await session.execute(stmt)).scalar_one_or_none()
         if earliest is None:
             _, dek = await TenantKeyRepository.get_or_create_active_dek(session, key_provider)
-            return hashlib.sha256(b"aegis:vault-hmac:" + dek).digest()
+            derived = hashlib.sha256(b"aegis:vault-hmac:" + dek).digest()
+            hmac_cache[(tenant_id, id(key_provider))] = derived
+            return derived
         if not earliest.wrapped_dek:
             raise DecryptionError("Tenant DEK missing or shredded.")
         raw_dek = await key_provider.unwrap_dek(
@@ -234,7 +283,20 @@ class TenantKeyRepository:
             wrapped_dek=earliest.wrapped_dek,
             kms_key_ref=earliest.kms_key_ref,
         )
-        return hashlib.sha256(b"aegis:vault-hmac:" + raw_dek).digest()
+        dek_cache = cast(
+            dict[tuple[UUID, int, int], bytes],
+            session.info.setdefault("_aegis_dek_cache", {}),
+        )
+        dek_cache[(tenant_id, id(key_provider), earliest.key_version)] = raw_dek
+        if earliest.status == "active":
+            active_cache = cast(
+                dict[tuple[UUID, int], tuple[int, bytes]],
+                session.info.setdefault("_aegis_active_dek_cache", {}),
+            )
+            active_cache[(tenant_id, id(key_provider))] = (earliest.key_version, raw_dek)
+        derived = hashlib.sha256(b"aegis:vault-hmac:" + raw_dek).digest()
+        hmac_cache[(tenant_id, id(key_provider))] = derived
+        return derived
 
 
 class DocumentRepository:
@@ -821,12 +883,20 @@ class CanaryRepository:
         )
         session.add(record)
         await session.flush()
+        session.info.pop("_aegis_canary_index", None)
         return record, resolved_token
 
     @staticmethod
     async def get_canary_hash_index(session: AsyncSession) -> dict[str, tuple[bool, str]]:
         """Load SHA-256 canary hash tripwire index bound cleanly to TenantContext."""
-        _ = require_tenant_id()
+        tenant_id = require_tenant_id()
+        canary_cache = cast(
+            dict[UUID, dict[str, tuple[bool, str]]],
+            session.info.setdefault("_aegis_canary_index", {}),
+        )
+        cached = canary_cache.get(tenant_id)
+        if cached is not None:
+            return dict(cached)
         rows = (
             await session.execute(
                 text(
@@ -835,7 +905,9 @@ class CanaryRepository:
                 )
             )
         ).all()
-        return {str(row.token_hash): (bool(row.is_foreign), str(row.planted_in)) for row in rows}
+        index = {str(row.token_hash): (bool(row.is_foreign), str(row.planted_in)) for row in rows}
+        canary_cache[tenant_id] = index
+        return dict(index)
 
     @staticmethod
     async def check_output_canary_hashes(
