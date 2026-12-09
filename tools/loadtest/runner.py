@@ -134,6 +134,10 @@ def _build_k6_cmd(
         "-v",
         f"{out_dir}:/out:rw",
     ]
+    uid_fn = getattr(os, "getuid", None)
+    gid_fn = getattr(os, "getgid", None)
+    if callable(uid_fn) and callable(gid_fn):
+        cmd.extend(["--user", f"{uid_fn()}:{gid_fn()}"])
     for k, v in env_vars.items():
         cmd.extend(["-e", f"{k}={v}"])
     cmd.extend(
