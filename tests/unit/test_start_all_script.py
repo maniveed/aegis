@@ -47,7 +47,7 @@ def test_start_all_ps1_contract_and_no_secrets() -> None:
     assert "NoNewline" not in raw
 
 
-def test_start_all_ps1_ast_syntax_and_missing_docker_fail_fast() -> None:
+def test_start_all_ps1_ast_syntax_and_missing_docker_fail_fast(tmp_path: Path) -> None:
     """PowerShell AST parser reports zero syntax errors and missing docker fails clearly."""
     ps_bin = _find_powershell()
     if ps_bin is None:
@@ -69,9 +69,11 @@ def test_start_all_ps1_ast_syntax_and_missing_docker_fail_fast() -> None:
     )
     assert proc.returncode == 0, f"PowerShell syntax errors: {proc.stderr}\n{proc.stdout}"
 
-    # Verify fail-fast error behavior when `docker` is unavailable on PATH.
+    # Verify fail-fast error behavior when `docker` is unavailable on an empty PATH.
+    empty_bin = tmp_path / "empty_bin"
+    empty_bin.mkdir()
     clean_env = {k: v for k, v in os.environ.items() if k.upper() != "PATH"}
-    clean_env["PATH"] = str(Path(ps_bin).parent)
+    clean_env["PATH"] = str(empty_bin)
     fail_proc = subprocess.run(  # noqa: S603  # nosec B603
         [ps_bin, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(_SCRIPT_PATH)],
         env=clean_env,

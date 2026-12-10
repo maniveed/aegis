@@ -63,9 +63,17 @@ function Invoke-NativeChecked {
         [Parameter(Mandatory = $true)][string]$FailureMessage
     )
 
-    & $Executable @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "$FailureMessage (exit code $LASTEXITCODE)."
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $Executable @Arguments
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $prevEap
+    }
+    if ($exitCode -ne 0) {
+        throw "$FailureMessage (exit code $exitCode)."
     }
 }
 
