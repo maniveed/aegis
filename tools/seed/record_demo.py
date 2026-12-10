@@ -149,6 +149,19 @@ async def _collect_live_demo_context(
             )
 
     alert_summary = "CanaryTripped (critical): evaluating"
+    api_logs = _read_api_json_logs(compose_file, tail=1500)
+    loki_pushed = _push_api_logs_to_loki(entries=api_logs, loki_url=loki_url)
+    pushed_trace_ids: set[str] = set()
+    chat_trace_ids: list[str] = []
+    for _, obj in reversed(api_logs):
+        raw_tid = obj.get("trace_id")
+        if isinstance(raw_tid, str):
+            norm_tid = raw_tid.strip().lower()
+            if len(norm_tid) == 32 and set(norm_tid) != {"0"}:
+                pushed_trace_ids.add(norm_tid)
+                if obj.get("path") == "/v1/chat" and norm_tid not in chat_trace_ids:
+                    chat_trace_ids.append(norm_tid)
+
     trace_id = ""
     async with httpx.AsyncClient(timeout=5.0) as mon:
         for _ in range(10):
@@ -176,26 +189,49 @@ async def _collect_live_demo_context(
                 pass
             await asyncio.sleep(4.0)
 
-        for _ in range(6):
+        for _ in range(8):
             try:
-                r_tempo = await mon.get(f"{tempo_url.rstrip('/')}/api/search?limit=20")
+                for cid in chat_trace_ids[:10]:
+                    r_tr = await mon.get(f"{tempo_url.rstrip('/')}/api/traces/{cid}")
+                    if r_tr.status_code == 200:
+                        trace_id = cid
+                        break
+                if trace_id:
+                    break
+                r_tempo = await mon.get(f"{tempo_url.rstrip('/')}/api/search?limit=60")
                 if r_tempo.status_code == 200:
                     traces = r_tempo.json().get("traces", [])
                     if isinstance(traces, list) and traces:
+                        p1: list[str] = []
+                        p2: list[str] = []
+                        p3: list[str] = []
                         for tr in traces:
-                            tid = str(tr.get("traceID", ""))
-                            if tid:
-                                trace_id = tid
-                                break
-                        if trace_id:
+                            raw_id = str(tr.get("traceID", "")).strip().lower()
+                            if not raw_id:
+                                continue
+                            tid = raw_id.zfill(32) if len(raw_id) <= 32 else raw_id
+                            root_name = str(tr.get("rootTraceName", ""))
+                            if tid in pushed_trace_ids:
+                                if "/v1/chat" in root_name:
+                                    p1.append(tid)
+                                elif "/metrics" not in root_name and "readyz" not in root_name:
+                                    p2.append(tid)
+                                else:
+                                    p3.append(tid)
+                        chosen = p1 or p2 or p3
+                        if chosen:
+                            trace_id = chosen[0]
                             break
             except httpx.HTTPError:
                 pass
             await asyncio.sleep(2.5)
 
-    loki_pushed = _push_compose_api_logs_to_loki(compose_file=compose_file, loki_url=loki_url)
     if not trace_id:
-        trace_id = _fallback_trace_id_from_logs(compose_file=compose_file)
+        trace_id = (
+            chat_trace_ids[0]
+            if chat_trace_ids
+            else _fallback_trace_id_from_logs(compose_file=compose_file)
+        )
 
     canary_stub = {
         "code": "guardrail_blocked",
@@ -217,10 +253,10 @@ async def _collect_live_demo_context(
     )
 
 
-def _read_api_json_logs(compose_file: str) -> list[tuple[str, dict[str, Any]]]:
+def _read_api_json_logs(compose_file: str, *, tail: int = 1500) -> list[tuple[str, dict[str, Any]]]:
     docker_bin = _resolve_tool("docker")
     proc = subprocess.run(  # noqa: S603  # nosec B603
-        [docker_bin, "compose", "-f", compose_file, "logs", "--no-color", "--tail=400", "api"],
+        [docker_bin, "compose", "-f", compose_file, "logs", "--no-color", f"--tail={tail}", "api"],
         capture_output=True,
         text=True,
         check=False,
@@ -248,14 +284,14 @@ def _fallback_trace_id_from_logs(*, compose_file: str) -> str:
     return ""
 
 
-def _push_compose_api_logs_to_loki(*, compose_file: str, loki_url: str) -> int:
+def _push_api_logs_to_loki(*, entries: list[tuple[str, dict[str, Any]]], loki_url: str) -> int:
     """Push sanitized JSON stdout logs from aegis-api container into Loki for Explore queries."""
-    parsed = _read_api_json_logs(compose_file)
-    if not parsed:
+    if not entries:
         return 0
-    base_ns = time.time_ns() - (len(parsed) * 1_000_000)
+    base_ns = time.time_ns() - (len(entries) * 1_000_000)
     values = [
-        [str(base_ns + offset * 1_000_000), line_str] for offset, (line_str, _) in enumerate(parsed)
+        [str(base_ns + offset * 1_000_000), line_str]
+        for offset, (line_str, _) in enumerate(entries)
     ]
     payload = {"streams": [{"stream": {"service": "aegis-api"}, "values": values}]}
     try:
@@ -264,6 +300,11 @@ def _push_compose_api_logs_to_loki(*, compose_file: str, loki_url: str) -> int:
             return len(values) if resp.status_code in {200, 204} else 0
     except httpx.HTTPError:
         return 0
+
+
+def _push_compose_api_logs_to_loki(*, compose_file: str, loki_url: str) -> int:
+    """Read compose API JSON logs and push them to Loki."""
+    return _push_api_logs_to_loki(entries=_read_api_json_logs(compose_file), loki_url=loki_url)
 
 
 def _render_scene_html(ctx: CapturedDemoContext, scene_num: int) -> str:
@@ -461,6 +502,11 @@ def _capture_playwright_webm(
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({user: 'admin', password: 'admin'})
               });
+              const dsHealth = await fetch('/api/datasources/uid/aegis-postgres/health');
+              if (!dsHealth.ok) {
+                const body = await dsHealth.text();
+                throw new Error(`aegis-postgres health failed: ${dsHealth.status} ${body}`);
+              }
             }"""
         )
 
@@ -481,7 +527,7 @@ def _capture_playwright_webm(
         )
         _visit_with_caption(
             page,
-            url=f"{g_base}/d/aegis-isolation-proof/aegis-isolation-proof-status?kiosk&refresh=5s",
+            url=f"{g_base}/d/aegis-isolation-proof/aegis-isolation-proof-status?kiosk&from=now-15m&to=now&refresh=5s",
             caption="Moment 1/5 — Live Grafana: Zero RLS Violations & Tenant Directory",
             wait_ms=16_000,
         )

@@ -44,8 +44,8 @@ datasources:
     url: postgres:5432
     user: aegis_platform
     secureJsonData:
-      password: ${AEGIS_PLATFORM_DB_PASSWORD:-aegis-platform-local}
+      password: ${AEGIS_PLATFORM_DB_PASSWORD}
     jsonData:
-      database: ${AEGIS_PG_DB:-aegis}
+      database: ${AEGIS_PG_DB}
       sslmode: disable
       postgresVersion: 1600
