@@ -161,7 +161,7 @@ services:
     command: ["-config.file=/etc/tempo/tempo.yaml"]
     volumes:
       - ../tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
-      - tempodata:/tmp/tempo
+      - tempodata:/var/tempo
     ports:
       - "3200:3200"
 
@@ -171,7 +171,7 @@ services:
     command: ["-config.file=/etc/loki/loki.yaml"]
     volumes:
       - ../loki/loki.yaml:/etc/loki/loki.yaml:ro
-      - lokidata:/tmp/loki
+      - lokidata:/loki
     ports:
       - "3100:3100"
 

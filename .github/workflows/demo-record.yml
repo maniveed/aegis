@@ -39,7 +39,7 @@ jobs:
           AEGIS_OTEL_EXPORTER_ENDPOINT: http://otel-collector:4318/v1/traces
         run: |
           docker compose -f ops/compose/compose.yaml --profile full up -d --build
-          for i in $(seq 1 45); do
+          for i in $(seq 1 90); do
             if curl -sf http://localhost:8000/v1/readyz >/dev/null \
               && curl -sf http://localhost:3000/api/health >/dev/null \
               && curl -sf http://localhost:9090/-/ready >/dev/null \
@@ -50,6 +50,16 @@ jobs:
               exit 0
             fi
             sleep 2
+          done
+          docker compose -f ops/compose/compose.yaml --profile full ps -a
+          for url in \
+            http://localhost:8000/v1/readyz \
+            http://localhost:3000/api/health \
+            http://localhost:9090/-/ready \
+            http://localhost:9093/-/ready \
+            http://localhost:3200/ready \
+            http://localhost:3100/ready; do
+            echo "$url -> $(curl -s -o /dev/null -w '%{http_code}' "$url" || echo err)"
           done
           docker compose -f ops/compose/compose.yaml --profile full logs --tail=100
           exit 1
