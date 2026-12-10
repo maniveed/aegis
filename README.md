@@ -16,6 +16,12 @@ uv sync --frozen
 make demo
 ```
 
+On Windows PowerShell (with Docker Desktop running), use [`start-all.ps1`](./start-all.ps1) directly:
+
+```powershell
+.\start-all.ps1            # Boot full stack, wait for readiness, and seed 90d demo data (`-Stop` tears down)
+```
+
 Once `Demo ready: ... grafana_ready=True` appears:
 
 - **Grafana (`7` provisioned dashboards)**: `http://localhost:3000` (`admin` / `admin`)
