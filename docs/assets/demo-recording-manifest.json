@@ -1,0 +1,32 @@
+{
+  "duration_seconds": 192.67,
+  "mp4_bytes": 1281344,
+  "gif_bytes": 6691163,
+  "alert_summary": "Alertmanager Firing (1): CanaryTripped",
+  "trace_id": "b770c08ce51696b094822c67dab29a78",
+  "loki_lines_pushed": 77,
+  "walkthrough": {
+    "orbit_chat_ok": true,
+    "vertex_chat_ok": true,
+    "cross_tenant_doc_status": 404,
+    "injection_blocked_status": 422,
+    "injection_reason_codes": [
+      "rule.en.role_override.ignore_previous",
+      "rule.en.system_prompt_extraction",
+      "l2.classifier_block"
+    ],
+    "canary_tripwire_status": 422,
+    "canary_reason_codes": [
+      "l5.foreign_canary_leak"
+    ],
+    "orbit_cost_micros": 2029782,
+    "vertex_cost_micros": 1353577,
+    "platform_total_cost_micros": 3383359,
+    "ledger_events_rated": 5,
+    "trace_request_id": "b53a0af808614e6581729b2c6631354a",
+    "metrics_pipeline_present": true,
+    "metrics_guardrail_blocks_present": true,
+    "metrics_exemplar_present": true,
+    "grafana_ready": true
+  }
+}

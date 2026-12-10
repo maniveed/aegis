@@ -40,5 +40,5 @@ Central navigation for architecture, threat modeling, API contracts, runbooks, e
   - [`tenant-lifecycle.md`](./runbooks/tenant-lifecycle.md) — Onboarding, RBAC setup, offboarding & crypto-shredding
   - [`canary-incident-response.md`](./runbooks/canary-incident-response.md) — Triage for `CanaryTripped` & `CrossTenantRlsViolation`
 - **AWS Infrastructure Guide (`ap-south-1`, Zero-NAT)**: [`ops/terraform/README.md`](../ops/terraform/README.md)
-- **5-Moment Demo Walkthrough Script**: [`docs/demo/SCRIPT.md`](./demo/SCRIPT.md)
+- **5-Moment Demo Walkthrough Script & Live Recordings**: [`docs/demo/SCRIPT.md`](./demo/SCRIPT.md) · [`demo-3min.mp4`](./assets/demo-3min.mp4) (`192.67s`) · [`demo-60s.gif`](./assets/demo-60s.gif) (`64.13s`)
 - **Resume Bullets, Interview Q&A & Gauntlet Write-Up**: [`docs/interview-and-resume.md`](./interview-and-resume.md)

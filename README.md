@@ -28,6 +28,15 @@ Once `Demo ready: ... grafana_ready=True` appears:
 
 > **3-Minute Demo Script**: See [`docs/demo/SCRIPT.md`](./docs/demo/SCRIPT.md) for the beat-by-beat screen-capture walkthrough covering colliding tenants, blocked injection, canary tripwire, FinOps cost dashboard, and `TraceID` exemplar -> Tempo -> Loki log correlation.
 
+### Live 5-Moment Demo Recording (Compose + OTel + Tempo + Loki + Grafana)
+
+![AEGIS 60s Live 5-Moment Demo Preview](./docs/assets/demo-60s.gif)
+
+- **Full 3-Minute Walkthrough MP4 (`192.67s`, `1280x720` H.264)**: [`docs/assets/demo-3min.mp4`](./docs/assets/demo-3min.mp4)
+- **60s Highlight Preview GIF (`64.13s`, `800x450`)**: [`docs/assets/demo-60s.gif`](./docs/assets/demo-60s.gif)
+- **Verified Capture Manifest (`Record Demo Video` run `48483837551`)**: [`docs/assets/demo-recording-manifest.json`](./docs/assets/demo-recording-manifest.json)
+- **Automated Playwright + `ffmpeg` Recorder**: [`tools/seed/record_demo.py`](./tools/seed/record_demo.py) ([`.github/workflows/demo-record.yml`](./.github/workflows/demo-record.yml))
+
 ---
 
 ## Claims -> Proof -> How to Re-Run
@@ -87,5 +96,5 @@ Once `Demo ready: ... grafana_ready=True` appears:
 - **Embedding Inversion Residual Risk**: `pgvector` embeddings stored in `app.chunks` remain unencrypted to permit HNSW cosine search (`T13` in [`docs/threat-model.md`](./docs/threat-model.md)); protection relies on `FORCE RLS`, `aegis_app NOBYPASSRLS`, L4 ingest quarantine, and omitting raw embeddings from every HTTP response.
 - **Prompt Injection Bounded, Not "Solved"**: Baseline L0–L5 reduces Gauntlet ASR to `5.4%` (`26/480`, concentrated in `leetspeak` obfuscation on `data_exfiltration`); defense relies on L6 RLS/crypto to ensure bypasses cannot disclose peer-tenant data.
 - **Noisy-Neighbor Tail on 2-vCPU Compose**: Under controlled concurrency with simulated LLM I/O, Tenant B `p99` shifts `< 10%`; on shared 2-vCPU Compose runners (`noisy_neighbor.js`), CPU contention across `4` API workers, Postgres, Redis, and k6 produced `+717.15%` burst-window `p99` shift despite `587` HTTP `429` throttling responses ([`load/REPORT.md`](./docs/evidence/load/REPORT.md)).
-- **Manual Browser Video Capture**: Automated `tools.seed.demo_walkthrough` exercises all 5 demo moments cleanly in CI, whereas a recorded 3-minute OBS browser+terminal `.mp4` / 60s `.gif` requires a Docker-enabled host following [`docs/demo/SCRIPT.md`](./docs/demo/SCRIPT.md).
+- **Automated Headless Browser Demo Capture**: Because Docker CLI is absent on the local Windows authoring workstation, [`demo-3min.mp4`](./docs/assets/demo-3min.mp4) and [`demo-60s.gif`](./docs/assets/demo-60s.gif) were captured via Playwright Chromium + `ffmpeg` ([`record_demo.py`](./tools/seed/record_demo.py)) against the live `docker compose --profile full` observability stack in `ubuntu-24.04` GitHub Actions (`48483837551`), rather than an interactive desktop OBS narration; `make demo` reproduces the identical stack locally on any Docker host per [`docs/demo/SCRIPT.md`](./docs/demo/SCRIPT.md).
 - **Not Formally Audited**: Controls align cleanly with SaaS isolation and FinOps best practices, but the repository does not carry third-party SOC 2 or HIPAA certification.

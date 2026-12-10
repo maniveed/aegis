@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -272,3 +273,53 @@ async def test_demo_walkthrough_executes_five_moments_without_logging_secrets(
 
 async def _async_true() -> bool:
     return True
+
+
+def test_recorded_demo_video_gif_and_manifest_valid() -> None:
+    """Committed 3-minute MP4, 60-second GIF, and live manifest exist, validate, and stay clean."""
+    assets_dir = _REPO_ROOT / "docs" / "assets"
+    mp4_path = assets_dir / "demo-3min.mp4"
+    gif_path = assets_dir / "demo-60s.gif"
+    manifest_path = assets_dir / "demo-recording-manifest.json"
+
+    assert mp4_path.is_file()
+    assert gif_path.is_file()
+    assert manifest_path.is_file()
+
+    mp4_bytes = mp4_path.read_bytes()
+    assert 100_000 <= len(mp4_bytes) <= 10_000_000
+    assert mp4_bytes[4:8] == b"ftyp"
+    mvhd_idx = mp4_bytes.find(b"mvhd")
+    assert mvhd_idx != -1 and mp4_bytes[mvhd_idx + 4] == 0
+    timescale, duration_units = struct.unpack(">II", mp4_bytes[mvhd_idx + 16 : mvhd_idx + 24])
+    assert timescale > 0
+    assert (duration_units / timescale) >= 150.0
+
+    gif_bytes = gif_path.read_bytes()
+    assert 100_000 <= len(gif_bytes) <= 10_000_000
+    assert gif_bytes.startswith(b"GIF89a")
+    assert gif_bytes.endswith(b";")
+
+    raw_manifest = manifest_path.read_text(encoding="utf-8")
+    assert not re.search(r"ae_(?:api|canary)_[A-Za-z0-9_-]{8,}", raw_manifest)
+    manifest = json.loads(raw_manifest)
+    assert float(manifest["duration_seconds"]) >= 150.0
+    assert str(manifest["alert_summary"]).startswith("Alertmanager Firing")
+    trace_id = str(manifest["trace_id"])
+    assert len(trace_id) == 32 and set(trace_id) <= set("0123456789abcdef")
+    assert int(manifest["loki_lines_pushed"]) > 0
+
+    wt = manifest["walkthrough"]
+    assert wt["orbit_chat_ok"] is True
+    assert wt["vertex_chat_ok"] is True
+    assert wt["cross_tenant_doc_status"] == 404
+    assert wt["injection_blocked_status"] == 422
+    assert wt["canary_tripwire_status"] == 422
+    assert "l5.foreign_canary_leak" in wt["canary_reason_codes"]
+    assert wt["metrics_exemplar_present"] is True
+    assert wt["grafana_ready"] is True
+
+    readme_text = (_REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "./docs/assets/demo-60s.gif" in readme_text
+    assert "./docs/assets/demo-3min.mp4" in readme_text
+    assert "./docs/assets/demo-recording-manifest.json" in readme_text
