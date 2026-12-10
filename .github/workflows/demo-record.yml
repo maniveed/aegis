@@ -1,0 +1,71 @@
+name: Record Demo Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record-demo:
+    name: Boot live Compose observability stack and record 3-min MP4 + 60s GIF
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Set up Python 3.12 and sync environment
+        run: |
+          uv python install 3.12
+          uv sync --frozen
+
+      - name: Install ffmpeg and Chromium for Playwright video capture
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          uv pip install playwright==1.58.0
+          uv run --no-sync playwright install chromium --with-deps
+
+      - name: Boot full Compose observability stack
+        env:
+          AEGIS_WEB_CONCURRENCY: "1"
+          AEGIS_OTEL_EXPORTER_ENDPOINT: http://otel-collector:4318/v1/traces
+        run: |
+          docker compose -f ops/compose/compose.yaml --profile full up -d --build
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:8000/v1/readyz >/dev/null && curl -sf http://localhost:3000/api/health >/dev/null; then
+              echo "Compose API and Grafana ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f ops/compose/compose.yaml --profile full logs --tail=100
+          exit 1
+
+      - name: Record live 5-moment demo MP4 and 60s GIF
+        env:
+          AEGIS_OTEL_EXPORTER_ENDPOINT: http://localhost:4318/v1/traces
+        run: |
+          mkdir -p /tmp/aegis-demo-video
+          uv run --no-sync python -m tools.seed.record_demo --out-dir /tmp/aegis-demo-video
+
+      - name: Upload recorded demo artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aegis-demo-video
+          path: |
+            /tmp/aegis-demo-video/demo-3min.mp4
+            /tmp/aegis-demo-video/demo-60s.gif
+            /tmp/aegis-demo-video/demo-recording-manifest.json
+          retention-days: 30
+
+      - name: Tear down Compose stack
+        if: always()
+        run: docker compose -f ops/compose/compose.yaml --profile full down -v
