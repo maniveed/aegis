@@ -9,7 +9,7 @@ permissions:
 jobs:
   record-demo:
     name: Boot live Compose observability stack and record 3-min MP4 + 60s GIF
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -40,8 +40,13 @@ jobs:
         run: |
           docker compose -f ops/compose/compose.yaml --profile full up -d --build
           for i in $(seq 1 45); do
-            if curl -sf http://localhost:8000/v1/readyz >/dev/null && curl -sf http://localhost:3000/api/health >/dev/null; then
-              echo "Compose API and Grafana ready"
+            if curl -sf http://localhost:8000/v1/readyz >/dev/null \
+              && curl -sf http://localhost:3000/api/health >/dev/null \
+              && curl -sf http://localhost:9090/-/ready >/dev/null \
+              && curl -sf http://localhost:9093/-/ready >/dev/null \
+              && curl -sf http://localhost:3200/ready >/dev/null \
+              && curl -sf http://localhost:3100/ready >/dev/null; then
+              echo "Compose API and full observability stack ready"
               exit 0
             fi
             sleep 2
