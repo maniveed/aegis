@@ -31,6 +31,9 @@ def test_start_all_ps1_contract_and_no_secrets() -> None:
         "[switch]$NoBuild",
         "[switch]$Logs",
         "[switch]$Stop",
+        "[switch]$NoAutoStartDocker",
+        r"Programs\DockerDesktop\resources\bin",
+        "Docker Desktop.exe",
         "ops/compose/compose.yaml",
         "tools.seed.demo",
         "tools.seed.demo_walkthrough",
@@ -69,10 +72,11 @@ def test_start_all_ps1_ast_syntax_and_missing_docker_fail_fast(tmp_path: Path) -
     )
     assert proc.returncode == 0, f"PowerShell syntax errors: {proc.stderr}\n{proc.stdout}"
 
-    # Verify fail-fast error behavior when `docker` is unavailable on an empty PATH.
+    # Verify fail-fast error behavior when `docker` is unavailable on an isolated PATH.
     empty_bin = tmp_path / "empty_bin"
     empty_bin.mkdir()
-    clean_env = {k: v for k, v in os.environ.items() if k.upper() != "PATH"}
+    excluded_vars = {"PATH", "LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "USERPROFILE"}
+    clean_env = {k: v for k, v in os.environ.items() if k.upper() not in excluded_vars}
     clean_env["PATH"] = str(empty_bin)
     fail_proc = subprocess.run(  # noqa: S603  # nosec B603
         [ps_bin, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(_SCRIPT_PATH)],

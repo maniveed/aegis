@@ -35,6 +35,8 @@ param(
 
     [switch]$Stop,
 
+    [switch]$NoAutoStartDocker,
+
     [ValidateRange(15, 900)]
     [int]$TimeoutSeconds = 180
 )
@@ -44,6 +46,49 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = $PSScriptRoot
 $ComposeFile = 'ops/compose/compose.yaml'
+
+function Add-ToolSearchPaths {
+    $candidates = @()
+    if ($env:LOCALAPPDATA) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\resources\bin')
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links')
+    }
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')
+    }
+    if ($env:USERPROFILE) {
+        $candidates += (Join-Path $env:USERPROFILE '.local\bin')
+    }
+
+    $sep = [System.IO.Path]::PathSeparator
+    $currentEntries = @()
+    if ($env:PATH) {
+        $currentEntries = $env:PATH.Split($sep)
+    }
+
+    foreach ($dir in $candidates) {
+        if ((Test-Path -LiteralPath $dir) -and ($dir -notin $currentEntries)) {
+            $env:PATH = "$dir$sep$env:PATH"
+            $currentEntries = @($dir) + $currentEntries
+        }
+    }
+}
+
+function Find-DockerDesktopExe {
+    $candidates = @()
+    if ($env:LOCALAPPDATA) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\Docker Desktop.exe')
+    }
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe')
+    }
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate) {
+            return $candidate
+        }
+    }
+    return $null
+}
 
 function Assert-CommandAvailable {
     param(
@@ -126,6 +171,7 @@ function Wait-ForEndpointsReady {
 
 Push-Location $RepoRoot
 try {
+    Add-ToolSearchPaths
     Assert-CommandAvailable -Name 'docker' -InstallHint 'Install Docker Desktop with WSL 2 integration and ensure `docker` is on PATH.'
 
     $prevEap = $ErrorActionPreference
@@ -140,7 +186,28 @@ try {
         throw 'Docker Compose v2 (`docker compose`) is required.'
     }
     if (-not $daemonOk) {
-        throw 'Docker daemon is not running. Start Docker Desktop and retry.'
+        $desktopExe = Find-DockerDesktopExe
+        if ($Stop -or $NoAutoStartDocker -or (-not $desktopExe)) {
+            throw 'Docker daemon is not running. Start Docker Desktop and retry.'
+        }
+
+        Write-Host "Docker daemon is stopped; starting Docker Desktop ($desktopExe)..." -ForegroundColor Cyan
+        Start-Process -FilePath $desktopExe | Out-Null
+
+        $dockerDeadline = (Get-Date).AddSeconds(90)
+        while (-not $daemonOk -and (Get-Date) -lt $dockerDeadline) {
+            Start-Sleep -Seconds 2
+            $prevEap = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            & docker info *> $null
+            $daemonOk = ($LASTEXITCODE -eq 0)
+            $ErrorActionPreference = $prevEap
+        }
+
+        if (-not $daemonOk) {
+            throw 'Docker daemon did not become ready within 90s. Check Docker Desktop and retry.'
+        }
+        Write-Host '[OK]   Docker daemon is running.' -ForegroundColor Green
     }
 
     if ($Stop) {
