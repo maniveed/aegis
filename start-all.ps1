@@ -122,6 +122,54 @@ function Invoke-NativeChecked {
     }
 }
 
+function Test-LocalPortListening {
+    param([Parameter(Mandatory = $true)][int]$Port)
+
+    foreach ($addr in @('127.0.0.1', '::1')) {
+        $client = New-Object System.Net.Sockets.TcpClient
+        try {
+            $iar = $client.BeginConnect($addr, $Port, $null, $null)
+            if ($iar.AsyncWaitHandle.WaitOne(200, $false)) {
+                $client.EndConnect($iar)
+                return $true
+            }
+        }
+        catch {
+        }
+        finally {
+            $client.Dispose()
+        }
+    }
+    return $false
+}
+
+function Resolve-ComposePostgresPort {
+    if ($env:AEGIS_PG_PORT) {
+        return $env:AEGIS_PG_PORT
+    }
+
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $pgCid = (& docker compose -f $ComposeFile --profile $Profile ps -q postgres 2>$null | Select-Object -First 1)
+    if ($pgCid) {
+        $portLine = (& docker port $pgCid 5432/tcp 2>$null | Select-Object -First 1)
+        $ErrorActionPreference = $prevEap
+        if ($portLine -and ($portLine -match ':(\d+)$')) {
+            return $Matches[1]
+        }
+    }
+    else {
+        $ErrorActionPreference = $prevEap
+    }
+
+    if (Test-LocalPortListening -Port 5432) {
+        Write-Host '[INFO] Host port 5432 is already in use; binding Compose Postgres to 127.0.0.1:55432.' -ForegroundColor Yellow
+        return '55432'
+    }
+
+    return '5432'
+}
+
 function Test-HttpEndpointReady {
     param([Parameter(Mandatory = $true)][string]$Url)
 
@@ -228,7 +276,13 @@ try {
             -FailureMessage 'uv sync failed'
     }
 
-    Write-Host "Starting AEGIS Compose stack (profile='$Profile')..." -ForegroundColor Cyan
+    $pgPort = Resolve-ComposePostgresPort
+    $env:AEGIS_PG_PORT = $pgPort
+    if (-not $env:AEGIS_DATABASE_URL) {
+        $env:AEGIS_DATABASE_URL = "postgresql+asyncpg://aegis:aegis@127.0.0.1:${pgPort}/aegis"
+    }
+
+    Write-Host "Starting AEGIS Compose stack (profile='$Profile', postgres_port=$pgPort)..." -ForegroundColor Cyan
     $upArgs = @('compose', '-f', $ComposeFile, '--profile', $Profile, 'up', '-d')
     if (-not $NoBuild) {
         $upArgs += '--build'
@@ -274,6 +328,7 @@ try {
     Write-Host ''
     Write-Host 'AEGIS is up:' -ForegroundColor Green
     if ($Profile -in @('core', 'full')) {
+        Write-Host "  Postgres     : 127.0.0.1:$pgPort"
         Write-Host '  API Readyz   : http://localhost:8000/v1/readyz'
         Write-Host '  Swagger Docs : http://localhost:8000/v1/docs'
     }

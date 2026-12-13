@@ -40,7 +40,7 @@ services:
       POSTGRES_PASSWORD: ${AEGIS_PG_PASSWORD:-aegis}
       POSTGRES_DB: ${AEGIS_PG_DB:-aegis}
     ports:
-      - "5432:5432"
+      - "${AEGIS_PG_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
