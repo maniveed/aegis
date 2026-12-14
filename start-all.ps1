@@ -37,6 +37,8 @@ param(
 
     [switch]$NoAutoStartDocker,
 
+    [switch]$Share,
+
     [ValidateRange(15, 900)]
     [int]$TimeoutSeconds = 180
 )
@@ -55,6 +57,10 @@ function Add-ToolSearchPaths {
     }
     if ($env:ProgramFiles) {
         $candidates += (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')
+        $candidates += (Join-Path $env:ProgramFiles 'cloudflared')
+    }
+    if (${env:ProgramFiles(x86)}) {
+        $candidates += (Join-Path ${env:ProgramFiles(x86)} 'cloudflared')
     }
     if ($env:USERPROFILE) {
         $candidates += (Join-Path $env:USERPROFILE '.local\bin')
@@ -342,8 +348,20 @@ try {
     }
     Write-Host '  Stop all     : .\start-all.ps1 -Stop'
 
+    if ($Logs -and $Share) {
+        throw 'Cannot combine -Logs and -Share in the same foreground session.'
+    }
     if ($Logs) {
         & docker compose -f $ComposeFile --profile $Profile logs -f
+    }
+    if ($Share) {
+        if ($Profile -notin @('core', 'full')) {
+            throw 'The -Share switch requires the AEGIS API on :8000 (-Profile full or core).'
+        }
+        Assert-CommandAvailable -Name 'cloudflared' -InstallHint 'Install cloudflared via `winget install Cloudflare.cloudflared` and retry.'
+        Write-Host ''
+        Write-Host 'Starting temporary Cloudflare Quick Tunnel -> http://localhost:8000 (Grafana :3000 stays local-only; press Ctrl+C to stop)...' -ForegroundColor Cyan
+        & cloudflared tunnel --url http://localhost:8000
     }
 }
 finally {
