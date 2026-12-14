@@ -7,6 +7,7 @@ Central navigation for architecture, threat modeling, API contracts, runbooks, e
 - **Repository Overview & Claims Table**: [`README.md`](../README.md)
 - **Architecture Diagram (SVG)**: [`docs/assets/architecture.svg`](./assets/architecture.svg)
 - **Original Design Blueprint**: [`AEGIS_Architecture_Blueprint.pdf`](../AEGIS_Architecture_Blueprint.pdf)
+- **Complete Project & Architecture Handbook (PDF)**: [`AEGIS_Complete_Project_Guide.pdf`](./AEGIS_Complete_Project_Guide.pdf) (`tools/export_project_pdf.py`)
 - **Threat Model (Threats T1–T14 Mapped to Code & Tests)**: [`docs/threat-model.md`](./threat-model.md)
 - **Defense-in-Depth Isolation Layers Diagram**: [`docs/evidence/phase-02/isolation-layers.md`](./evidence/phase-02/isolation-layers.md)
 - **Keycloak Login & JIT Sequence**: [`docs/evidence/phase-01/login-sequence.md`](./evidence/phase-01/login-sequence.md)
