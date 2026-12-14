@@ -36,7 +36,7 @@ def test_start_all_ps1_contract_and_no_secrets() -> None:
         r"Programs\DockerDesktop\resources\bin",
         "Docker Desktop.exe",
         "cloudflared",
-        "tunnel --url http://localhost:8000",
+        "tunnel --url http://127.0.0.1:8000",
         "ops/compose/compose.yaml",
         "tools.seed.demo",
         "tools.seed.demo_walkthrough",

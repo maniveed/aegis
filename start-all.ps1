@@ -360,8 +360,8 @@ try {
         }
         Assert-CommandAvailable -Name 'cloudflared' -InstallHint 'Install cloudflared via `winget install Cloudflare.cloudflared` and retry.'
         Write-Host ''
-        Write-Host 'Starting temporary Cloudflare Quick Tunnel -> http://localhost:8000 (Grafana :3000 stays local-only; press Ctrl+C to stop)...' -ForegroundColor Cyan
-        & cloudflared tunnel --url http://localhost:8000
+        Write-Host 'Starting temporary Cloudflare Quick Tunnel -> http://127.0.0.1:8000 (Grafana :3000 stays local-only; press Ctrl+C to stop)...' -ForegroundColor Cyan
+        & cloudflared tunnel --url http://127.0.0.1:8000
     }
 }
 finally {
