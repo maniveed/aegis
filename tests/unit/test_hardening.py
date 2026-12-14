@@ -11,6 +11,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 from aegis.audit.chain import (
@@ -411,3 +412,47 @@ def test_api_key_auth_cache_eviction_and_expiry() -> None:
     )
     cache.set("prefix-expired", expired)
     assert cache.get("prefix-expired") is None
+
+
+async def test_root_redirects_and_swagger_docs_csp_allows_assets() -> None:
+    """Root redirects to /v1/docs, /v1/docs permits Swagger CDN assets, and API CSP stays strict."""
+    app = FastAPI(openapi_url="/v1/openapi.json", docs_url="/v1/docs", redoc_url=None)
+    app.add_middleware(
+        SecurityHardeningMiddleware,
+        max_body_size_bytes=4096,
+        max_upload_bytes=8192,
+        max_json_depth=8,
+        request_timeout_seconds=5.0,
+        csp_policy=(
+            "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+            "frame-ancestors 'none'; base-uri 'self'"
+        ),
+        enable_hsts=False,
+    )
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse(url="/v1/docs", status_code=307)
+
+    @app.get("/v1/ping")
+    async def ping() -> dict[str, bool]:
+        return {"ok": True}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://testserver",
+        follow_redirects=False,
+    ) as client:
+        root_resp = await client.get("/")
+        assert root_resp.status_code == 307
+        assert root_resp.headers["location"] == "/v1/docs"
+
+        docs_resp = await client.get("/v1/docs")
+        assert docs_resp.status_code == 200
+        assert "https://cdn.jsdelivr.net" in docs_resp.headers["content-security-policy"]
+        assert "'unsafe-inline'" in docs_resp.headers["content-security-policy"]
+
+        api_resp = await client.get("/v1/ping")
+        assert api_resp.status_code == 200
+        assert "https://cdn.jsdelivr.net" not in api_resp.headers["content-security-policy"]
+        assert "default-src 'self'" in api_resp.headers["content-security-policy"]

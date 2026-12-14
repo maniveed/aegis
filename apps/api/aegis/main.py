@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import RedirectResponse
 from fastapi.routing import APIRoute
 from redis.asyncio import Redis
 from starlette.middleware.gzip import GZipMiddleware
@@ -25,7 +26,7 @@ from aegis.core.logging import configure_logging
 from aegis.core.metrics import MetricsRegistry
 from aegis.core.middleware import RequestIdMiddleware
 from aegis.core.rate_limit import RateLimiter
-from aegis.core.rbac import get_auth_policy
+from aegis.core.rbac import get_auth_policy, public_route
 from aegis.core.security import SecurityHardeningMiddleware
 from aegis.core.state import AppState, DependencyProbe
 from aegis.core.telemetry import setup_telemetry
@@ -277,6 +278,12 @@ def create_app(
         enable_hsts=resolved_settings.env in {"dev", "demo", "prod"},
     )
     app.add_middleware(RequestIdMiddleware)
+
+    @app.get("/", include_in_schema=False)
+    @public_route
+    async def root_redirect() -> RedirectResponse:
+        """Redirect root requests directly to the interactive Swagger UI."""
+        return RedirectResponse(url="/v1/docs", status_code=307)
 
     @app.get("/metrics", include_in_schema=False)
     async def metrics_endpoint(request: Request) -> Response:

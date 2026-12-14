@@ -10,6 +10,14 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from aegis.core.errors import ErrorCode, ProblemDetail
 
+_SWAGGER_DOCS_CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "img-src 'self' data: https://fastapi.tiangolo.com; "
+    "object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+)
+
 
 def validate_json_depth(value: Any, *, max_depth: int) -> None:
     """Reject deeply nested JSON trees iteratively to prevent parser CPU/stack abuse."""
@@ -204,13 +212,14 @@ class SecurityHardeningMiddleware:
                 if "text/event-stream" in ctype:
                     response_is_sse = True
                 present = {k.lower() for k, _ in raw_hdrs}
+                csp_header = _SWAGGER_DOCS_CSP if path == "/v1/docs" else self._csp_policy
                 defaults: list[tuple[bytes, bytes]] = [
                     (b"x-content-type-options", b"nosniff"),
                     (b"x-frame-options", b"DENY"),
                     (b"referrer-policy", b"no-referrer"),
                     (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
                     (b"cross-origin-opener-policy", b"same-origin"),
-                    (b"content-security-policy", self._csp_policy.encode("ascii")),
+                    (b"content-security-policy", csp_header.encode("ascii")),
                 ]
                 if path.startswith("/v1/") and not response_is_sse:
                     defaults.append((b"cache-control", b"no-store"))
