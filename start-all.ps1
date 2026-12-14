@@ -289,6 +289,13 @@ try {
     }
 
     Write-Host "Starting AEGIS Compose stack (profile='$Profile', postgres_port=$pgPort)..." -ForegroundColor Cyan
+    if (-not $NoBuild -and $Profile -in @('core', 'full')) {
+        # Pre-build `api` once so sibling services sharing ops/compose/Dockerfile reuse layer cache
+        # without triggering parallel Windows containerd snapshotter extraction races.
+        Invoke-NativeChecked -Executable 'docker' `
+            -Arguments @('compose', '-f', $ComposeFile, 'build', 'api') `
+            -FailureMessage 'docker compose build api failed'
+    }
     $upArgs = @('compose', '-f', $ComposeFile, '--profile', $Profile, 'up', '-d')
     if (-not $NoBuild) {
         $upArgs += '--build'
