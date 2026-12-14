@@ -21,13 +21,15 @@ def test_project_guide_html_has_no_double_escaped_entities_or_secrets() -> None:
         "1. Executive Overview",
         "2. Complete Technological Stack",
         "3. System Architecture",
-        "4. Repository &amp; Module-by-Module Codebase Guide",
-        "5. Database Isolation",
-        "6. Authentication, 7-Role RBAC",
-        "7. Air-Gapped PII Engine",
-        "8. Micro-USD FinOps",
-        "9. CI/CD Workflows",
-        "10. Miscellaneous:",
+        "4. Complete Codebase Inventory",
+        "5. Database Schema",
+        "6. Auth, 7x13 RBAC Matrix",
+        "7. PII Engine, Guardrails",
+        "8. FinOps Cost Engine",
+        "9. k6 Load Engineering",
+        "10. CI/CD Workflows",
+        "11. Developer CLI",
+        "12. Architecture Decision Records",
     ):
         assert token in html_text, f"Missing expected section in HTML: {token}"
 
@@ -35,21 +37,25 @@ def test_project_guide_html_has_no_double_escaped_entities_or_secrets() -> None:
 def test_committed_project_guide_pdf_parses_and_covers_all_sections() -> None:
     """Committed PDF parses cleanly, spans multiple pages, and covers stack to workflows."""
     assert _PDF_PATH.is_file()
-    assert _PDF_PATH.stat().st_size > 50_000
+    assert _PDF_PATH.stat().st_size > 250_000
 
     reader = PdfReader(str(_PDF_PATH))
-    assert len(reader.pages) >= 6
+    assert len(reader.pages) >= 20
 
     full_text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "&amp;" not in full_text
+    compact = full_text.replace("\n", "")
     for expected in (
         "AEGIS v1.0.0",
         "FORCE RLS",
         "AES-256-GCM",
         "start-all.ps1",
         "ci.yml",
+        "CanaryTripped",
+        "T14",
+        "0009_hardening",
         "terraform",
         "ADR-0013",
         "196.38 ms",
     ):
-        assert expected in full_text, f"Missing expected text in PDF: {expected}"
+        assert expected in compact, f"Missing expected text in PDF: {expected}"
